@@ -52,7 +52,10 @@ def test_family_decides_what_kills(family):
 
 # ── stand-in ───────────────────────────────────────────────────
 def test_standin_covers_the_catalog_and_refuses_to_guess(llm):
-    assert {t.name for ts in tiles.TILE_SETS.values() for t in ts} <= set(standin.KIND_OF)
+    judged = {n: {t.name for t in ts} for n, ts in tiles.TILE_SETS.items()}
+    fresh = judged.pop("fresh")              # Level 11's unseen exam: no LLM judges it, so nobody wrote answers for it
+    assert set().union(*judged.values()) <= set(standin.KIND_OF)
+    assert not fresh & set(standin.KIND_OF)
     with pytest.raises(KeyError):
         standin.reply("something else")
     with pytest.raises(KeyError):
