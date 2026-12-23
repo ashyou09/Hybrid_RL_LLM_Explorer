@@ -23,6 +23,8 @@ The NPC learned how important each part is from practice lives. Then the world c
 - **Forgetting well matters most.** Walking on safe floor happens all the time and pushes out the one memory of being
   burned. Then the NPC burns itself again. Keeping what is surprising or often needed fixes this, and 16 memories become
   as good as unlimited ones.
+- **The best small brain mixes both:** recall by "what is most similar?", forget by attention. With only 16 memories it
+  scores 73.5%, the same as with unlimited memory (73.6%).
 - **Trust turns gossip from harmful to useful.** Without it, sharing with liars makes the NPC *worse* than being alone.
   Honest note: an NPC that listens to nobody gets 70–71%, so careful listening adds only a little in this small world.
 - **For plain remembering, simple wins.** We predicted attention would win everywhere. It didn't, and we say so.

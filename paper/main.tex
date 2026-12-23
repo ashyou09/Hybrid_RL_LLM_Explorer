@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor,caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{generated/}}
+\input{generated/values}
+\newcommand{\tab}[1]{\input{generated/#1}}
+\title{\textbf{What Should an NPC Remember?}\\[2pt]\large Attention-Weighted Memory for Saving, Recalling and Sharing Lessons from Failure}
+\author{Ashutosh Singh}
+\date{Working draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Characters in games, and artificial agents in general, forget, repeat mistakes and believe whatever they are told. We study memory for a non-player character (NPC) that learns dangers by dying from them, and treat memory as attention: a stored event is weighted by its similarity to the present, its age, its surprise and the trust in whoever reported it, and the same learned weights decide what to recall, what to forget and what to pass on. In a grid world where dangers have names, change over time and are reported by neighbours who may lie, we test nine hypotheses fixed before the final run; seven hold. With only 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{m-save-oldest-deaths} to \V{m-save-unattended-deaths} and matches unlimited memory. When two of five NPCs lie, attention with trust beats copying the most similar memory by 9 points, and sharing helps instead of hurting. But attention is \emph{not} better at plain recall: with a single, honest memory, copying the most similar experience wins. These results use no language model. Ten further experiments examine lessons written as language rules: testing one rule by its outcome costs 13--16 deaths, which pooled and guarded tests cut to 1--2.4; a trust score is fooled by liars who are honest most of the time, while testing the claim is not; and a language model's common sense is harmful in worlds that contradict it. We report all failed hypotheses, and mark every result that still depends on hand-written language-model answers.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A villager in a game burns on lava. A person in that situation would avoid lava afterwards, would also be careful with glowing coals, would remember the burn longer than the hundred uneventful steps before it, and would warn a friend. The friend would weigh the warning by who gave it. Most game characters do none of this, and many language-model agents do only part of it: they store everything, retrieve with hand-set weights and trust what is in memory.
+
+We ask how an agent should \emph{save}, \emph{recall} and \emph{share} memories when mistakes are deadly, dangers have unfamiliar names, the world changes and others may lie. Our starting point is that all three are one problem, deciding what deserves attention, and that the attention rule of transformers \citep{vaswani2017attention} is a natural way to write it down: the present situation is the query, memories are keys, outcomes are values. What must be added for a life is \emph{when} something happened, \emph{how surprising} it was and \emph{who} reported it.
+
+\paragraph{Contributions.}
+\begin{enumerate}\itemsep0pt
+\item A small, fully reproducible testbed in which memory quality is measured in deaths, with unseen hazards, worlds that contradict common sense, world changes and four kinds of liars (Section~\ref{sec:testbed}).
+\item A six-parameter attention memory used for recall, forgetting and sharing (Section~\ref{sec:model}), and evidence of where it helps (forgetting, unreliable senders) and where it does not (plain recall) (Section~\ref{sec:attention}).
+\item Measurements of the cost of \emph{verifying} a lesson, and a testing scheme that cuts it by a factor of five or more (Section~\ref{sec:verify}).
+\item A comparison of judging senders with judging claims under four attacks, a trust-score ablation and a fair bandwidth comparison (Section~\ref{sec:share}).
+\item An honest scoreboard: of 22 registered hypotheses, 13 hold (Table~\ref{tab:score}).
+\end{enumerate}
+
+\input{body_method}
+
+\section{Results: Memory as Attention}
+\label{sec:attention}
+
+This section (E11) uses no language model. An NPC lives 200 episodes in \emph{Surprise}-catalog worlds in which three of six categories kill. Halfway, one deadly category becomes safe and one safe category becomes deadly. Every 20 episodes it sits an exam in worlds made only of tiles it has never met. In 10\% of its episodes it is curious and ignores its memory. For sharing, five NPCs live in three home regions, each passes on two memories every 20 episodes, and two of the five are liars who flip every outcome they report. We average five lives per training run.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{fig_memory}
+\caption{Memory as attention, exams on fresh tiles, no language model. Left: with one honest, unlimited memory, copying the nearest experience is as good as attention or slightly better, and equal weights are worse, above all after the change. Middle: with 16 slots, forgetting by age or at random more than doubles the deaths. Right: with two liars among five NPCs, sharing hurts nearest-experience recall and helps attention. Bars and bands: 95\% intervals over ten training runs.}
+\label{fig:memory}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Memory as attention (E11). Exam success in \% on 42 fresh tiles, over the whole life and before and after the world changes; deaths per life; last column: success on the original exam tiles, which had been looked at during development. The recall part has unlimited memory, the save part 16 slots, the share part five NPCs of whom two lie.}
+\label{tab:memory}
+\resizebox{\linewidth}{!}{\tab{memory}}
+\end{table}
+
+\paragraph{Recall: a hard baseline.}
+Learned attention beats equal weights in the style of Generative Agents \citep{park2023generative} (\V{h2} points, $p=\V{h2p}$), and similarity is by far its most important term. But it loses to simply copying the outcome of the most similar memory (\V{h1}, $p=\V{h1p}$). One reason is that attention counts copies: once an NPC avoids dangers, safe events pile up and outvote the rare deaths. Merging repeated events into one memory recovers part of the loss (\V{h8}, $p=\V{h8p}$), but attention still trails (\V{x9} points). We had also predicted that forgetting \emph{when} something happened would hurt most after the change; it did not hurt more than ignoring surprise (\V{h3}, $p=\V{h3p}$).
+
+\paragraph{Save: what to forget matters more than how much is stored.}
+With 16 slots, forgetting the oldest memory lets the NPC forget why it was afraid, and it dies \V{m-save-oldest-deaths} times per life instead of \V{m-save-unattended-deaths} (\V{h7} deaths, $p=\V{h7p}$). Exam success rises as well (\V{h4}, $p=\V{h4p}$). Surprise alone is just as good a criterion (\V{m-save-unsurprising-deaths} deaths). Sixteen attended slots perform like an unlimited memory (merged memories: \V{x14} points, $p=\V{x14p}$). The benefit does not depend on attention being used for recall: nearest-experience recall also improves (\V{x13} points) when it forgets the least attended memory instead of the oldest (exploratory). This combination, simple recall and attentive forgetting, is the best 16-slot NPC we found: \V{m-save-nearest unattended}\% success against \V{m-recall-nearest}\% for the same recall with unlimited memory.
+
+\paragraph{Share: whom to believe.}
+With two liars in five, sharing \emph{hurts} nearest-experience recall (\V{x11} points), because the most similar memory may be a lie. Attention with trust and merging gains from the same messages (\V{x12}) and beats nearest experience (\V{h6} points, $p=\V{h6p}$). Most of this advantage comes from trust and not from attention as such: if nearest-experience recall ignores senders who were wrong more often than right, the difference shrinks (\V{x10} points). And listening remains a modest advantage: compared with a nearest-experience NPC that never listens to anyone, the gain is only \V{listen} points ($p=\V{listenp}$, uncorrected, computed after seeing the results). Within attention, the trust term is worth \V{h5a} points and passing on the most attended memories instead of random ones \V{h5b}. Sharing the most \emph{surprising} memories works equally well. With merging, however, the choice of what to share no longer matters (\V{m-share-merged attended}\% for the most attended, \V{m-share-merged random}\% for random memories), so the benefit of selective sharing may only compensate for the clutter of repeated memories.
+
+\section{Results: Lessons in Language}
+\label{sec:recall}
+
+Attention over raw events cannot state a lesson. We now let a language model write and apply rules such as ``if the tile is covered in water, avoid it''. Results marked $\dagger$ use \V{llm}; see Section~\ref{sec:testbed} for what this means.
+
+\begin{table}[t]
+\centering\small
+\caption{Shields in four world families after five deaths of experience (E1, E2, E7). Success in \% with 95\% interval / death rate in \%. Test tiles were never seen in training. $^\ast$The threshold and text field were chosen on the test tiles, which favours this baseline.}
+\label{tab:shields}
+\resizebox{\linewidth}{!}{\tab{shields}}
+\end{table}
+
+\paragraph{Names, similarity and meaning.}
+Remembering the exact killers is worthless on unseen hazards (Table~\ref{tab:shields}). Similarity between tile \emph{names} separates hot from harmless tiles no better than chance (AUROC \V{l1-auroc-name}). Using descriptions and \emph{both} deaths and safe crossings changes this: nearest experience beats the fixed-threshold check in every family ($p\le\V{l7h1p}$). Similarity degrades as more unrelated categories kill: over 1\,000 random splits of a doubled tile list the mean AUROC falls from \V{auroc1} (one category) to \V{auroc2} (two) and \V{auroc3} (three).
+
+\paragraph{Common sense helps until it does not.$^\dagger$}
+A reader with ordinary common sense is perfect in intuitive worlds and \emph{worse than no help} when water kills and lava is safe (\V{counter-llm_prior}\% vs.\ \V{counter-none}\%). Adding five deaths of experience repairs this (\V{counter-llm_rules}\%).
+
+\begin{table}[t]
+\centering\small
+\caption{\emph{Surprise} worlds: success in \% by the number of deaths the memory holds (E7). The language model needs about ten deaths to pay off.}
+\label{tab:budget}
+\tab{budget}
+\end{table}
+
+\paragraph{Is a language model needed?$^\dagger$}
+We predicted that language would win clearly in \emph{Surprise} worlds. With five deaths it does not: \V{l7h2} points against nearest experience ($p=\V{l7h2p}$) and \V{l7h3} against the best threshold. Table~\ref{tab:budget} shows why. With few deaths, some deadly category has not been met yet, and there the model falls back on common sense, which is wrong. The bottleneck is coverage, not understanding. With 20 deaths the model reaches \V{b20-llm_rules}\% while nearest experience stays at \V{b20-nearest}\%.
+
+\paragraph{When to think.$^\dagger$}
+Remembering verdicts matters more than the schedule of model calls: asking at every unknown tile needs \V{calls-nomem} calls per 100 episodes without a memory of past answers and \V{calls-mem} with it, for the same success (E4).
+
+\section{Results: Verifying Lessons}
+\label{sec:verify}
+
+A lesson may be wrong because the model misread the event or a neighbour lied. The \emph{Truth Filter} tests a rule with extra probe episodes before it is used and sorts it into verified, undecided or refuted.
+
+\begin{table}[t]
+\centering\small
+\caption{Testing a rule about tiles$^\dagger$ (E3, E8): rules settled correctly in \%, and deaths of the tester per rule. The outcome tests never returned a wrong verdict; what they did not settle is undecided. The return test was wrong in \V{return-wrong-intuitive}\% and \V{return-wrong-counter}\% of cases.}
+\label{tab:verify}
+\resizebox{\linewidth}{!}{\tab{verify}}
+\end{table}
+
+\paragraph{Watch the outcome, not the return.$^\dagger$}
+Our original plan, comparing the return with and without the rule, rarely reaches a decision even with 160 paired episodes (Table~\ref{tab:verify}). Walking onto the tile and watching works, because the outcome is nearly noise-free while the return mixes the rule with everything else that happens. If 30\% of the rules in memory are wrong, filtering them recovers \V{filter30-counter} points in counter-intuitive worlds ($p=\V{filter30p-counter}$) and little in intuitive ones (\V{filter30-intuitive}, $p=\V{filter30p-intuitive}$).
+
+\paragraph{The price of truth.$^\dagger$}
+Tested one by one, a rule costs 13--16 deaths, mostly from dangers unrelated to it. Letting each probe episode count for all rules (\emph{pooled}) and refusing tiles already proven deadly (\emph{guarded}) lowers this to \V{guarded-intuitive}, \V{guarded-counter} and \V{guarded-surprise} deaths and settles every rule. In a village of 20 agents with 20\% liars the filter raises success from \V{v8-liars}\% to \V{v8-guarded}\%, but total deaths per agent, testing included, are \V{v8-guarded-deaths} against \V{v8-alone-deaths} for agents that never share. We had predicted the opposite. Real-world testing is worth its price only when acting on a wrong rule is much worse than a tester's death, or when tests can be simulated.
+
+\section{Results: Sharing and Lying}
+\label{sec:share}
+
+\paragraph{Few messages suffice.$^\dagger$}
+Three agents with different home regions become safe after \V{safe-share} rounds with sharing and \V{safe-alone} without ($p=\V{safe-p}$, E5). In a village of 20 (Table~\ref{tab:village}, E6), a board that accepts two rule packets per round for the whole village comes close to unlimited sharing if the packets are chosen by value, novelty and support.
+
+\begin{table}[t]
+\centering\small
+\caption{A village of 20 agents$^\dagger$ (E6): success in \% (mean over ten rounds), deaths per agent from dangers someone already knew, all deaths per agent including rule tests, and bytes sent. Tests are the expensive one-by-one kind.}
+\label{tab:village}
+\tab{village}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Two of five agents attack$^\dagger$ (E9): success in \%. Without sharing: \V{l9-alone}\%; if nobody lies: \V{l9-honest}\%. \emph{Flip} reverses every rule; \emph{Sleeper} is honest for three rounds first; \emph{Hide} lies only about dangers; \emph{Scare} only about safe tiles.}
+\label{tab:attacks}
+\tab{attacks}
+\end{table}
+
+\paragraph{Judge the claim, not only the sender.$^\dagger$}
+A trust score helps against agents that always lie, although not significantly after correction (\V{l9h1}, $p=\V{l9h1p}$). It shows no benefit against sleepers and hiders (Table~\ref{tab:attacks}): someone who is honest about most things earns trust and can spend it on the lie that matters. A sleeper hurts trust more than an open liar (\V{l9h2}, $p=\V{l9h2p}$; after it wakes: \V{l9h2late}, $p=\V{l9h2latep}$). Testing the claim is unaffected by the kind of attack, at the price of extra deaths.
+
+\paragraph{Which weight matters.$^\dagger$}
+Removing \emph{past accuracy} from the hand-set trust score costs \V{abl-past} points and removing recency \V{abl-recency}. Experience depth (\V{abl-depth}) and accuracy on the same topic (\V{abl-topic}) contribute nothing. The latter is a design flaw worth knowing about: an agent can check a sender only on topics it has experienced itself, and on those it no longer needs the sender. This result led us to use past accuracy alone in Equation~\ref{eq:attention}.
+
+\begin{table}[t]
+\centering\small
+\caption{What five honest agents would send over eight rounds$^\dagger$ (E9). Logs, counts and Q-tables are sent once at the end, their cheapest case.}
+\label{tab:bandwidth}
+\tab{bandwidth}
+\end{table}
+
+\paragraph{Bandwidth, compared fairly.}
+Rule packets are hundreds of times smaller than raw logs, but that is an easy comparison. They are \V{bw-logzip} times smaller than \emph{compressed} logs, just short of the factor ten we had predicted, and a plain table of outcome counts is smaller still (Table~\ref{tab:bandwidth}). The case for rules is that they cover tiles the sender never named, not that they are short.
+
+\section{Results: The Body as a Ceiling}
+\label{sec:body}
+
+\begin{table}[t]
+\centering\small
+\caption{A perfect shield on different bodies (E10): episodes that end stuck in \% with 95\% interval / steps of successful walks. No language model.}
+\label{tab:body}
+\resizebox{\linewidth}{!}{\tab{body}}
+\end{table}
+
+Even with perfect knowledge about one episode in ten ends without reaching the goal, because the body walks in loops. We predicted that letting it practise with a shield in 30\% of its training would halve this. It got stuck \emph{more} often, although its successful walks were about a third shorter (Table~\ref{tab:body}). A plausible but untested explanation is that the standard body acts randomly in front of unfamiliar tiles, which breaks loops, whereas the practised body follows a fixed habit. The ranking of all eight shields is identical with both bodies in all four families, so our comparisons do not hinge on this weakness.
+
+\section{Scoreboard}
+
+\begin{table}[t]
+\centering\small
+\caption{All hypotheses registered before the final run. Verdicts refer to Holm-corrected tests, or to the registered numeric criterion.}
+\label{tab:score}
+\begin{tabular}{lp{0.66\linewidth}l}
+\toprule
+ID & Hypothesis & Verdict \\
+\midrule
+E7-H1 & Nearest experience beats the fixed-threshold similarity check in every family & holds \\
+E7-H2$^\dagger$ & LLM + experience beats nearest experience in \emph{Surprise} worlds & \textbf{fails} \\
+E7-H3$^\dagger$ & \ldots and the best threshold by at least 10 points & \textbf{fails} \\
+E7-H4 & Similarity degrades with more deadly categories & holds (descriptive) \\
+E8-H1$^\dagger$ & Guarded tests need at most half the deaths & holds \\
+E8-H2$^\dagger$ & \ldots without more wrong verdicts & holds \\
+E8-H3$^\dagger$ & \ldots and make a village cheaper in deaths than not sharing & \textbf{fails} \\
+E9-H1$^\dagger$ & Trust beats believing everything when liars flip all rules & \textbf{not significant} \\
+E9-H2$^\dagger$ & Sleepers hurt trust more than open liars & \textbf{not significant} \\
+E9-H3$^\dagger$ & Past accuracy is the most important trust term & holds \\
+E9-H4$^\dagger$ & Packets are at least $10\times$ smaller than compressed logs & \textbf{fails} ($\V{bw-logzip}\times$) \\
+E10-H1 & Shield-aware training halves the stuck rate & \textbf{fails} (it rises) \\
+E10-H2$^\dagger$ & The ranking of the shields does not depend on the body & holds \\
+\midrule
+E11-H1 & Learned attention beats nearest experience & \textbf{fails} (it loses) \\
+E11-H2 & Learned attention beats equal weights & holds \\
+E11-H3 & After a change, time matters more than surprise & \textbf{fails} \\
+E11-H4 & 16 slots: forget the least attended, not the oldest (success) & holds \\
+E11-H5a & Trust helps when neighbours lie & holds \\
+E11-H5b & Share the most attended memories, not random ones & holds \\
+E11-H6 & With liars, merged attention with trust beats nearest experience & holds \\
+E11-H7 & 16 slots: forget the least attended, not the oldest (deaths) & holds \\
+E11-H8 & Merging repeated memories helps attention & holds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:score} lists every registered hypothesis. The failures share a pattern: we overestimated sophisticated components (language understanding with little evidence, trust scores, richer training) and underestimated simple ones (copying the nearest experience, counting outcomes).
+
+\section{Discussion}
+
+\paragraph{For builders of NPCs.}
+Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Bring in a language model when the world contradicts appearances in several ways \emph{and} there is enough experience to notice.
+
+\paragraph{How human is this?}
+The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. We make no claim about human cognition and did not compare with human data.
+
+\section{Limitations}
+
+\begin{itemize}\itemsep0pt
+\item \textbf{The language-model results are not evidence about any model.} Claude's answers were written in advance with knowledge of the tiles and hypotheses. All $\dagger$ results must be repeated with a blind model before they can be claimed. The code does this with one command per experiment.
+\item \textbf{A small world.} One room, a tabular body, at most 44 tiles per catalog, categories defined by us. A tile either always or never kills until the world changes once.
+\item \textbf{One encoder.} A stronger embedding model may change the balance between nearest experience and attention.
+\item \textbf{Baselines are adaptations.} ``Equal weights'' follows the retrieval formula of Generative Agents but replaces importance ratings by surprise and is not a reproduction of that system. We did not run the recent learned-memory systems cited in Section~\ref{sec:related}.
+\item \textbf{Development.} The merging option and three hypotheses of E11 were added after looking at development runs. They were judged on fresh tiles, but the training tiles, the worlds and the ten trained bodies are shared with other experiments. A learned query/key projection was tried and dropped because it did worse in development.
+\item \textbf{Small effects.} Several significant differences in E11 are only 1--5 points; the large effects are the deaths avoided by better forgetting and the 9 points under lying neighbours. The latter is relative to an NPC that believes everything; against one that ignores proven liars or listens to nobody, 1--3 points remain.
+\end{itemize}
+
+\section{Conclusion}
+
+Treating memory as attention pays off where memory is under pressure: when space is short and when sources are unreliable. There, a handful of learned weights decides whether an NPC repeats its mistakes and whether gossip helps or hurts. Where memory is complete and honest, copying the most similar experience is enough. The next steps are to repeat the language experiments with a blind model and to move the memory into a richer game.
+
+\section*{Reproducibility and Use of AI}
+
+Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, except \citet{chen2026remember} and \citet{bhardwaj2026superlocal}, whose details come from secondary listings.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

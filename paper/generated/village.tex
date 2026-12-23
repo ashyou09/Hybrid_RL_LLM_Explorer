@@ -1,0 +1,12 @@
+\begin{tabular}{lcccr}
+\toprule
+20 agents & Success & Redundant deaths & All deaths & Bytes \\
+\midrule
+No sharing & 71.3 {\tiny[61, 78]} & 1.6 & 2.5 & 0 \\
+Share everything & 87.9 {\tiny[77, 94]} & 0.0 & 0.9 & 8,871 \\
+2 packets per round, random & 83.1 {\tiny[72, 90]} & 0.5 & 1.4 & 2,368 \\
+2 packets per round, scored & 86.8 {\tiny[76, 93]} & 0.1 & 1.0 & 2,459 \\
+\quad with 20\% liars & 79.5 {\tiny[69, 86]} & 0.5 & 1.4 & 2,411 \\
+\quad with 20\% liars, tested rules + trust & 82.9 {\tiny[72, 89]} & 0.6 & 6.3 & 2,367 \\
+\bottomrule
+\end{tabular}

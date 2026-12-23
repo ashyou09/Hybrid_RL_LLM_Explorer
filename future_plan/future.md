@@ -5,8 +5,8 @@ complete, working mini-project with its own question, code, results and write-up
 Only when a level is finished (and written up in `conclusion/`) do we **hand over**
 to the next one.
 
-Level 1 is written in full detail below. All six levels are **built and run** with a
-Claude answers in place of a real LLM (2026-12-23). What remains is the run with a real model; see
+Level 1 is written in full detail below. All eleven levels are **built and run** with
+hand-written Claude answers in place of a real LLM (2026-12-23). What remains is the run with a real model; see
 [../conclusion/evidence_map.md](../conclusion/evidence_map.md).
 
 Progress is tracked in [tracker.md](tracker.md).

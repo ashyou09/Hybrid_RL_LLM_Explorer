@@ -65,7 +65,8 @@ exams on tiles nobody has met, hypotheses written down before the final run.
 
 ![Memory as attention](results/level_11/figures/memory.png)
 
-**In short:** forget by attention (or simply by surprise), weigh gossip by trust, and recall by plain similarity. Most
+**In short:** the best 16-slot NPC recalls by plain similarity and forgets by attention: 73.5% success, the same as with
+unlimited memory (73.6%). So: forget by attention (or simply by surprise), and weigh gossip by trust. Most
 of the gain with liars comes from trust: a simple method that ignores proven liars is only 2.4 points behind, and one
 that listens to nobody 1.4 points. (Recall rows: original exam tiles; share row: fresh tiles, as registered.)
 Learned memory weights are not a new idea ([references](docs/references.md)); what we add is measuring them in deaths,

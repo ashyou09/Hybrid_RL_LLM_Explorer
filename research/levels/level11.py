@@ -22,25 +22,29 @@ RECALL = {"none": Mind(recall="none"), "lookup": Mind(recall="lookup"), "equal":
           "no sim": Mind(without="sim"), "no time": Mind(without="time"), "no surprise": Mind(without="surprise"),
           "oracle": Mind(recall="oracle")}
 SAVE = {f: Mind(slots=16, forget=f) for f in ("oldest", "random", "unsurprising", "unattended")} | {
-    "merged unattended": Mind(slots=16, forget="unattended", merge=True), "nearest oldest": Mind(recall="nearest", slots=16)}
+    "merged unattended": Mind(slots=16, forget="unattended", merge=True), "nearest oldest": Mind(recall="nearest", slots=16),
+    "nearest unattended": Mind(recall="nearest", slots=16, forget="unattended")}
 SHARE = {"alone": Mind(**_V)} | {p: Mind(share=p, **_V) for p in ("random", "newest", "surprising", "attended")} | {
     "random, no trust": Mind(share="random", without="trust", **_V),
     "merged alone": Mind(merge=True, **_V), "merged random": Mind(share="random", merge=True, **_V),
     "nearest alone": Mind(recall="nearest", **_V), "nearest random": Mind(recall="nearest", share="random", **_V),
-    "nearest+trust random": Mind(recall="nearest+trust", share="random", **_V)}
+    "nearest+trust random": Mind(recall="nearest+trust", share="random", **_V),
+    "merged attended": Mind(share="attended", merge=True, **_V)}
 LABEL = {"none": "No memory", "lookup": "Exact lookup", "equal": "Equal weights (Generative-Agents style)",
          "nearest": "Nearest experience", "attention": "Learned attention", "merged": "Learned attention + merging",
          "no sim": "Attention without similarity", "no time": "Attention without time",
          "no surprise": "Attention without surprise", "oracle": "Perfect knowledge",
          "oldest": "Forget the oldest", "random": "Forget at random", "unsurprising": "Forget the least surprising",
          "unattended": "Forget the least attended", "merged unattended": "Forget the least attended + merging",
-         "nearest oldest": "Nearest experience, forget the oldest"}
+         "nearest oldest": "Nearest experience, forget the oldest",
+         "nearest unattended": "Nearest experience, forget the least attended"}
 SHARE_LABEL = {"alone": "Attention, no sharing", "random": "Attention, share random memories",
                "newest": "Attention, share the newest", "surprising": "Attention, share the most surprising",
                "attended": "Attention, share the most attended", "random, no trust": "Attention without trust, share random",
                "merged alone": "Attention + merging, no sharing", "merged random": "Attention + merging, share random",
                "nearest alone": "Nearest experience, no sharing", "nearest random": "Nearest experience, share random",
-               "nearest+trust random": "Nearest experience, distrusted senders ignored, share random"}
+               "nearest+trust random": "Nearest experience, distrusted senders ignored, share random",
+               "merged attended": "Attention + merging, share the most attended"}
 EXAMS = {"surprise": "original exam tiles", "fresh": "fresh exam tiles"}
 METRICS = ("success", "before", "after", "exam_deaths", "life_deaths")
 
@@ -102,6 +106,7 @@ def run(plan: Plan) -> dict:
         "2 of 5 lie: merged attention − nearest without distrusted senders [fresh tiles]": cmp(f, ("share", "merged random"), ("share", "nearest+trust random")),
         "2 of 5 lie: nearest, share random − no sharing [fresh tiles]": cmp(f, ("share", "nearest random"), ("share", "nearest alone")),
         "2 of 5 lie: merged attention, share random − no sharing [fresh tiles]": cmp(f, ("share", "merged random"), ("share", "merged alone")),
+        "nearest, 16 slots: forget least attended − forget oldest [fresh tiles]": cmp(f, ("save", "nearest unattended"), ("save", "nearest oldest")),
         "merged attention, 16 slots − unlimited [fresh tiles]": cmp(f, ("save", "merged unattended"), ("recall", "merged"))}
     stats.holm(extra)
 

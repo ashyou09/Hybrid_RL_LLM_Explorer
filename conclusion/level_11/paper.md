@@ -46,6 +46,10 @@ H1–H5 have the same direction and conclusion on the fresh tiles.
 
 - **Forgetting is where attention pays.** Safe events are frequent, so an NPC that forgets by age loses its rare fears
   and dies again. Forgetting the *least surprising* memory works as well: surprise is the simplest good rule.
+- **Best 16-slot NPC (exploratory): nearest-experience recall + forgetting the least attended.** 73.5% success, against
+  67.5% when it forgets the oldest and 73.6% with unlimited memory.
+- **H5b has a limit (exploratory).** With merging, sharing the most attended memories (71.8%) is no better than random
+  ones (71.9%).
 - **Most of H6 is trust.** Nearest experience that ignores proven liars closes the gap to 2.4 points, and
   nearest experience that listens to *nobody* to 1.4 points. Good listening is safe; it is not a big win here.
 - **Copies distort attention.** Fifty safe walks outvote one death. Merging repeats fixes part of it.

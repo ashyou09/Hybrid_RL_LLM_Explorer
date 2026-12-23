@@ -29,6 +29,7 @@ No LLM is involved in these numbers.
 | Forget the least attended | 71.0% [67.1%, 74.4%] | 71.4% [67.0%, 74.9%] | 70.7% [66.9%, 74.0%] | 13.7% [11.8%, 15.9%] | 16.9 [16.4, 17.3] |
 | Forget the least attended + merging | 70.4% [66.1%, 74.0%] | 70.6% [66.1%, 74.4%] | 70.2% [66.1%, 73.8%] | 15.8% [13.5%, 18.2%] | 17.9 [17.2, 18.5] |
 | Nearest experience, forget the oldest | 66.6% [62.5%, 70.0%] | 65.8% [61.2%, 69.5%] | 67.4% [63.8%, 70.7%] | 20.4% [19.1%, 21.8%] | 38.0 [34.8, 41.4] |
+| Nearest experience, forget the least attended | 71.0% [66.9%, 74.4%] | 70.9% [66.5%, 74.8%] | 71.0% [67.3%, 74.1%] | 12.5% [10.3%, 15.2%] | 16.6 [16.1, 17.1] |
 
 ### Share (5 NPCs, 2 of them liars), original exam tiles
 
@@ -45,6 +46,7 @@ No LLM is involved in these numbers.
 | Nearest experience, no sharing | 68.5% [65.0%, 71.7%] | 68.9% [65.1%, 72.5%] | 68.1% [65.0%, 71.0%] | 16.1% [14.2%, 18.5%] | 15.0 [14.6, 15.5] |
 | Nearest experience, share random | 61.9% [58.1%, 65.4%] | 62.2% [58.2%, 66.2%] | 61.5% [58.1%, 64.7%] | 13.7% [12.6%, 14.6%] | 16.8 [16.1, 17.3] |
 | Nearest experience, distrusted senders ignored, share random | 67.5% [63.9%, 70.9%] | 67.8% [63.9%, 71.7%] | 67.2% [63.5%, 70.4%] | 16.4% [14.2%, 19.2%] | 16.2 [15.7, 16.8] |
+| Attention + merging, share the most attended | 68.8% [65.2%, 72.1%] | 69.5% [65.5%, 73.1%] | 68.0% [64.8%, 71.1%] | 18.6% [16.4%, 21.0%] | 15.9 [15.5, 16.5] |
 
 ### Recall (unlimited memory), fresh exam tiles
 
@@ -71,6 +73,7 @@ No LLM is involved in these numbers.
 | Forget the least attended | 73.2% [69.6%, 76.5%] | 72.3% [68.8%, 75.7%] | 74.2% [70.4%, 77.4%] | 11.3% [10.1%, 12.6%] | 16.9 [16.4, 17.3] |
 | Forget the least attended + merging | 72.0% [68.4%, 75.2%] | 71.1% [67.1%, 74.8%] | 72.9% [69.6%, 76.0%] | 14.0% [12.6%, 15.6%] | 17.9 [17.2, 18.5] |
 | Nearest experience, forget the oldest | 67.5% [63.7%, 71.1%] | 67.1% [63.1%, 71.1%] | 67.9% [64.2%, 71.2%] | 20.0% [17.7%, 22.3%] | 38.0 [34.8, 41.4] |
+| Nearest experience, forget the least attended | 73.5% [69.8%, 76.9%] | 72.6% [68.5%, 76.5%] | 74.3% [71.0%, 77.4%] | 10.3% [8.7%, 12.0%] | 16.6 [16.1, 17.1] |
 
 ### Share (5 NPCs, 2 of them liars), fresh exam tiles
 
@@ -87,6 +90,7 @@ No LLM is involved in these numbers.
 | Nearest experience, no sharing | 70.5% [67.1%, 73.7%] | 70.1% [66.4%, 74.0%] | 70.9% [67.6%, 73.9%] | 14.5% [13.1%, 15.9%] | 15.0 [14.6, 15.5] |
 | Nearest experience, share random | 62.9% [59.1%, 66.6%] | 62.9% [59.2%, 66.8%] | 62.9% [58.8%, 66.6%] | 14.2% [12.6%, 15.7%] | 16.8 [16.1, 17.3] |
 | Nearest experience, distrusted senders ignored, share random | 69.5% [65.9%, 72.8%] | 69.1% [65.3%, 72.8%] | 69.9% [66.4%, 73.1%] | 14.9% [13.6%, 16.1%] | 16.2 [15.7, 16.8] |
+| Attention + merging, share the most attended | 71.8% [68.3%, 75.0%] | 72.0% [68.3%, 75.7%] | 71.5% [68.3%, 74.5%] | 14.9% [13.4%, 16.5%] | 15.9 [15.5, 16.5] |
 
 ### Registered hypotheses
 
@@ -108,19 +112,20 @@ H1–H5 on the original exam tiles, H6–H8 on the fresh ones.
 
 | Comparison (paired by training run) | Difference [95% CI] | p | p (Holm) |
 |---|---|---|---|
-| H1 · learned attention − nearest experience [fresh tiles] | -3.5 pts [-4.6, -2.5] | 0.002 | 0.027 |
-| H2 · learned attention − equal weights [fresh tiles] | +5.2 pts [+4.2, +6.4] | 0.002 | 0.027 |
+| H1 · learned attention − nearest experience [fresh tiles] | -3.5 pts [-4.6, -2.5] | 0.002 | 0.029 |
+| H2 · learned attention − equal weights [fresh tiles] | +5.2 pts [+4.2, +6.4] | 0.002 | 0.029 |
 | H3 · after the change: attention without time − without surprise [fresh tiles] | +1.6 pts [-0.1, +3.3] | 0.137 | 0.273 |
-| H4 · 16 slots: forget least attended − forget oldest [fresh tiles] | +5.2 pts [+4.2, +6.3] | 0.002 | 0.027 |
-| H5a · 2 of 5 lie: trust term − no trust term [fresh tiles] | +1.1 pts [+0.5, +1.6] | 0.006 | 0.027 |
-| H5b · 2 of 5 lie: share most attended − share random [fresh tiles] | +2.8 pts [+2.0, +3.5] | 0.002 | 0.027 |
-| H6 · 2 of 5 lie: merged attention with trust − nearest experience [original tiles] | +7.1 pts [+5.4, +8.7] | 0.002 | 0.027 |
-| H7 · 16 slots, deaths per life: forget least attended − forget oldest [original tiles] | -20.5 [-23.3, -17.6] | 0.002 | 0.027 |
-| H8 · merged attention − plain attention [original tiles] | +2.1 pts [+1.2, +3.0] | 0.002 | 0.027 |
-| merged attention − nearest experience [fresh tiles] | -1.4 pts [-2.0, -0.8] | 0.004 | 0.027 |
-| 2 of 5 lie: merged attention − nearest without distrusted senders [fresh tiles] | +2.4 pts [+2.0, +3.0] | 0.002 | 0.027 |
-| 2 of 5 lie: nearest, share random − no sharing [fresh tiles] | -7.6 pts [-8.8, -6.3] | 0.002 | 0.027 |
-| 2 of 5 lie: merged attention, share random − no sharing [fresh tiles] | +2.2 pts [+1.4, +3.1] | 0.004 | 0.027 |
+| H4 · 16 slots: forget least attended − forget oldest [fresh tiles] | +5.2 pts [+4.2, +6.3] | 0.002 | 0.029 |
+| H5a · 2 of 5 lie: trust term − no trust term [fresh tiles] | +1.1 pts [+0.5, +1.6] | 0.006 | 0.029 |
+| H5b · 2 of 5 lie: share most attended − share random [fresh tiles] | +2.8 pts [+2.0, +3.5] | 0.002 | 0.029 |
+| H6 · 2 of 5 lie: merged attention with trust − nearest experience [original tiles] | +7.1 pts [+5.4, +8.7] | 0.002 | 0.029 |
+| H7 · 16 slots, deaths per life: forget least attended − forget oldest [original tiles] | -20.5 [-23.3, -17.6] | 0.002 | 0.029 |
+| H8 · merged attention − plain attention [original tiles] | +2.1 pts [+1.2, +3.0] | 0.002 | 0.029 |
+| merged attention − nearest experience [fresh tiles] | -1.4 pts [-2.0, -0.8] | 0.004 | 0.029 |
+| 2 of 5 lie: merged attention − nearest without distrusted senders [fresh tiles] | +2.4 pts [+2.0, +3.0] | 0.002 | 0.029 |
+| 2 of 5 lie: nearest, share random − no sharing [fresh tiles] | -7.6 pts [-8.8, -6.3] | 0.002 | 0.029 |
+| 2 of 5 lie: merged attention, share random − no sharing [fresh tiles] | +2.2 pts [+1.4, +3.1] | 0.004 | 0.029 |
+| nearest, 16 slots: forget least attended − forget oldest [fresh tiles] | +6.0 pts [+5.1, +7.0] | 0.002 | 0.029 |
 | merged attention, 16 slots − unlimited [fresh tiles] | -0.2 pts [-0.6, +0.3] | 0.457 | 0.457 |
 
 ### What the NPCs learned to attend to

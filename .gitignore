@@ -27,3 +27,11 @@ results/llm_cache/claude-manual__*
 
 # output of --quick pipeline checks
 results/quick/
+
+# LaTeX by-products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out

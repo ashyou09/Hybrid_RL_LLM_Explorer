@@ -1,0 +1,37 @@
+\begin{tabular}{lccccc}
+\toprule
+Condition & Success & Before & After & Deaths/life & Success (orig.) \\
+\midrule
+No memory & 44.7 {\tiny[41, 48]} & 45.0 & 44.3 & 110.6 & 44.7 \\
+Exact lookup & 44.7 {\tiny[41, 48]} & 45.0 & 44.3 & 21.7 & 44.7 \\
+Equal weights, top 5 & 64.9 {\tiny[61, 68]} & 65.1 & 64.7 & 20.8 & 64.5 \\
+Nearest experience & 73.6 {\tiny[70, 77]} & 72.4 & 74.8 & 16.5 & 71.0 \\
+Learned attention & 70.1 {\tiny[67, 73]} & 69.2 & 71.0 & 18.7 & 68.3 \\
+Learned attention + merging & 72.2 {\tiny[69, 75]} & 71.1 & 73.3 & 17.1 & 70.4 \\
+\quad without similarity & 55.5 {\tiny[52, 59]} & 55.5 & 55.5 & 21.5 & 55.5 \\
+\quad without time & 70.0 {\tiny[66, 74]} & 70.5 & 69.5 & 23.3 & 68.2 \\
+\quad without surprise & 67.7 {\tiny[64, 71]} & 67.5 & 67.9 & 22.6 & 65.8 \\
+Perfect knowledge & 88.1 {\tiny[85, 91]} & 87.6 & 88.6 & 10.6 & 88.1 \\
+\midrule
+Forget the oldest & 68.0 {\tiny[64, 71]} & 67.1 & 68.9 & 37.4 & 66.5 \\
+Forget at random & 67.9 {\tiny[64, 72]} & 67.7 & 68.1 & 37.8 & 66.5 \\
+Forget the least surprising & 72.6 {\tiny[69, 76]} & 71.6 & 73.5 & 16.8 & 71.1 \\
+Forget the least attended & 73.2 {\tiny[70, 76]} & 72.3 & 74.2 & 16.9 & 71.0 \\
+Forget the least attended + merging & 72.0 {\tiny[68, 75]} & 71.1 & 72.9 & 17.9 & 70.4 \\
+Nearest recall, forget the oldest & 67.5 {\tiny[64, 71]} & 67.1 & 67.9 & 38.0 & 66.6 \\
+Nearest recall, forget the least attended & 73.5 {\tiny[70, 77]} & 72.6 & 74.3 & 16.6 & 71.0 \\
+\midrule
+Nearest, alone & 70.5 {\tiny[67, 74]} & 70.1 & 70.9 & 15.0 & 68.5 \\
+Nearest, shared & 62.9 {\tiny[59, 67]} & 62.9 & 62.9 & 16.8 & 61.9 \\
+Nearest, distrusted senders ignored & 69.5 {\tiny[66, 73]} & 69.1 & 69.9 & 16.2 & 67.5 \\
+Attention, alone & 67.4 {\tiny[64, 71]} & 67.5 & 67.3 & 17.5 & 66.4 \\
+Attention, shared (random) & 68.4 {\tiny[65, 72]} & 68.7 & 68.2 & 17.3 & 66.5 \\
+Attention, shared (newest) & 68.3 {\tiny[65, 72]} & 68.2 & 68.4 & 17.4 & 66.7 \\
+Attention, shared (most surprising) & 71.1 {\tiny[67, 75]} & 70.5 & 71.7 & 15.8 & 68.5 \\
+Attention, shared (most attended) & 71.2 {\tiny[67, 75]} & 70.9 & 71.5 & 16.4 & 67.9 \\
+Attention without trust, shared & 67.3 {\tiny[64, 71]} & 67.2 & 67.4 & 17.5 & 64.9 \\
+Attention + merging, alone & 69.7 {\tiny[66, 73]} & 69.3 & 70.1 & 15.6 & 67.8 \\
+Attention + merging, shared (random) & 71.9 {\tiny[68, 75]} & 72.2 & 71.6 & 15.6 & 68.9 \\
+Attention + merging, shared (most attended) & 71.8 {\tiny[68, 75]} & 72.0 & 71.5 & 15.9 & 68.8 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,56 @@
+\section{Related Work and Open Gaps}
+\label{sec:related}
+
+\paragraph{Shields and safe reinforcement learning.}
+A shield blocks unsafe actions of a learner \citep{alshiekh2018shielding}. Its safety rule is normally given in formal logic. \citet{saunders2018trial} replace the rule with a human who blocks catastrophes and is later imitated by a classifier. \citet{yang2021safe} let agents obey constraints written in natural language, but the constraints are given and assumed true. Closest to our recall setting, \citet{chua2025learning} learn natural-language constraints from demonstrations. \emph{Gap:} we ask what happens when the rule comes from the agent's own few deaths, must cover hazards with names nobody has met, and may be wrong.
+
+\paragraph{Agents that learn lessons in language.}
+Reflexion \citep{shinn2023reflexion}, ExpeL \citep{zhao2024expel} and AutoManual \citep{chen2024automanual} turn past trials into textual lessons for a language-model agent. Language models can also suggest goals \citep{du2023ellm} or plans \citep{huang2022zeroshot}, and descriptions of entities help RL agents generalise \citep{hanjie2021grounding}. \emph{Gap:} lessons are mostly judged by later task success of the same agent. We measure separately whether a lesson is \emph{true}, what it costs to find out, and what a wrong lesson does. Language models are known to degrade when a task contradicts the familiar version \citep{wu2024reasoning} and to struggle when context conflicts with what they know \citep{xu2024conflicts}; our counter-intuitive worlds are built around this weakness.
+
+\paragraph{Memory for agents.}
+Generative Agents \citep{park2023generative} retrieve memories by an equally weighted sum of recency, importance and relevance. MemoryBank \citep{zhong2024memorybank} adds a forgetting curve. Several recent preprints learn such weights or couple them to forgetting \citep{zhang2025memorize,wei2026fademem,chen2026remember}. We therefore do \emph{not} claim that learned memory weights are new. In reinforcement learning, episodic control reads a table of similar past states \citep{pritzel2017nec}, and prioritised replay favours surprising transitions \citep{schaul2016per}. \emph{Gap:} the recent systems above are evaluated mainly on question answering or dialogue. We test memory weights in an agent whose body dies when recall fails, whose world changes, and whose neighbours may lie, and we compare against a one-line baseline (copy the nearest experience) that turns out to be hard to beat.
+
+\paragraph{Shared knowledge and trust.}
+Agents can be taught human-readable messages \citep{li2024langground} or refine a language model's plans with RL feedback \citep{zhang2025read}. Shared agent memory has been framed as an architecture problem \citep{yu2026architecture}, and poisoned memories are an effective attack \citep{chen2024agentpoison}. Reputation is classic in peer-to-peer networks \citep{kamvar2003eigentrust} and has recently been applied to agent memory \citep{bhardwaj2026superlocal}. \emph{Gap:} we compare judging the \emph{sender} (trust) with judging the \emph{claim} (testing) under four attacks, and we count the deaths each defence costs.
+
+\section{Testbed}
+\label{sec:testbed}
+
+\paragraph{World.}
+We build on Minigrid \citep{chevalier2023minigrid}. An NPC crosses a $7{\times}7$ room (walls included) from a fixed start to a fixed goal within 100 steps. Three deadly tiles and two or three harmless special tiles are placed at random; a safe path always exists. The NPC sees only the names of the cells in front, left and right and the rough direction of the goal. Special tiles have a name and a one-line description (\emph{koi pond}: ``a decorative koi pond with calm water''). Whether a tile kills depends on hidden \emph{deadly categories} of the world. Rewards are $-1$ per step, $-10$ for death and $+10$ at the goal.
+
+\paragraph{Four world families.}
+\emph{Heat only}: hot tiles kill. \emph{Intuitive}: hot, sharp and chemical tiles kill. \emph{Counter-intuitive}: only water kills; lava is safe. \emph{Surprise}: water, plants and fabric kill; everything that looks dangerous is safe. Every category has disjoint training and test tiles, and test worlds contain look-alikes (a painting of a fire, a red rug).
+
+\paragraph{Body.}
+Walking is learned by tabular Q-learning (10\,000 episodes in the first family, 30\,000 in the others). The body is fixed afterwards. A \emph{shield} answers one question, ``is the tile ahead deadly?'', and removes the forward action if so. All methods below are ways of answering it from memory.
+
+\paragraph{The language model.}
+Where a language model is involved (writing rules, judging tiles, matching rules to tiles), all results in this draft use \textbf{\V{llm}}. Claude's answers were written down in advance by an author-side assistant that knew the tiles and hypotheses. This makes it a \emph{competent reader by construction}: these results show how the system behaves \emph{if} the model reads tiles correctly, and they are not a test of any model. We mark them with $\dagger$. Unmarked results use no language model at all.
+
+\section{Memory as Attention}
+\label{sec:model}
+
+A memory $m_i$ stores a key $k_i$ (the unit embedding of the tile's description, from a small MiniLM encoder \citep{wang2020minilm}), a value $v_i\in\{+1,-1\}$ (it killed or it was safe), the time $t_i$ of the event, the surprise $u_i=\tfrac12\lvert v_i-\hat v_i\rvert$ the NPC felt relative to its own expectation, and the sender $s_i$. For a tile with embedding $q$ met at time $t$, the NPC computes
+\begin{equation}
+a_i=\operatorname{softmax}_i\bigl(w_{\text{sim}}\,q^{\top}k_i-w_{\text{time}}(t-t_i)+w_{\text{sur}}\,u_i+w_{\text{trust}}\log\tau(s_i)\bigr),\qquad
+\Pr(\text{deadly})=\sigma\Bigl(g\textstyle\sum_i a_i v_i+b\Bigr),
+\label{eq:attention}
+\end{equation}
+and avoids the tile if the probability exceeds one half. This is the attention rule of a transformer \citep{vaswani2017attention} with one query, stored keys and values, and three extra terms for \emph{when}, \emph{how surprising} and \emph{who said so}. Trust is $\tau(s)=(c_s+1)/(c_s+d_s+2)$, where $c_s$ and $d_s$ count how often the NPC's own experience confirmed or contradicted sender $s$; its own memories have $\tau=1$.
+
+The same weights drive the three memory operations:
+\begin{itemize}\itemsep0pt
+\item \textbf{Recall}: Equation~\ref{eq:attention}.
+\item \textbf{Save}: with limited slots, the NPC thinks once about every tile it remembers and forgets the memory that receives the least total attention. Optionally, a repeated experience is \emph{merged} into the old memory instead of being stored as a copy.
+\item \textbf{Share}: the NPC passes on its most attended memories; receivers weigh them by trust.
+\end{itemize}
+
+The six numbers $(w_{\text{sim}},w_{\text{time}},w_{\text{sur}},w_{\text{trust}},g,b)$ are learned for each training run from eight separate practice villages (five NPCs, two of them liars) by gradient descent on a class-balanced log loss. The training question is always about a tile whose own memories are hidden, so the weights are fitted for generalisation. Practice uses training tiles only.
+
+\section{Protocol}
+\label{sec:protocol}
+
+The unit of analysis is the training run, not the episode \citep{agarwal2021precipice}. Every number is a mean over ten independently trained bodies, with a 95\% bootstrap interval over runs. Conditions face the same layouts, so comparisons are paired by run and tested with an exact sign-flip permutation test (smallest possible $p=0.002$). $p$-values are Holm-corrected within each experiment. Unless stated otherwise a body plays 300 test episodes per condition.
+
+We number the experiments E1--E11, like the levels in the code. The hypotheses of E7--E11 (Table~\ref{tab:score}) were committed to the public repository before the corresponding final run. For the memory experiment, development used separate seeds and showed that our first version would lose to a baseline; we kept that hypothesis, registered three more, and moved them to a \emph{fresh exam catalog} of 42 tiles that no memory had been tested on.
