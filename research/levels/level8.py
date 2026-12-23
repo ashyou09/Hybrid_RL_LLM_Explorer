@@ -125,7 +125,8 @@ def run(plan: Plan) -> dict:
             axs[0].plot([x, x], v["ci95"], color="#191919", linewidth=1)
     axs[0].set_xticks(range(len(families)), [FAMILY_LABEL[f].split(" (")[0] for f in families])
     axs[0].set(title="Price of testing one claim", ylabel="deaths per claim")
-    axs[0].legend(frameon=False)
+    axs[0].set_ylim(0, 22)
+    axs[0].legend(frameon=False, ncol=3, loc="upper left")
     for i, m in enumerate(MODES):
         line(axs[1], range(1, len(village[m]["death_curve"]) + 1), village[m]["death_curve"], LABEL[m], i)
     axs[1].set(title=f"Village of {n}", xlabel="round", ylabel="died in the test world (%)")

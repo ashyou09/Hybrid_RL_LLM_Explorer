@@ -68,3 +68,43 @@ raw logs" is an easy comparison.
 |---|---|---|
 | L10-H1 [no LLM] | Shield-aware training at least halves the stuck rate with the perfect shield | stuck rate |
 | L10-H2 | The ranking of the shields does not change with the better body | order of success rates |
+
+---
+
+# Level 11 — Memory as Attention (added 2026-12-23)
+
+*Written after Levels 7–9 were finished and before any Level 11 code existed or ran.*
+
+**Goal of the project, in one line:** game characters (NPCs) that save, recall and share memories the way people do,
+with weights that decide what matters, like attention in a transformer. Levels 1–10 test the pieces around this idea.
+Level 11 tests the idea itself, **without any LLM**, so its numbers will be final.
+
+**The model.** The tile ahead is the *query*, each stored memory has a *key* (embedding of the tile's description) and
+a *value* (+1 it killed, −1 it was safe). A memory's attention weight is
+
+`softmax( w_sim · similarity − w_time · age + w_surprise · surprise + w_trust · log trust )`
+
+and the NPC avoids the tile if the weighted value is above a threshold. The weights are **learned** on separate lives
+that use training tiles only. Test tiles are never seen while fitting.
+
+**The life of an NPC.** 200 episodes in training-tile worlds of the *surprise* catalog. Three of six categories kill.
+Halfway, the world changes: one deadly category becomes safe and one safe category becomes deadly. Every 20 episodes it
+sits an exam in worlds made of tiles it has never seen. In 10% of episodes it is curious and ignores its memory, in
+every condition. 10 training runs × 5 lives. Development uses other seeds (100 and up).
+
+| Part | Conditions |
+|---|---|
+| Recall (unlimited memory) | none, exact lookup, nearest experience (newest wins ties), equal weights (relevance + recency + importance, in the style of Generative Agents, top 5), learned attention, attention without each term, oracle |
+| Save (16 slots, learned attention recall) | forget the oldest, forget at random, forget the least surprising, forget the least attended; and unlimited memory |
+| Share (5 NPCs, 2 liars that flip values, 2 memories per NPC and round) | none, random, newest, most surprising, most attended; with and without the trust term |
+
+| ID | Hypothesis [all no LLM] | Primary metric |
+|---|---|---|
+| L11-H1 | Learned attention beats nearest experience | exam success, mean over the life |
+| L11-H2 | Learned attention beats equal weights | same |
+| L11-H3 | After the change, removing the time term hurts more than removing surprise | exam success after the change |
+| L11-H4 | With 16 slots, forgetting the least attended beats forgetting the oldest | exam success, mean over the life |
+| L11-H5a | With liars, the trust term improves shared memory | same |
+| L11-H5b | Sharing the most attended memories beats sharing random ones | same |
+
+All six tests are Holm-corrected together. Every other comparison is exploratory and will be labelled so.

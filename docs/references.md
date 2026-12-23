@@ -1,30 +1,61 @@
 # References
 
-Status: ✅ checked against the paper · ⚠️ needs checking before citing.
-Only ✅ references go into a `paper.md`.
+Every entry marked ✅ was looked up (title, authors, venue) on the venue's page, arXiv or DBLP on 2026-12-23.
+What was checked is the bibliographic entry and the abstract, **not** every page: read a paper before citing a
+detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 
-## Used in the research idea
+## Safe RL and shields
 
-| Reference | Used for | Status |
+| Reference | What it does | Gap we address | |
+|---|---|---|---|
+| Alshiekh et al., *Safe Reinforcement Learning via Shielding*, AAAI 2018 ([arXiv](https://arxiv.org/abs/1708.08611)) | Blocks unsafe actions; the safety rule is given in formal logic | The rule must be known in advance; ours is learned from deaths | ✅ |
+| Saunders et al., *Trial without Error*, AAMAS 2018 ([arXiv](https://arxiv.org/abs/1707.05173)) | A human blocks catastrophes, then a classifier imitates the human | Needs a human watching; we use the agent's own deaths | ✅ |
+| Yang et al., *Safe RL with Natural Language Constraints*, NeurIPS 2021 ([arXiv](https://arxiv.org/abs/2010.05150)) | Agent obeys safety constraints written in text | The constraints are given and assumed true; ours are written by the system and may be wrong | ✅ |
+| Chua et al., *Learning Natural Language Constraints for Safe RL of Language Agents*, 2025 ([arXiv](https://arxiv.org/abs/2504.03185)) | Learns text constraints from demonstrations | Closest work. Its abstract mentions neither hazards with unseen names, nor testing the constraints, nor sharing between agents: read it in full before submitting | ✅ |
+
+## Language models that learn from experience
+
+| Reference | What it does | Gap we address | |
+|---|---|---|---|
+| Shinn et al., *Reflexion*, NeurIPS 2023 ([page](https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract.html)) | An LLM agent writes reflections after failures | Reflections are reused unverified by the same LLM agent | ✅ |
+| Zhao et al., *ExpeL*, AAAI 2024 ([arXiv](https://arxiv.org/abs/2308.10144)) | Extracts insights from past tasks | Same; the actor is an LLM, not a small RL agent | ✅ |
+| Chen et al., *AutoManual*, NeurIPS 2024 ([arXiv](https://arxiv.org/abs/2405.16247)) | Agents build a rule manual by interaction | Same | ✅ |
+| Du et al., *ELLM*, ICML 2023 ([arXiv](https://arxiv.org/abs/2302.06692)) | An LLM suggests goals that guide exploration | Uses the prior; does not test what happens when it is wrong | ✅ |
+| Huang et al., *Language Models as Zero-Shot Planners*, ICML 2022 ([arXiv](https://arxiv.org/abs/2201.07207)) | LLM plans need grounding in executable actions | Motivation for leaving control to RL | ✅ |
+
+## Wrong priors
+
+| Reference | Used for | |
 |---|---|---|
-| Huang, Abbeel, Pathak, Mordatch — *Language Models as Zero-Shot Planners*, ICML 2022 | LLM plans are often not executable (grounding gap) | ⚠️ check executability numbers quoted in the doc |
-| Park et al. — *Generative Agents: Interactive Simulacra of Human Behavior*, 2023 | Cost of calling the LLM every step; unverified shared "facts" | ⚠️ |
-| *Language Grounded Multi-Agent Reinforcement Learning with Human-Interpretable Communication* (LangGround), NeurIPS 2024 | Interpretable communication between RL agents | ⚠️ doc credits "H. Li et al." and "Zhang et al." in different places — check authors |
-| *Towards Efficient LLM Grounding for Embodied Multi-Agent Collaboration* (ReAd) | Feedback from RL to refine LLM plans | ⚠️ check venue and year |
-| *Multi-Agent Memory from a Computer Architecture Perspective* (SIGARCH, 2026) | Memory-sharing bottleneck | ⚠️ could not be confirmed — check it exists as cited |
+| Wu et al., *Reasoning or Reciting?*, NAACL 2024 ([doi](https://doi.org/10.18653/v1/2024.naacl-long.102)) | LLMs get worse on counterfactual versions of familiar tasks: the reason for our counter-intuitive worlds | ✅ |
+| Xu et al., *Knowledge Conflicts for LLMs: A Survey*, EMNLP 2024 ([doi](https://doi.org/10.18653/v1/2024.emnlp-main.486)) | What happens when context contradicts what the model knows | ✅ |
 
-## To add for related work
+## Many agents, sharing and trust
 
-| Reference | Why relevant | Status |
+| Reference | Used for | |
 |---|---|---|
-| Alshiekh et al. — *Safe Reinforcement Learning via Shielding*, AAAI 2018 | Our shield is a learned version of this idea | ⚠️ |
-| Du et al. — *Guiding Pretraining in Reinforcement Learning with Large Language Models* (ELLM), ICML 2023 | LLMs guiding RL agents | ⚠️ |
-| Shinn et al. — *Reflexion: Language Agents with Verbal Reinforcement Learning*, 2023 | Learning from failures through language reflection | ⚠️ |
-| Chevalier-Boisvert et al. — MiniGrid / Minigrid & Miniworld | The environment we use | ⚠️ |
+| Li et al., *LangGround*, NeurIPS 2024 ([arXiv](https://arxiv.org/abs/2409.17348)) | RL agents with human-readable messages. The proposal credited "Zhang et al." in one place: wrong | ✅ |
+| Zhang et al., *ReAd*, Findings of ACL 2025 ([doi](https://doi.org/10.18653/v1/2025.findings-acl.84)) | RL feedback refines LLM plans. The proposal gave no venue | ✅ |
+| Park et al., *Generative Agents*, UIST 2023 ([doi](https://doi.org/10.1145/3586183.3606763)) | Information spreads between LLM agents without checks | ✅ |
+| Chen et al., *AgentPoison*, NeurIPS 2024 ([arXiv](https://arxiv.org/abs/2407.12784)) | Poisoned memories hijack LLM agents | ✅ |
+| Kamvar et al., *EigenTrust*, WWW 2003 ([doi](https://doi.org/10.1145/775152.775242)) | Classic reputation in peer-to-peer networks | ✅ |
+| Yu et al., *Multi-Agent Memory from a Computer Architecture Perspective*, 2026 ([arXiv](https://arxiv.org/abs/2603.10062)) | Position paper on shared agent memory. It has no experiments: do not cite numbers from it | ✅ |
 
-## How to check a reference
+## Tools and method
 
-1. Find the paper on the venue site or arXiv.
-2. Confirm exact title, all authors, venue and year.
-3. Confirm the claim we cite actually appears in the paper (note the section or page).
-4. Change ⚠️ to ✅ and add the link.
+| Reference | Used for | |
+|---|---|---|
+| Chevalier-Boisvert et al., *Minigrid & Miniworld*, NeurIPS 2023 D&B ([arXiv](https://arxiv.org/abs/2306.13831)) | The environment | ✅ |
+| Wang et al., *MiniLM*, NeurIPS 2020 ([arXiv](https://arxiv.org/abs/2002.10957)) | The sentence embeddings | ✅ |
+| Hanjie et al., *Grounding Language to Entities and Dynamics*, ICML 2021 ([page](https://proceedings.mlr.press/v139/hanjie21a.html)) | RL agents that read descriptions of entities | ✅ |
+| Agarwal et al., *Deep RL at the Edge of the Statistical Precipice*, NeurIPS 2021 ([arXiv](https://arxiv.org/abs/2108.13264)) | Why we report intervals over training runs | ✅ |
+
+## Not checked yet
+
+| Reference | Why it may matter |
+|---|---|
+| *SuperLocalMemory* ([arXiv 2603.02240](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks. Read before claiming anything new about trust |
+| Reimers & Gurevych, *Sentence-BERT*, EMNLP 2019 | Origin of sentence embeddings of this kind |
+
+**Novelty.** Our searches found no paper that turns an RL agent's own deaths into LLM-written rules and tests them as
+a shield on hazards with unseen names. That is "we found none", not "none exists": search again before submitting.
