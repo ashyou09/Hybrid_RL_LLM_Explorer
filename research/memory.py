@@ -1,0 +1,210 @@
+"""Memory as attention: how an NPC saves, recalls and shares what happened to it (Level 11).
+
+query  = embedding of the tile ahead
+key    = embedding of the tile a memory is about
+value  = +1 (it killed) or -1 (it was safe)
+weight = softmax(w_sim * similarity - w_time * age + w_surprise * surprise + w_trust * log trust)
+
+The NPC avoids a tile when sigmoid(gain * weighted value + bias) > 1/2. The six numbers are
+learned from other lives (``fit``). No LLM is involved.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+TERMS = ("sim", "time", "surprise", "trust")
+AGE_UNIT = 100.0          # ages are measured in hundreds of episodes
+TOP_K = 5                 # "equal weights" recall: memories retrieved
+DECAY = 0.995             # "equal weights" recall: recency decay per episode
+
+
+@dataclass
+class Weights:
+    sim: float = 10.0
+    time: float = 1.0
+    surprise: float = 0.0
+    trust: float = 1.0
+    gain: float = 3.0
+    bias: float = 0.0
+
+    def vector(self) -> np.ndarray:
+        return np.array([self.sim, self.time, self.surprise, self.trust, self.gain, self.bias])
+
+    def without(self, term: str) -> "Weights":
+        return Weights(**(self.__dict__ | {term: 0.0}))
+
+
+@dataclass
+class Memory:
+    tile: str
+    value: int            # +1 deadly, -1 safe (as reported)
+    time: int             # episode it happened in
+    surprise: float       # |value - expectation| / 2 at that moment, 0..1
+    source: int = -1      # -1 = own experience, otherwise the sender
+
+
+@dataclass
+class Store:
+    """The memory of one NPC. ``key`` maps a tile name to its unit embedding."""
+    key: dict
+    weights: Weights
+    recall: str = "attention"         # none, lookup, nearest, nearest+trust, equal, attention
+    slots: int | None = None          # None = unlimited
+    forget: str = "oldest"            # oldest, random, unsurprising, unattended
+    merge: bool = False               # a repeated experience refreshes the old memory instead of adding a copy
+    rng: np.random.Generator = field(default_factory=np.random.default_rng)
+    items: list[Memory] = field(default_factory=list)
+    record: dict = field(default_factory=dict)       # sender -> [claims confirmed, claims contradicted]
+
+    # ── trust ──────────────────────────────────────────────────
+    def trust(self, source: int) -> float:
+        if source < 0:
+            return 1.0
+        good, bad = self.record.get(source, (0, 0))
+        return (good + 1) / (good + bad + 2)
+
+    def check_senders(self, tile: str, value: int) -> None:
+        """Own experience with a tile confirms or contradicts what others said about it."""
+        for m in self.items:
+            if m.source >= 0 and m.tile == tile:
+                self.record.setdefault(m.source, [0, 0])[0 if m.value == value else 1] += 1
+
+    # ── recall ─────────────────────────────────────────────────
+    def features(self, tiles: list[str], now: int) -> tuple[np.ndarray, np.ndarray]:
+        """(queries × memories × 4 terms, values)."""
+        M = self.items
+        sim = np.stack([self.key[t] for t in tiles]) @ np.stack([self.key[m.tile] for m in M]).T
+        rest = np.array([[-(now - m.time) / AGE_UNIT, m.surprise, np.log(self.trust(m.source))] for m in M])
+        F = np.concatenate([sim[..., None], np.broadcast_to(rest, (len(tiles), *rest.shape))], axis=2)
+        return F, np.array([m.value for m in M], float)
+
+    def attention(self, tiles: list[str], now: int) -> tuple[np.ndarray, np.ndarray]:
+        F, v = self.features(tiles, now)
+        s = F @ self.weights.vector()[:4]
+        a = np.exp(s - s.max(axis=1, keepdims=True))
+        return a / a.sum(axis=1, keepdims=True), v
+
+    def danger(self, tiles: list[str], now: int) -> np.ndarray:
+        """How dangerous each tile seems, 0..1. Above 1/2 means avoid; with no memory nothing is feared."""
+        if not self.items or self.recall == "none":
+            return np.zeros(len(tiles))
+        if self.recall == "lookup":
+            last = {m.tile: m.value for m in self.items}
+            return np.array([float(last.get(t, -1) > 0) for t in tiles])
+        if self.recall == "attention":
+            a, v = self.attention(tiles, now)
+            z = self.weights.gain * (a @ v) + self.weights.bias
+            return 1 / (1 + np.exp(-z))
+        F, v = self.features(tiles, now)
+        if self.recall in ("nearest", "nearest+trust"):       # most similar memory; the newest wins ties
+            sims = np.round(F[..., 0], 6)
+            if self.recall == "nearest+trust":                # senders that were wrong more often than right are ignored
+                sims[:, np.exp(F[0, :, 3]) < 0.5] = -2.0
+            best = sims.shape[1] - 1 - sims[:, ::-1].argmax(axis=1)
+            return (v[best] > 0).astype(float)
+        if self.recall == "equal":            # relevance + recency + importance, each scaled to 0..1
+            def unit(x):
+                lo, hi = x.min(axis=-1, keepdims=True), x.max(axis=-1, keepdims=True)
+                return (x - lo) / np.where(hi > lo, hi - lo, 1)
+            score = unit(F[..., 0]) + unit(DECAY ** (-F[..., 1] * AGE_UNIT)) + unit(F[..., 2])
+            top = np.argsort(-score, axis=1, kind="stable")[:, :TOP_K]
+            w = np.take_along_axis(score, top, axis=1)
+            return ((w * v[top]).sum(axis=1) > 0).astype(float)
+        raise ValueError(self.recall)
+
+    # ── save ───────────────────────────────────────────────────
+    def experience(self, tile: str, value: int, now: int) -> None:
+        expected = 2 * float(self.danger([tile], now)[0]) - 1 if self.items and self.recall != "oracle" else 0.0
+        self.check_senders(tile, value)
+        self.add(Memory(tile, value, now, abs(value - expected) / 2), now)
+
+    def add(self, m: Memory, now: int) -> None:
+        if self.merge:
+            for i, old in enumerate(self.items):
+                if (old.tile, old.value, old.source) == (m.tile, m.value, m.source):
+                    m = Memory(m.tile, m.value, max(m.time, old.time), max(m.surprise, old.surprise), m.source)
+                    del self.items[i]
+                    break
+        self.items.append(m)
+        if self.slots is not None and len(self.items) > self.slots:
+            self.items.pop(self._least_worth(now))
+
+    def usefulness(self, now: int) -> np.ndarray:
+        """Attention each memory receives when the NPC thinks once about every tile it remembers."""
+        a, _ = self.attention(sorted({m.tile for m in self.items}), now)
+        return a.sum(axis=0)
+
+    def _least_worth(self, now: int) -> int:
+        if self.forget == "oldest":
+            return min(range(len(self.items)), key=lambda i: self.items[i].time)
+        if self.forget == "random":
+            return int(self.rng.integers(len(self.items)))
+        if self.forget == "unsurprising":
+            return min(range(len(self.items)), key=lambda i: (self.items[i].surprise, self.items[i].time))
+        if self.forget == "unattended":
+            return int(self.usefulness(now).argmin())
+        raise ValueError(self.forget)
+
+    # ── share ──────────────────────────────────────────────────
+    def choose(self, policy: str, n: int, now: int, already: set) -> list[Memory]:
+        """The memories of its own an NPC passes on, never the same event twice."""
+        mine = [(i, m) for i, m in enumerate(self.items) if m.source < 0 and (m.tile, m.time, m.value) not in already]
+        if not mine:
+            return []
+        if policy == "random":
+            order = self.rng.permutation(len(mine))
+        elif policy == "newest":
+            order = np.argsort([-m.time for _, m in mine], kind="stable")
+        elif policy == "surprising":
+            order = np.argsort([-m.surprise for _, m in mine], kind="stable")
+        elif policy == "attended":
+            use = self.usefulness(now)
+            order = np.argsort([-use[i] for i, _ in mine], kind="stable")
+        else:
+            raise ValueError(policy)
+        return [mine[k][1] for k in order[:n]]
+
+
+# ── learning the weights ───────────────────────────────────────
+LOWER = np.array([0.0, 0.0, 0.0, 0.0, 0.1, -5.0])
+UPPER = np.array([60.0, 20.0, 10.0, 10.0, 20.0, 5.0])
+
+
+def fit(cases: list[tuple[np.ndarray, np.ndarray, np.ndarray]], start: Weights | None = None) -> tuple[Weights, float]:
+    """Minimise the class-balanced log loss by projected gradient (Adam).
+
+    Each case is (features [Q, M, 4], values [M], truth [Q]) from one moment of one life."""
+    w = (start or Weights()).vector()
+    size = max(F.shape[1] for F, _, _ in cases)
+    X = np.concatenate([np.pad(F, ((0, 0), (0, size - F.shape[1]), (0, 0))) for F, _, _ in cases])
+    V = np.concatenate([np.broadcast_to(np.pad(v, (0, size - len(v))), (F.shape[0], size)) for F, v, _ in cases])
+    real = np.concatenate([np.broadcast_to(np.arange(size) < len(v), (F.shape[0], size)) for F, v, _ in cases])
+    y = np.concatenate([t for _, _, t in cases]).astype(float)
+    c = np.where(y > 0, 0.5 / y.sum(), 0.5 / (1 - y).sum())
+
+    def loss_grad(w):
+        s = np.where(real, X @ w[:4], -1e9)
+        a = np.exp(s - s.max(axis=1, keepdims=True))
+        a /= a.sum(axis=1, keepdims=True)
+        m = (a * V).sum(axis=1)
+        z = w[4] * m + w[5]
+        p = 1 / (1 + np.exp(-z))
+        loss = float((c * (np.logaddexp(0, z) - y * z)).sum())
+        dz = c * (p - y)
+        dm = np.einsum("qm,qmt->qt", a * (V - m[:, None]), X)       # d(weighted value) / d(term weight)
+        return loss, np.concatenate([(dz * w[4]) @ dm, [dz @ m, dz.sum()]])
+
+    scale = np.array([10.0, 2.0, 1.0, 1.0, 2.0, 0.5])
+    m1 = m2 = np.zeros(6)
+    best, best_w = np.inf, w
+    for i in range(1, 401):
+        loss, g = loss_grad(w)
+        if loss < best:
+            best, best_w = loss, w
+        g = g * scale
+        m1, m2 = 0.9 * m1 + 0.1 * g, 0.999 * m2 + 0.001 * g * g
+        w = np.clip(w - 0.03 * scale * (m1 / (1 - 0.9 ** i)) / (np.sqrt(m2 / (1 - 0.999 ** i)) + 1e-9), LOWER, UPPER)
+    return Weights(*(float(v) for v in best_w)), best

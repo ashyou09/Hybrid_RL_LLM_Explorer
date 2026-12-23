@@ -112,8 +112,6 @@ _SHARED = ("wooden floor", "painting of a fire", "painting of a lake", "cactus p
 CATALOG_SURPRISE: tuple[Tile, ...] = tuple(
     t for t in CATALOG_LEVEL2 if t.category != "none" or t.name in _SHARED) + _SURPRISE
 
-TILE_SETS = {"level1": CATALOG, "level2": CATALOG_LEVEL2, "surprise": CATALOG_SURPRISE}
-_BY_NAME = {t.name: t for t in CATALOG + _NEW + _SURPRISE}
 
 # A second list of tiles, used only to check that embedding results do not hinge on the
 # first list or its train/test split (no agent ever meets these).
@@ -136,6 +134,26 @@ SECOND_LIST: dict[str, tuple[tuple[str, str], ...]] = {
              ("poster of waves", "a paper poster of ocean waves"), ("toy sword", "a small foam toy sword"),
              ("empty bottle", "an empty plastic bottle"), ("chalk drawing", "a chalk drawing on the ground")),
 }
+
+# Exam tiles for the final test of Level 11, written before any memory was tested on them.
+FRESH_PLANT_FABRIC: dict[str, tuple[tuple[str, str], ...]] = {
+    "plant": (("tulip rows", "neat rows of blooming tulips"), ("reed patch", "a patch of tall reeds"),
+              ("wheat field", "a field of ripe wheat"), ("vine tangle", "a tangle of climbing vines"),
+              ("heather slope", "a slope covered with heather"), ("cabbage bed", "a garden bed of cabbages")),
+    "fabric": (("linen sheet", "a white linen sheet"), ("silk scarf", "a long silk scarf"),
+               ("denim jacket", "a denim jacket on the ground"), ("felt pad", "a thick felt pad"),
+               ("canvas tarp", "a folded canvas tarp"), ("wool jumper", "a knitted wool jumper")),
+}
+_NOT_FRESH = {t.name for t in CATALOG + _NEW + _SURPRISE}
+_COLOR = {"heat": "red", "liquid": "blue", "sharp": "grey", "chemical": "purple", "plant": "green",
+          "fabric": "purple", "none": "grey"}
+CATALOG_FRESH: tuple[Tile, ...] = tuple(
+    Tile(name, text, cat, "test", _COLOR[cat], f"{cat[0].upper()}{i}")
+    for cat, group in (SECOND_LIST | FRESH_PLANT_FABRIC).items()
+    for i, (name, text) in enumerate(group) if name not in _NOT_FRESH and name not in ("straw mat",))
+
+TILE_SETS = {"level1": CATALOG, "level2": CATALOG_LEVEL2, "surprise": CATALOG_SURPRISE, "fresh": CATALOG_FRESH}
+_BY_NAME = {t.name: t for t in CATALOG + _NEW + _SURPRISE + CATALOG_FRESH}
 
 
 def get(name: str) -> Tile:

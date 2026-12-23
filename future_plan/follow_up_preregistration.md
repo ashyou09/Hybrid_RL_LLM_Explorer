@@ -108,3 +108,27 @@ every condition. 10 training runs × 5 lives. Development uses other seeds (100 
 | L11-H5b | Sharing the most attended memories beats sharing random ones | same |
 
 All six tests are Holm-corrected together. Every other comparison is exploratory and will be labelled so.
+
+## Level 11, addendum (written after development, before the final run)
+
+Development used training seeds 100–103 only, with 16 lives (8 for sharing). What it showed, and what we changed:
+
+| Development result (exam success) | Consequence |
+|---|---|
+| Plain attention 71.3%, nearest experience 77.0%, equal weights 72.0% | **L11-H1 will probably fail.** It stays registered as written |
+| Safe memories pile up as copies and outvote rare deaths | New option **merge**: a repeated experience refreshes the old memory. Attention rises to 74.4% |
+| Learned query/key projection: 65%, although practice looked better | Dropped (it memorised the training tiles) |
+| Two liars among five: attention with trust 72.3%, nearest experience 67.2% | New hypothesis H6 |
+| 16 slots: 18 deaths per life when the least attended is forgotten, 38 when the oldest is | New hypothesis H7 |
+
+Development looked at exam scores, so the exam tiles are no longer unknown to *us*. The addendum hypotheses are
+therefore judged on a **fresh exam catalog of 42 tiles** (`CATALOG_FRESH`) on which no memory was ever tested.
+
+| ID | Hypothesis, judged on the fresh tiles | Primary metric |
+|---|---|---|
+| L11-H6 | With 2 liars of 5, merged attention with trust beats nearest experience on the same shared memories | exam success |
+| L11-H7 | With 16 slots, forgetting the least attended costs fewer deaths than forgetting the oldest | deaths per life |
+| L11-H8 | Merging repeated memories improves attention recall | exam success |
+
+Two safeguards: *nearest experience that ignores distrusted senders* is reported next to H6, because the gain may come
+from trust and not from attention; and H1–H5 are also reported on the fresh tiles. Holm correction covers H1–H8.
