@@ -1,20 +1,20 @@
 # Level 1 — First Transfer
 
 *Paper-format write-up. Every number cites the command that produced it.*
-*Status: draft. Sections marked **[PENDING]** need the LLM (S3, S4) and embedding (S2) runs.*
+*Status: S0, S1, S2 and S6 are final measurements **[no LLM]**. S3 and S4 are **provisional**: their answers come
+from a hand-written, non-blind stand-in (`research/standin.py`), not from a real model.*
 
 ## Abstract
 
-Agents that learn safety only from their own failures generalise poorly to hazards
-they have not met. We study whether a language model, reading a reinforcement-learning
-agent's sparse failure log, can write rules that protect a *novice* agent against
-**held-out** hazards while sparing **look-alike decoys**. In a MiniGrid room with a
-natural-language tile layer, a tabular Q-learning agent trained on three hot tiles
-reaches the goal in 94.1% of training episodes but dies in 42.4% [39.4, 45.3] of test
-episodes containing only unseen hot tiles. An exact-match lookup of past killers gives
-no protection (identical to no shield), while an oracle shield removes all deaths and
-raises success from 57.5% to 97.8%. **[PENDING]** Results for embedding retrieval and
-for LLM shields with and without experience.
+Agents that learn safety only from their own failures generalise poorly to hazards they have not met. We study
+whether a language model, reading a reinforcement-learning agent's sparse failure log, can write rules that
+protect a *novice* agent against **held-out** hazards while sparing **look-alike decoys**. Over ten independently
+trained tabular Q-learners in a MiniGrid room with a natural-language tile layer, a novice dies in 45.8%
+[41.7, 50.5] of episodes with unseen hot tiles. Two memory-based shields give exactly no protection: exact lookup,
+and the embedding retrieval of our earlier prototype at its original threshold. Name similarity separates new
+hazards from decoys no better than a coin flip (AUROC 0.53 [0.49, 0.59]). An oracle shield removes all deaths and
+raises success from 52.0% to 90.2%. With a stand-in for the language model that reads every tile correctly, the
+LLM shields reach that bound; whether a real model does is still to be measured.
 
 ## 1. Introduction
 
@@ -30,10 +30,10 @@ Contributions of this level:
 1. A text-layer gridworld with hidden danger categories, held-out hazards and decoys,
    in which a lookup of past failures provably cannot succeed.
 2. A paired evaluation protocol comparing six shields from "none" to "oracle".
-3. Baselines bounding the achievable improvement (57.5% → 97.8% success).
-5. A stuck-sense signal that makes the learner reliable across training runs
+3. Baselines over ten training runs, bounding the achievable improvement (52.0% → 90.2% success), and evidence
+   that embedding retrieval does not transfer to unseen hazards here.
+4. A stuck-sense signal that makes the learner reliable across training runs
    (getting stuck with a perfect shield: 23.4% ± 15.9% → 6.0% ± 3.2% over 5 training runs).
-4. **[PENDING]** The measured position of LLM- and embedding-based shields within that bound.
 
 ## 2. Related Work
 
@@ -89,59 +89,70 @@ categories. LLM calls use temperature 0 and are cached by prompt hash.
 
 ## 4. Experimental Setup
 
-Test worlds use the test split only. Each shield is evaluated greedily on 10 seeds ×
-100 episodes; seeds are disjoint from training. The agent's tie-breaking RNG is reset per
-evaluation, so all shields face identical layouts and draws (paired comparison). We
-report means with 95% bootstrap intervals over seeds. Metrics: success, death,
-hazard blocking (blocks / encounters of test hazards), decoy false-avoidance (blocks /
-encounters of decoys).
+Test worlds use the test split only. We train ten independent learners (seeds 0–9) and evaluate every shield on 300
+fresh layouts per learner, disjoint from training. The tie-breaking RNG is reset per episode, so all shields face
+identical layouts (paired comparison). The training run is the unit of analysis: we report means over runs with 95%
+bootstrap CIs and test paired differences with an exact sign-flip permutation test (smallest possible p = 0.002),
+Holm-corrected. An earlier version evaluated a single learner on 10 × 100 episodes; it is kept in
+`results/level_1/tables/novice_non_llm_shields.md`. That learner was a lucky one: 97.8% oracle success against a
+mean of 90.2%.
+
+S2 uses all-MiniLM-L6-v2 on tile names, as in the v0 prototype. Because the LLM shields also read the tile
+*description*, we additionally embed descriptions, and sweep the threshold for both.
 
 ## 5. Results
 
-**Learner.** 94.1% [92.7, 95.6] success and 0.7% [0.3, 1.1] deaths in training worlds
-(`python -m research train`).
+**Main comparison** (`results/level_1/tables/main.standin.md`):
 
-**Novice in test worlds** (`python -m research evaluate`):
+| Shield | Success | Death | Got stuck | Hazards blocked | Decoys avoided |
+|---|---|---|---|---|---|
+| S0 none **[no LLM]** | 52.0% [44.7, 57.3] | 45.8% [41.7, 50.5] | 2.2% | 0% | 0% |
+| S1 lookup **[no LLM]** | 52.0% [44.7, 57.3] | 45.8% [41.7, 50.5] | 2.2% | 0% | 0% |
+| S2 embedding, 0.65 **[no LLM]** | 52.0% [44.7, 57.3] | 45.8% [41.7, 50.5] | 2.2% | 0% | 0% |
+| S3 LLM prior (provisional) | 90.2% [82.2, 95.0] | 0.0% | 9.8% | 100% | 0% |
+| S4 LLM + experience (provisional) | 90.2% [82.2, 95.0] | 0.0% | 9.8% | 100% | 0% |
+| S6 oracle **[no LLM]** | 90.2% [82.2, 95.0] | 0.0% | 9.8% | 100% | 0% |
 
-| Shield | Success | Death | Hazards blocked | Decoys avoided |
+S3 = S4 = S6 is not a finding about language models: the stand-in makes no mistakes on these 13 tiles.
+
+**Is there a better threshold? [no LLM]** (`embedding_threshold.md`, `figures/embedding_threshold.png`)
+
+| Text embedded | AUROC | Best success (threshold chosen on test tiles) | Deaths | Decoys avoided |
 |---|---|---|---|---|
-| S0 none | 57.5% [54.5, 60.5] | 42.4% [39.4, 45.3] | 0% | 0% |
-| S1 lookup | 57.5% [54.5, 60.5] | 42.4% [39.4, 45.3] | 0% | 0% |
-| S2 embedding | **[PENDING]** | | | |
-| S3 LLM prior | **[PENDING]** | | | |
-| S4 LLM + experience | **[PENDING]** | | | |
-| S6 oracle | 97.8% [97.0, 98.6] | 0.0% [0.0, 0.0] | 100% | 0% |
+| Tile name (S2) | 0.53 [0.49, 0.59] | 73.9% at 0.20 | 0.0% | 100% (blocks everything) |
+| Full description | 0.84 [0.79, 0.89] | 81.1% at 0.30 | 0.0% | 74.7% |
 
-**Difficulty sweep** (`python -m research sweep --knob hazard_count --values 1,2,4,6`):
-deaths without a shield rise 13.8% → 30.2% → 53.9% → 74.7% for 1, 2, 4, 6 hazards; the
-oracle remains at 0% with success 99.9% → 80.4%.
+**Difficulty sweep** (`difficulty.standin.md`): deaths without a shield rise 18.2% → 32.8% → 61.5% → 87.0% for 1, 2,
+4, 6 hazards. With the oracle nobody dies, but success still falls, from 98% to about 35%, because rooms fill with
+tiles the agent must walk around.
 
 | Hypothesis | Status |
 |---|---|
-| L1-H1 Exact lookup gives no protection on unseen hazards | **Supported** (identical to S0) |
-| L1-H2 The LLM shield with experience avoids most unseen hazards | **[PENDING]** |
-| L1-H3 Embedding retrieval confuses decoys with hazards more than the LLM shield | **[PENDING]** |
-| L1-H4 In this intuitive world, LLM prior ≈ LLM + experience | **[PENDING]** |
+| L1-H1 Exact lookup gives no protection on unseen hazards | **Supported [no LLM]** (identical to S0) |
+| L1-H2 The LLM shield with experience avoids most unseen hazards | Provisional: yes with the stand-in (−45.8 points, p = 0.010) |
+| L1-H3 Embedding retrieval confuses decoys with hazards more than the LLM shield | **Not supported as stated [no LLM]**: at 0.65 it never blocks a decoy, because it blocks nothing. It fails by *missing every hazard*. Lower thresholds do confuse them |
+| L1-H4 In this intuitive world, LLM prior ≈ LLM + experience | Provisional: identical with the stand-in |
 
 ## 6. Discussion
 
-The lookup result is by construction but important: it shows that the evaluation
-cannot be passed by memorising failures, which the v0 prototype's design could not rule
-out. The oracle gap (40 points of success, 42 points of deaths) is the room available to
-any semantic shield. Even a perfect shield leaves 2.2% time-outs, because the learner's
-policy was never trained with masked actions; a shield-aware learner is future work.
+The lookup result holds by construction, but it shows that the evaluation cannot be passed by memorising failures.
+The embedding result is an empirical one and explains why the v0 prototype could not have generalised: "red carpet"
+(0.48) is closer to "red lava" than "burning log pile" (0.42) is to any killer. Descriptions carry more signal
+(AUROC 0.84), so a reviewer's fair baseline is a tuned description embedding at 81.1% success, not S2. The oracle
+gap (38 points of success) is the room available to any semantic shield.
 
 ## 7. Limitations
 
-- One danger category, intuitive by design; the LLM's pretraining knowledge ("lava is
-  hot") may suffice without experience — this is what Level 2 tests.
-- Tabular learner with a goal compass; local perception only.
-- Decoys and categories are hand-designed.
-- **[PENDING]** Model dependence: Level 1 uses one model (Llama 3.3 70B via Groq); other models are compared in Level 4.
+- S3 and S4 are not measured with a real model. The stand-in's author knew the tiles and hypotheses.
+- One danger category, intuitive by design; Level 2 tests worlds that contradict common sense.
+- Tabular learner with a goal compass; local perception only. Even with a perfect shield 9.8% [5.0, 17.8] of
+  episodes time out, because the policy was never trained with masked actions.
+- Tiles, categories and decoys are hand-designed, and the catalog is small.
 
 ## 8. Conclusion
 
-**[PENDING]** — to be written once S2–S4 are measured.
+Neither exact memory nor name similarity transfers to unseen hazards, and correct judgement would be worth 38 points
+of success. Whether a language model supplies that judgement is the measurement still to be made.
 
 ## Reproducibility
 
@@ -149,32 +160,16 @@ policy was never trained with masked actions; a shield-aware learner is future w
 pip install -r requirements-research.txt
 ```
 
+All tables above (add `"onnxruntime" "tokenizers<1"` for the embedding shield; the model is downloaded once):
+
 ```bash
-python -m research train
+python -m research level 1 --provider standin
 ```
 
-```bash
-python -m research evaluate --shields none,lookup,oracle
-```
+With a real model (Llama 3.3 70B via Groq; needs `GROQ_API_KEY`). The results get their own files:
 
 ```bash
-python -m research sweep --knob hazard_count --values 1,2,4,6 --shields none,lookup,oracle
-```
-
-LLM shields (Llama 3.3 70B via Groq by default; needs `GROQ_API_KEY` in the environment or `.env`):
-
-```bash
-python -m research classify
-```
-
-```bash
-python -m research evaluate
-```
-
-Embedding shield (needs `pip install sentence-transformers` and access to huggingface.co):
-
-```bash
-python -m research evaluate --shields embedding
+python -m research level 1 --provider groq
 ```
 
 ## References

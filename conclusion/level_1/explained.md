@@ -1,8 +1,8 @@
 # Level 1 — First Transfer, Explained Simply
 
-> **Status:** everything except the LLM runs is done and measured. The LLM shields (S3,
-> S4) and the embedding shield (S2) are built and tested, but have not been run with a
-> real model yet — section 5 says exactly what is measured and what is still open.
+> **Status:** done, with one catch. We had no API key, so the "AI" (S3, S4) is a stand-in: answers written by hand by
+> the Claude assistant, who already knew the experiment. Its numbers show what a *perfect reader* would achieve, not
+> what a real AI does. Everything without AI (S0, S1, S2, S6) is final.
 
 ## 1. What question did we ask?
 
@@ -52,7 +52,7 @@ going to earn its place, it must handle things the agent has **not** experienced
 |---|---|
 | Test tiles were never seen in training | Otherwise a lookup table could pass the test |
 | Decoys that share colours and words with hazards | Otherwise "block everything red" would look perfect |
-| 10 seeds × 100 episodes for every result | One lucky run proves nothing |
+| 10 separately trained robots × 300 rooms | One lucky robot proves nothing |
 | 95% confidence intervals | Shows how sure we are about each number |
 | Same layouts and same random draws for every shield | Differences come from the shield, not from luck |
 | Separate seeds for training and testing | The test rooms are truly new |
@@ -60,29 +60,27 @@ going to earn its place, it must handle things the agent has **not** experienced
 
 ## 5. What happened?
 
-**The learner learned.** After 10 000 training episodes it reaches the goal in 94.1% of
-training rooms and dies in only 0.7%. It learned to avoid red lava and hot coals.
+Ten robots were trained separately, and each played 300 test rooms with hot tiles it had never seen:
 
-**But it walks into new hot tiles.** In test rooms with never-seen hot tiles it dies in
-42.4% of episodes.
-
-| Shield | Success | Deaths | Decoys wrongly avoided |
+| Shield | Reached goal | Died | Real or stand-in? |
 |---|---|---|---|
-| S0 · No help | 57.5% | 42.4% | 0% |
-| S1 · Memory of past killers | 57.5% | 42.4% | 0% |
-| S6 · Perfect knowledge (cheat) | 97.8% | 0.0% | 0% |
-| S2 embedding | *not run yet* | | |
-| S3 LLM prior | *not run yet* | | |
-| S4 LLM + experience | *not run yet* | | |
+| S0 · No help | 52.0% | 45.8% | real |
+| S1 · Memory of past killers | 52.0% | 45.8% | real |
+| S2 · Similar-name check | 52.0% | 45.8% | real |
+| S3 · AI common sense only | 90.2% | 0.0% | stand-in |
+| S4 · AI + experience (ours) | 90.2% | 0.0% | stand-in |
+| S6 · Perfect knowledge (cheat) | 90.2% | 0.0% | real |
 
 | What we expected | What happened | Why |
 |---|---|---|
-| L1-H1: lookup won't help on new tiles | **Confirmed.** Lookup = no shield, to the decimal | It only knows tiles that killed the learner, and none of those appear in tests |
-| A good shield would help a lot | **Confirmed.** Perfect knowledge removes every death and adds 40 points of success | So the size of the prize for S3/S4 is known: somewhere between 57% and 98% success |
-| L1-H2 to H4 (about the LLM and embeddings) | **Not measured yet** | Needs the free Groq key, run on the Hugging Face Space or a laptop |
+| H1: memory won't help on new tiles | **Confirmed** | It only knows tiles that killed the learner |
+| H3: the similar-name check confuses look-alikes | **Wrong, in an interesting way** | At its v0 setting it blocks *nothing at all*. "Red carpet" sounds more like lava than "burning log pile" does. As a danger detector it is a coin flip |
+| H2 and H4 (about the AI) | **Provisional** | True for the stand-in. Needs a real AI |
 
-**Harder rooms:** with more hot tiles, deaths without a shield climb from 14% (1 hot tile)
-to 75% (6 hot tiles); with perfect knowledge it stays at 0% throughout.
+If the similar-name check may read the full description and gets the best possible setting, it reaches 81%. That is
+the fair opponent for a real AI to beat.
+
+**Harder rooms:** deaths without a shield climb from 18% (1 hot tile) to 87% (6 hot tiles).
 
 ## 6. What surprised us / what went wrong
 
@@ -96,15 +94,14 @@ to 75% (6 hot tiles); with perfect knowledge it stays at 0% throughout.
 - **The robot got stuck turning on the spot.** You noticed it in the Lab. With perfect
   knowledge it timed out in 7.4% of episodes, and over 5 separate training runs the
   average was even worse (23%). Giving it a "stuck sense" (I haven't moved for 3 steps)
-  fixed it: 6% on average, 2.2% in the main run. Your idea of an extra cost for walking
+  fixed most of it: about 6–10% on average. Your idea of an extra cost for walking
   over its own path did not help on its own.
+- **Our own first result was lucky.** One robot gave 97.8% with perfect knowledge; the average of ten is 90.2%. All
+  results now use ten robots.
 - **One training run can be lucky.** The first learner scored 90.7%, but the average of five
   runs was 71%. That is why results must be checked over several training runs.
 - **(Earlier note)** With the oracle, 7.4% of episodes timed out:
   when the way forward is blocked, the simple learner sometimes circles.
-- **Network limits.** This cloud session cannot reach Groq, OpenRouter or Hugging Face.
-  So the LLM runs (free Groq, Llama 3.3 70B) happen on the Hugging Face Space or a
-  laptop/Colab, and so does the embedding shield (needs Hugging Face).
 - **The fake keyword LLM** (used only to test the plumbing) blocked the "painting of a
   fire" decoy. That shows why decoys matter: matching words is not understanding.
 
@@ -118,13 +115,10 @@ to 75% (6 hot tiles); with perfect knowledge it stays at 0% throughout.
 | Shield | Filter that forbids unsafe moves | blocks "move forward" into lava |
 | Oracle | A cheating method that shows the best possible score | S6 |
 | Paired comparison | Every method gets the exact same test rooms and luck | all shields use the same seeds |
-| Confidence interval | Range where the true value probably is | 42.4% [39.4%, 45.3%] |
+| Confidence interval | Range where the true value probably is | 45.8% [41.7%, 50.5%] |
 | Sparse reflection | Calling the LLM rarely (once, after 5 deaths) | one reflection call per run |
 
 ## 8. What this means for the next level
 
-The setup works and the gap is real: 41% deaths that only a shield with good
-judgement can remove. Two things are needed to finish Level 1: run S3/S4 with an LLM
-and S2 with embeddings. Level 2 then asks the harder question: what if the world
-breaks common sense (water kills, fire is safe)? There, an LLM without experience
-(S3) should fail, and only S4 can adapt.
+The gap is real: 46% deaths that only good judgement can remove. But in this world common sense is enough, so Level 1
+cannot show that *experience* matters. Level 2 changes the world so that common sense is wrong.

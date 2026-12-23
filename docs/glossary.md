@@ -13,6 +13,9 @@ Words we use, in plain language, with an example from this project.
 | **Shield** | A filter that blocks unsafe actions before the agent takes them | Blocks "move forward" into molten rock |
 | **Learner (Agent A)** | The agent that explores and gathers experience | Trains on red lava, campfire, coals |
 | **Novice (Agent B)** | A fresh agent that only uses the shared rules | Tested on tiles it has never seen |
+| **Stand-in** | Hand-written answers used in place of a real LLM until an API key is available; its numbers are provisional | `--provider standin` |
+| **Trust score** | How reliable a source has been so far (0 to 1); packets below 0.5 are ignored | Honest agents 0.77, liar 0.17 |
+| **ShareScore** | Which rule packet deserves the limited space on the board | New dangers first |
 | **Decoy** | A harmless tile that looks or sounds like a hazard | Red carpet, painting of a fire |
 | **Held-out tile** | A tile kept out of training and used only for testing | Molten rock |
 | **Intuitive / counter-intuitive world** | Dangers match / contradict common sense | Counter-intuitive: water kills, fire is safe |
@@ -47,6 +50,9 @@ Words we use, in plain language, with an example from this project.
 | Word | Meaning | Example |
 |---|---|---|
 | **Baseline** | A simple method to compare against | No shield, exact lookup |
+| **Paired test** | Compares two methods run by run on the same rooms | Sign-flip permutation test over 10 runs |
+| **Holm correction** | Makes p-values stricter when many comparisons are made | p = 0.012 becomes 0.08 |
+| **AUROC** | Chance that a real danger scores higher than a harmless tile (0.5 = coin flip) | Tile names: 0.53 |
 | **Oracle** | A cheating method that knows the truth; the upper limit | Knows which tiles are deadly |
 | **Ablation** | Removing one part to see how much it mattered | Run without the memory hub |
 | **Seed** | Number that fixes the randomness so runs can be repeated | `seed = 7` gives the same layouts every time |

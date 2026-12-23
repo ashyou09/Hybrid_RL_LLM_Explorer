@@ -99,3 +99,28 @@ episodes, 10 seeds and 100 episodes per seed, run, and use **Download results (J
 
 Research results (images, GIFs) are not deployed, because the Space rejects binary files
 that are not in Git LFS. The v0 Gradio demo (`app.py`) is no longer deployed; it runs locally.
+
+## Running all levels with a real LLM
+
+Set `GROQ_API_KEY` (above), then run one level at a time:
+
+```bash
+python -m research level 1 --provider groq
+```
+
+| Level | New LLM requests (10 training runs) |
+|---|---|
+| 1 | about 100 |
+| 2 | about 2 450 |
+| 3 | about 30 |
+| 4 | 0 after Level 2 (same questions, cached) |
+| 5 and 6 | about 75 together |
+
+- Counts were measured with the stand-in; a real model that words its rules differently needs somewhat more.
+- Every answer is cached in `results/llm_cache/`. If a free tier's daily limit stops a run, start the same command
+  again the next day: it continues where it stopped.
+- Real-model tables are saved as `*.groq.md` next to the `*.standin.md` ones; nothing is overwritten.
+- Learners are trained once (a few minutes on 4 cores) and cached in `results/level_2/runs/learners/`.
+- `--quick` checks the pipeline in seconds; its numbers mean nothing and go to `results/quick/` (git-ignored).
+
+The embedding shield needs `pip install onnxruntime "tokenizers<1"` and one download (80 MB, checksum verified).

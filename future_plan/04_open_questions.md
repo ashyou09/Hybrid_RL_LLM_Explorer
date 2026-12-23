@@ -25,11 +25,15 @@
 
 | 2026-10-30 | ~~Level 1 LLM runs use Claude Haiku 5.5~~ (superseded: the API needs credits, which a Claude Pro subscription does not include). |
 | 2026-10-30 | **Level 1 LLM runs use Groq, Llama 3.3 70B** (free, open-source), run from the Hugging Face Space or a laptop/Colab. Claude stays supported. |
+| 2026-12-23 | Build Levels 2–6 now with a hand-written stand-in for the LLM; re-run with Groq or another API later. Stand-in numbers are always labelled provisional. |
+| 2026-12-23 | The training run is the unit of analysis: 10 runs, bootstrap CIs, exact paired tests, Holm correction. |
+| 2026-12-23 | Level 2 liquids are harmless-looking tiles, so the counter-intuitive world is a real surprise. |
+| 2026-12-23 | Verification (question 3 below): a claim is settled when one outcome leads by 4 observations (95% posterior), at most 60 probe episodes. |
 
 ## Open questions
 
 1. **Team split.** Who owns which milestone? (Doc colour code lists Sanchit.)
 2. **Target venue.** Which workshop? This sets page limit and deadline.
-3. **Verification definition.** How many probe episodes, what threshold? (Level 3.)
+3. ~~**Verification definition.**~~ Decided 2026-12-23, see the log.
 4. **Delayed-effect hazards** (poison that kills a few steps later) — stretch goal
    for doc RQ8, or out of scope?

@@ -5,8 +5,9 @@ complete, working mini-project with its own question, code, results and write-up
 Only when a level is finished (and written up in `conclusion/`) do we **hand over**
 to the next one.
 
-Level 1 is written in full detail below. Levels 2–6 are outlines; each gets
-expanded to Level-1 detail at its handover.
+Level 1 is written in full detail below. All six levels are **built and run** with a
+stand-in for the LLM (2026-12-23). What remains is the run with a real model; see
+[../conclusion/evidence_map.md](../conclusion/evidence_map.md).
 
 Progress is tracked in [tracker.md](tracker.md).
 
@@ -208,8 +209,9 @@ false-avoidance, steps to goal, LLM calls.
 
 ## Level 2 — Experience vs. Common Sense (full detail)
 
-*Expanded at the Level 1 handover. Level 1's LLM runs (S2–S4) must be finished first,
-because Level 2 builds on their numbers.*
+*Built. Changes against the plan below: liquids are harmless-looking tiles ("shallow puddle",
+not "deep water"), so that "water kills" really contradicts common sense; chemical has a third
+test tile; the write-ups are in `conclusion/level_2/`.*
 
 ### 2.1 Research question
 
@@ -270,33 +272,41 @@ Worlds are sampled per seed; results are split by family.
 | L2.8 | Write `conclusion/level_2/` (paper + explained) | both written |
 | L2.9 | Handover: expand Level 3 | tracker updated |
 
-## Level 3 — The Truth Filter (outline)
+## Level 3 — The Truth Filter (built)
 
 - **Question:** does testing rules against reward stop wrong rules from being used?
-- **Adds:** verification test (probe episodes with vs. without a rule);
-  knowledge states Verified → Rumor → Myth; Myth archive; noise injection 10% / 30%
-  (doc E6, E7); shield S5.
-- **Metrics:** wrong-rule usage, recovery rate, tests saved by the Myth archive.
+- **Design:** one rule per tile met in 10 deaths; verdicts flipped with p = 0 / 10 / 30 / 50% (E6, E7);
+  two tests compared (watch the outcome vs. compare the return); states Verified / Rumor / Myth;
+  Myth archive; shield S5 and a repair variant.
+- **Code:** `research/truth.py`, `research/levels/level3.py` · **Write-up:** `conclusion/level_3/`
 
-## Level 4 — When to Think (outline)
+## Level 4 — When to Think (built; model comparison open)
 
 - **Question:** how often should the LLM be called, and can a small model replace a large one?
-- **Adds:** verification triggers E1–E5 (none / always / on failure / every 5 / every 10
-  steps); success rate vs. LLM calls trade-off curve; small vs. large vs. Claude models;
-  latency measurement.
-- **Answers:** doc RQ1 and RQ6.
+- **Design:** triggers E1–E5 with and without memory of verdicts; a judge-accuracy curve that says how
+  good any model must be. **Open:** small vs. large vs. Claude models, latency (needs API access).
+- **Code:** `research/levels/level4.py` · **Write-up:** `conclusion/level_4/`
 
-## Level 5 — Two Agents Share (outline)
+## Level 5 — Agents Share (built)
 
-- **Question:** does sharing verified rules beat learning alone, and does a trust score
-  stop a corrupted agent?
-- **Adds:** 2–3 learners in different worlds; shared memory hub; trust score T
-  (role accuracy, past accuracy, experience depth, recency); one corrupted agent.
-- **Metrics:** redundant trap hits, time to safe behaviour, spread of wrong rules.
+- **Question:** does sharing verified rules beat learning alone, and does a trust score stop a corrupted agent?
+- **Design:** 3 agents in regions with different dangers; shared board; trust score T; 0 or 1 liar.
+- **Code:** `research/village.py`, `research/levels/level5.py` · **Write-up:** `conclusion/level_5/`
 
-## Level 6 — The Village (outline)
+## Level 6 — The Village (built)
 
 - **Question:** does Semantic Osmosis scale to many agents with limited bandwidth?
-- **Adds:** N agents (up to the 20-agent Villa), roles, ShareScore, 3-tier memory.
-- **Metrics:** redundant trap hits vs. N, bytes shared, convergence time.
-- **Only if** Levels 1–5 show clear effects.
+- **Design:** 2, 5, 10, 20 agents; two packets per round for the whole village; ShareScore vs. random; 20% liars.
+  **Left out:** roles beyond the home region, 3-tier memory.
+- **Code:** `research/levels/level6.py` · **Write-up:** `conclusion/level_6/`
+
+## Next: from provisional to publishable
+
+| Step | What | Done when |
+|---|---|---|
+| N1 | Run Levels 1–6 with Groq (Llama 3.3 70B) | `*.groq.md` tables exist; write-ups updated |
+| N2 | Second model, small vs. large (H7), latency | Level 4 model table |
+| N3 | World family with several counter-intuitive dangers | LLM vs. tuned embedding decided |
+| N4 | Cheaper verification (tester uses verified rules) | probe deaths per claim below 5 |
+| N5 | Second tile catalog, written blind | main tables repeated |
+| N6 | Check references; choose venue; write the paper | submission draft |

@@ -6,12 +6,15 @@ Legend: ⬜ not started · 💬 discussing · 🟨 building · ✅ done
 
 | Level | Name | Status | Started | Finished | Conclusion |
 |---|---|---|---|---|---|
-| 1 | First Transfer | 🟨 building | 2026-10-30 | — | [conclusion/level_1](../conclusion/level_1/) |
-| 2 | Experience vs. Common Sense | ⬜ | — | — | — |
-| 3 | The Truth Filter | ⬜ | — | — | — |
-| 4 | When to Think | ⬜ | — | — | — |
-| 5 | Two Agents Share | ⬜ | — | — | — |
-| 6 | The Village | ⬜ | — | — | — |
+| 1 | First Transfer | 🟨 built and run; real-LLM run pending | 2026-10-30 | — | [conclusion/level_1](../conclusion/level_1/) |
+| 2 | Experience vs. Common Sense | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_2](../conclusion/level_2/) |
+| 3 | The Truth Filter | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_3](../conclusion/level_3/) |
+| 4 | When to Think | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_4](../conclusion/level_4/) |
+| 5 | Agents Share | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_5](../conclusion/level_5/) |
+| 6 | The Village | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_6](../conclusion/level_6/) |
+
+A level turns ✅ only when it has been run with a real LLM. Today's LLM answers come from a hand-written stand-in
+(`research/standin.py`). What can be claimed already: [evidence_map.md](../conclusion/evidence_map.md).
 
 ## Level 1 steps
 
@@ -26,18 +29,23 @@ Legend: ⬜ not started · 💬 discussing · 🟨 building · ✅ done
 | L1.7 | LLM adapter + cache | ✅ | 863bbc8 |
 | L1.8 | Reflection → rules | ✅ | 2707f91 |
 | L1.9 | Shields (+ decisions in replay) | ✅ | 7e7ab93 |
-| L1.10 | Tile-classification benchmark (first result) | 🟨 | ec1715f: built; LLM/embedding runs pending |
-| L1.11 | Novice evaluation | 🟨 | ec1715f: S0/S1/S6 measured; S2-S4 pending |
-| L1.12 | Sweeps: difficulty, strictness, experience | 🟨 | ec1715f: difficulty sweep (non-LLM) done |
+| L1.10 | Tile-classification benchmark (first result) | 🟨 | S2 measured (catches 0 unseen hot tiles at 0.65); S3/S4 with stand-in only |
+| L1.11 | Novice evaluation | 🟨 | S0/S1/S2/S6 measured over 10 training runs; S3/S4 with stand-in only |
+| L1.12 | Sweeps: difficulty, strictness, experience | 🟨 | difficulty and strictness done; experience sweep moved to Level 2 |
 | L1.13 | Lab panel (Streamlit) | ✅ | tested headless and in a browser |
-| L1.14 | Write conclusion (paper + explained) | 🟨 | 41c6eca: draft; LLM sections pending |
-| L1.15 | Handover to Level 2 | 🟨 | Level 2 expanded in future.md; waits for LLM runs |
+| L1.14 | Write conclusion (paper + explained) | 🟨 | written; S3/S4 provisional |
+| L1.15 | Handover to Level 2 | ✅ | Levels 2–6 built |
 
 ## Handover notes
 
 *(Written at the end of each level: what was learned, what changes for the next level.)*
 
-**Level 1 to Level 2 (partial handover, 2026-10-30).** Everything is built and tested.
+**All levels built (2026-12-23).** Learned: (1) one training run misleads: oracle success 97.8% in the first run,
+90.2% over ten; (2) four categories need 30 000 training episodes; (3) embeddings fail on names but are a serious
+baseline on descriptions or for a single danger; (4) verify outcomes, not returns; (5) testing is expensive, passive
+trust is free. Next steps N1–N6 are in `future.md`.
+
+**Level 1 to Level 2 (partial handover, 2026-10-30; superseded by the note above).** Everything is built and tested.
 Measured (stuck sense on, 10 000 episodes): learner 94.1% success in training worlds; on
 never-seen hot tiles, no shield and exact lookup both give 42.4% deaths; oracle 0% deaths,
 97.8% success, 2.2% stuck. Older numbers below are kept as history.

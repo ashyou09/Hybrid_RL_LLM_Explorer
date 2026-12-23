@@ -85,12 +85,12 @@ Each level is a complete mini-project: a question, code, results, and two write-
 
 | Level | Name | Question | Status |
 |---|---|---|---|
-| **1** | **First Transfer** | Do rules from a few deaths protect a novice on never-seen hazards, without fearing look-alikes? | 🟨 built; LLM runs pending |
-| 2 | Experience vs. Common Sense | When the world breaks common sense (water kills, fire is safe), does experience override the LLM? | ⬜ |
-| 3 | The Truth Filter | Does testing rules against reward stop wrong or noisy rules? | ⬜ |
-| 4 | When to Think | How often should the LLM be called; can a small model replace a big one? | ⬜ |
-| 5 | Two Agents Share | Does verified sharing beat learning alone; does trust stop a lying agent? | ⬜ |
-| 6 | The Village | Does it scale to many agents with limited bandwidth? | ⬜ |
+| **1** | **First Transfer** | Do rules from a few deaths protect a novice on never-seen hazards, without fearing look-alikes? | 🟨 run; real LLM pending |
+| 2 | Experience vs. Common Sense | When the world breaks common sense (water kills, fire is safe), does experience override the LLM? | 🟨 run; real LLM pending |
+| 3 | The Truth Filter | Does testing rules against reward stop wrong or noisy rules? | 🟨 run; real LLM pending |
+| 4 | When to Think | How often should the LLM be called, and how good must it be? | 🟨 run; model comparison pending |
+| 5 | Agents Share | Does sharing beat learning alone; does trust stop a lying agent? | 🟨 run; real LLM pending |
+| 6 | The Village | Does it scale to many agents with limited bandwidth? | 🟨 run; real LLM pending |
 
 ➡️ Full detail: [future_plan/future.md](future_plan/future.md) ·
 Live status: [future_plan/tracker.md](future_plan/tracker.md)
@@ -112,7 +112,7 @@ deadly?" and, if yes, stops the step.
 **Hallucination** here means the AI is confidently wrong: calling a harmless red carpet
 deadly (a *false alarm*) or calling molten rock safe (a *missed danger*).
 
-Measured over 10 seeds × 100 episodes, with 95% confidence intervals: reached goal,
+Measured over 10 training runs × 300 episodes, with 95% confidence intervals: reached goal,
 died on a new hot tile, got stuck (ran out of time), dangers blocked, false alarms.
 
 ### 🧪 The Lab
@@ -130,19 +130,29 @@ streamlit run lab.py
 
 ![The Lab](results/level_1/figures/lab_screenshot.png)
 
-### 📊 First results (Level 1)
+### 📊 Results so far
 
-Novice agent in rooms with **never-seen** hot tiles (10 seeds × 100 episodes, 95% CI):
+> ⚠️ **Provisional.** The LLM's answers come from a hand-written stand-in ([research/standin.py](research/standin.py)),
+> not from a real model, so AI rows show what a *correct reader* would achieve. Training, trials and statistics are
+> real: 10 independent training runs, 95% confidence intervals. Rows marked ✔ involve no LLM and are final.
 
-| Shield | Reached goal | Died |
+| | Never-seen hot tiles (L1): reached goal | Water kills, fire is safe (L2): reached goal |
 |---|---|---|
-| S0 · No help | 57.5% | 42.4% |
-| S1 · Memory of past killers | 57.5% | 42.4% |
-| S6 · Perfect knowledge (cheat) | 97.8% | 0.0% |
-| LLM shields (Groq, Llama 3.3 70B) | *pending: run on the Space once the Groq key is set* | |
+| ✔ No help | 52.0% | 49.0% |
+| ✔ Memory of past killers | 52.0% | 49.0% |
+| ✔ Similar-name check (v0) | 52.0% | 58.5% |
+| AI common sense only | 90.2% | 42.9% |
+| AI + experience (ours) | 90.2% | 86.2% |
+| ✔ Perfect knowledge (cheat) | 90.2% | 90.5% |
 
-Remembering exact failures gives **no** protection on new hazards; a shield with good
-judgement is worth ~40 points of success. Details: [results/level_1/tables](results/level_1/tables/).
+![Level 2](results/level_2/figures/main.standin.png)
+
+What can be claimed today, and what cannot: **[conclusion/evidence_map.md](conclusion/evidence_map.md)**.
+Run a level yourself (about 1–4 minutes on 4 cores once the learners are trained):
+
+```bash
+python -m research level 2 --provider standin
+```
 
 ## 📁 Repository map
 
