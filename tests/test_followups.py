@@ -9,6 +9,8 @@ from research.levels.common import SURPRISE, Plan, RuleBook, play, world
 from research.levels.level9 import without
 from research.levels.level10 import kendall
 from research.llm import LLM
+from research.memory import Memory, Store, Weights, fit
+from research.npc import Mind, history, live
 from research.qlearning import NEVER, QLearner
 from research.seeding import seed_everything
 from research.train import as_novice, train
@@ -142,3 +144,73 @@ def test_blocked_tile_can_be_shown_as_something_else(agent):
 
 def test_kendall():
     assert kendall([1, 2, 3], [4, 5, 6]) == 1 and kendall([1, 2, 3], [6, 5, 4]) == -1
+
+
+# ── Level 11 ───────────────────────────────────────────────────
+KEY = {"lava": np.array([1.0, 0.0]), "embers": np.array([0.9, 0.435889894]), "pond": np.array([0.0, 1.0])}
+
+
+def store(**kw):
+    return Store(KEY, Weights(sim=20, time=1, surprise=1, trust=4, gain=4), **kw)
+
+
+def test_attention_recalls_similar_memories_and_trusts_the_newer_one():
+    s = store()
+    assert s.danger(["embers"], 0)[0] == 0                       # no memory, no fear
+    s.experience("lava", 1, 0)
+    s.experience("pond", -1, 0)
+    assert s.danger(["embers"], 1)[0] > 0.5 > s.danger(["pond"], 1)[0]
+    s.experience("lava", -1, 300)                                # the world changed
+    assert s.danger(["lava"], 300)[0] < 0.5
+
+
+def test_forgetting_and_merging():
+    s = store(slots=2)
+    for t, (tile, v) in enumerate([("lava", 1), ("pond", -1), ("pond", -1)]):
+        s.experience(tile, v, t)
+    assert [m.tile for m in s.items] == ["pond", "pond"]         # the oldest was dropped, danger forgotten
+    s = store(slots=2, merge=True)
+    for t, (tile, v) in enumerate([("lava", 1), ("pond", -1), ("pond", -1)]):
+        s.experience(tile, v, t)
+    assert {(m.tile, m.time) for m in s.items} == {("lava", 0), ("pond", 2)}
+
+
+def test_a_contradicted_sender_loses_trust_and_influence():
+    s = store()
+    s.add(Memory("lava", -1, 0, 0.5, source=3), 0)
+    before = s.trust(3)
+    s.experience("lava", 1, 1)
+    assert s.trust(3) < before and s.trust(-1) == 1.0
+    s.add(Memory("pond", 1, 1, 0.5, source=3), 1)
+    s.recall = "nearest"
+    assert s.danger(["pond"], 1)[0] == 1.0
+    s.recall = "nearest+trust"
+    assert s.danger(["pond"], 1)[0] == 1.0                       # nearest trusted memory left is lava
+    s.experience("pond", -1, 2)
+    assert s.danger(["pond"], 2)[0] == 0.0
+
+
+def test_fit_finds_that_similarity_matters():
+    rng = np.random.default_rng(0)
+    cases = []
+    for _ in range(200):
+        F = np.stack([rng.random(6), -rng.random(6), rng.random(6), np.zeros(6)], axis=1)
+        v = rng.choice([-1.0, 1.0], 6)
+        cases.append((F[None], v, np.array([v[F[:, 0].argmax()] > 0])))
+    w, loss = fit(cases)
+    assert w.sim > 10 and loss < 0.4
+
+
+def test_world_change_swaps_one_category_and_fresh_tiles_are_new():
+    before, after = history(np.random.default_rng(1))
+    assert len(before) == len(after) == 3 and len(set(before) & set(after)) == 2
+    old = {t.name for s in ("level1", "level2", "surprise") for t in tiles.TILE_SETS[s]}
+    assert not old & {t.name for t in tiles.CATALOG_FRESH}
+
+
+def test_life_runs_and_conditions_are_paired(agent):
+    key = {t.name: np.eye(80)[i] for i, t in enumerate(tiles.CATALOG_SURPRISE)}
+    mind = Mind(npcs=5, liars=2, share="attended", episodes=40, exam=2)
+    a = live(cfg("surprise"), agent, key, Weights(), mind, 0)
+    assert a == live(cfg("surprise"), agent, key, Weights(), mind, 0)
+    assert len(a["curve"]) == 2

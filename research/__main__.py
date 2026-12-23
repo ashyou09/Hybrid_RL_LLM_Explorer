@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")      # one thread per worker: levels already use every core
+
 import argparse
 import json
 from pathlib import Path

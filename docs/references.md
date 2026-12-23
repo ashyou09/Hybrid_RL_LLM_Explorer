@@ -41,6 +41,19 @@ detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 | Kamvar et al., *EigenTrust*, WWW 2003 ([doi](https://doi.org/10.1145/775152.775242)) | Classic reputation in peer-to-peer networks | ✅ |
 | Yu et al., *Multi-Agent Memory from a Computer Architecture Perspective*, 2026 ([arXiv](https://arxiv.org/abs/2603.10062)) | Position paper on shared agent memory. It has no experiments: do not cite numbers from it | ✅ |
 
+## Memory as attention
+
+| Reference | What it does | Gap we address | |
+|---|---|---|---|
+| Vaswani et al., *Attention Is All You Need*, NeurIPS 2017 ([arXiv](https://arxiv.org/abs/1706.03762)) | The query–key–value rule we use for recall | — | ✅ |
+| Pritzel et al., *Neural Episodic Control*, ICML 2017 ([page](https://proceedings.mlr.press/v70/pritzel17a.html)) | RL agent that looks up similar past states | Reads its own memory only; no senders, no trust | ✅ |
+| Schaul et al., *Prioritized Experience Replay*, ICLR 2016 ([arXiv](https://arxiv.org/abs/1511.05952)) | Surprising experiences are replayed more | Uses surprise for training, not for forgetting or sharing | ✅ |
+| Zhong et al., *MemoryBank*, AAAI 2024 ([arXiv](https://arxiv.org/abs/2305.10250)) | Forgetting curve for chatbot memory | Hand-set decay; no danger, no sharing | ✅ |
+| Zhang et al., *Learn to Memorize*, 2025 ([arXiv](https://arxiv.org/abs/2508.16629)) | **Learns** the weights of relevance, importance and recency | So "learned memory weights" is **not new**. No unreliable senders in its abstract | ✅ |
+| Wei et al., *FadeMem*, 2026 ([arXiv](https://arxiv.org/abs/2601.18642)) | Decay depends on relevance and use | Same | ✅ |
+| Chen & Cheng, *Learning What to Remember*, 2026 ([arXiv](https://arxiv.org/abs/2606.12945)) | One learned value drives saving, forgetting and recall | **Very close to Level 11.** Tested on chat questions, not on an acting agent. Read in full before submitting | ⚠️ authors from secondary pages |
+| Bhardwaj, *SuperLocalMemory*, 2026 ([arXiv](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks | Close to our trust term | ⚠️ exact title from a search result |
+
 ## Tools and method
 
 | Reference | Used for | |
@@ -54,7 +67,6 @@ detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 
 | Reference | Why it may matter |
 |---|---|
-| *SuperLocalMemory* ([arXiv 2603.02240](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks. Read before claiming anything new about trust |
 | Reimers & Gurevych, *Sentence-BERT*, EMNLP 2019 | Origin of sentence embeddings of this kind |
 
 **Novelty.** Our searches found no paper that turns an RL agent's own deaths into LLM-written rules and tests them as
