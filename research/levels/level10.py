@@ -33,10 +33,12 @@ def _play_bodies(job) -> dict:
 
 
 def kendall(a: list[float], b: list[float]) -> float:
-    """Rank agreement of two lists of scores: 1 = same order, -1 = reversed."""
+    """Rank agreement (tau-b, corrected for ties): 1 = same order, -1 = reversed."""
     pairs = [(i, j) for i in range(len(a)) for j in range(i)]
     sign = lambda x: (x > 0) - (x < 0)          # noqa: E731
-    return sum(sign(a[i] - a[j]) * sign(b[i] - b[j]) for i, j in pairs) / len(pairs)
+    sa, sb = [sign(a[i] - a[j]) for i, j in pairs], [sign(b[i] - b[j]) for i, j in pairs]
+    untied = (sum(map(abs, sa)) * sum(map(abs, sb))) ** 0.5
+    return sum(x * y for x, y in zip(sa, sb)) / untied if untied else 0.0
 
 
 def run(plan: Plan) -> dict:
