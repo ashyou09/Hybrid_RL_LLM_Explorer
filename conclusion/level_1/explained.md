@@ -1,6 +1,6 @@
 # Level 1 — First Transfer, Explained Simply
 
-> **Status:** done, with one catch. We had no API key, so the "AI" (S3, S4) is a stand-in: answers written by hand by
+> **Status:** done, with one catch. We had no API key, so the "AI" (S3, S4) is Claude with answers written by hand by
 > the Claude assistant, who already knew the experiment. Its numbers show what a *perfect reader* would achieve, not
 > what a real AI does. Everything without AI (S0, S1, S2, S6) is final.
 
@@ -62,20 +62,20 @@ going to earn its place, it must handle things the agent has **not** experienced
 
 Ten robots were trained separately, and each played 300 test rooms with hot tiles it had never seen:
 
-| Shield | Reached goal | Died | Real or stand-in? |
+| Shield | Reached goal | Died | Measured or hand-written AI? |
 |---|---|---|---|
 | S0 · No help | 52.0% | 45.8% | real |
 | S1 · Memory of past killers | 52.0% | 45.8% | real |
 | S2 · Similar-name check | 52.0% | 45.8% | real |
-| S3 · AI common sense only | 90.2% | 0.0% | stand-in |
-| S4 · AI + experience (ours) | 90.2% | 0.0% | stand-in |
+| S3 · AI common sense only | 90.2% | 0.0% | Claude, by hand |
+| S4 · AI + experience (ours) | 90.2% | 0.0% | Claude, by hand |
 | S6 · Perfect knowledge (cheat) | 90.2% | 0.0% | real |
 
 | What we expected | What happened | Why |
 |---|---|---|
 | H1: memory won't help on new tiles | **Confirmed** | It only knows tiles that killed the learner |
 | H3: the similar-name check confuses look-alikes | **Wrong, in an interesting way** | At its v0 setting it blocks *nothing at all*. "Red carpet" sounds more like lava than "burning log pile" does. As a danger detector it is a coin flip |
-| H2 and H4 (about the AI) | **Provisional** | True for the stand-in. Needs a real AI |
+| H2 and H4 (about the AI) | **Provisional** | True for Claude's hand-written answers. Needs a blind AI |
 
 If the similar-name check may read the full description and gets the best possible setting, it reaches 81%. That is
 the fair opponent for a real AI to beat.

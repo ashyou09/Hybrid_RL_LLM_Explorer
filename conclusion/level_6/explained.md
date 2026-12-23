@@ -1,6 +1,6 @@
 # Level 6 — The Village, Explained Simply
 
-> **Read this first.** We had no API key, so the "AI" in these numbers is a stand-in: answers written by hand
+> **Read this first.** We had no API key, so the "AI" in these numbers is Claude with answers written by hand
 > by the Claude assistant, who already knew the experiment. The robots, training, trials and statistics are real.
 > The AI's cleverness is assumed, not proven. Re-run with Groq before using any AI number in the paper.
 

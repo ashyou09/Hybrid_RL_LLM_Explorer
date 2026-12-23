@@ -16,9 +16,16 @@ Start a new level by copying `_template/` to `level_N/`.
 
 | Level | Folder | Status |
 |---|---|---|
-| 1 | [level_1/](level_1/) | written; S3/S4 provisional |
-| 2 | [level_2/](level_2/) | written; S3/S4 provisional |
-| 3 | [level_3/](level_3/) | written; rule texts provisional |
-| 4 | [level_4/](level_4/) | written; triggers provisional, accuracy curve final; model comparison open |
-| 5 | [level_5/](level_5/) | written; rule texts provisional |
-| 6 | [level_6/](level_6/) | written; rule texts provisional |
+| 1 | [level_1/](level_1/) | written; AI rows need a real LLM |
+| 2 | [level_2/](level_2/) | written; AI rows need a real LLM |
+| 3 | [level_3/](level_3/) | written; rule texts need a real LLM |
+| 4 | [level_4/](level_4/) | written; triggers need a real LLM, accuracy curve final; model comparison open |
+| 5 | [level_5/](level_5/) | written; rule texts need a real LLM |
+| 6 | [level_6/](level_6/) | written; rule texts need a real LLM |
+| 7 | [level_7/](level_7/) | written; AI rows need a real LLM, baselines final |
+| 8 | [level_8/](level_8/) | written; rule texts need a real LLM |
+| 9 | [level_9/](level_9/) | written; rule texts need a real LLM |
+| 10 | [level_10/](level_10/) | written; main result final |
+| 11 | [level_11/](level_11/) | written; **final, no LLM** |
+
+The full paper is in [`../paper/`](../paper/).

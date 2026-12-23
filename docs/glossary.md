@@ -13,7 +13,11 @@ Words we use, in plain language, with an example from this project.
 | **Shield** | A filter that blocks unsafe actions before the agent takes them | Blocks "move forward" into molten rock |
 | **Learner (Agent A)** | The agent that explores and gathers experience | Trains on red lava, campfire, coals |
 | **Novice (Agent B)** | A fresh agent that only uses the shared rules | Tested on tiles it has never seen |
-| **Stand-in** | Hand-written answers used in place of a real LLM until an API key is available; its numbers are provisional | `--provider claude-manual` |
+| **Claude (hand-written)** | The LLM used in the results so far: answers written in advance, not blind, so they do not test a model | `--provider claude-manual` |
+| **Attention (in memory)** | How much each stored memory counts right now: similar, recent, surprising and trusted memories count more | "Red lava killed me" speaks up when the NPC sees molten rock |
+| **Memory slot** | Room for one memory; when all are full, something must be forgotten | 16 slots |
+| **Merging** | A repeated experience updates the old memory instead of adding a copy | 50 safe walks on grass = one memory |
+| **Nearest experience** | Baseline: do what the single most similar memory suggests | Hard to beat |
 | **Trust score** | How reliable a source has been so far (0 to 1); packets below 0.5 are ignored | Honest agents 0.77, liar 0.17 |
 | **ShareScore** | Which rule packet deserves the limited space on the board | New dangers first |
 | **Decoy** | A harmless tile that looks or sounds like a hazard | Red carpet, painting of a fire |

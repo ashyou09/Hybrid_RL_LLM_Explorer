@@ -1,8 +1,8 @@
 # Level 1 — First Transfer
 
 *Paper-format write-up. Every number cites the command that produced it.*
-*Status: S0, S1, S2 and S6 are final measurements **[no LLM]**. S3 and S4 are **provisional**: their answers come
-from a hand-written, non-blind stand-in (`research/standin.py`), not from a real model.*
+*Status: S0, S1, S2 and S6 are final measurements **[no LLM]**. S3 and S4 are **provisional**: the LLM is Claude,
+with answers written by hand and not blind (`research/standin.py`).*
 
 ## Abstract
 
@@ -13,7 +13,7 @@ trained tabular Q-learners in a MiniGrid room with a natural-language tile layer
 [41.7, 50.5] of episodes with unseen hot tiles. Two memory-based shields give exactly no protection: exact lookup,
 and the embedding retrieval of our earlier prototype at its original threshold. Name similarity separates new
 hazards from decoys no better than a coin flip (AUROC 0.53 [0.49, 0.59]). An oracle shield removes all deaths and
-raises success from 52.0% to 90.2%. With a stand-in for the language model that reads every tile correctly, the
+raises success from 52.0% to 90.2%. With Claude's hand-written answers, a language model that reads every tile correctly, the
 LLM shields reach that bound; whether a real model does is still to be measured.
 
 ## 1. Introduction
@@ -113,7 +113,7 @@ S2 uses all-MiniLM-L6-v2 on tile names, as in the v0 prototype. Because the LLM 
 | S4 LLM + experience (provisional) | 90.2% [82.2, 95.0] | 0.0% | 9.8% | 100% | 0% |
 | S6 oracle **[no LLM]** | 90.2% [82.2, 95.0] | 0.0% | 9.8% | 100% | 0% |
 
-S3 = S4 = S6 is not a finding about language models: the stand-in makes no mistakes on these 13 tiles.
+S3 = S4 = S6 is not a finding about language models: Claude's hand-written answers make no mistakes on these 13 tiles.
 
 **Is there a better threshold? [no LLM]** (`embedding_threshold.md`, `figures/embedding_threshold.png`)
 
@@ -129,9 +129,9 @@ tiles the agent must walk around.
 | Hypothesis | Status |
 |---|---|
 | L1-H1 Exact lookup gives no protection on unseen hazards | **Supported [no LLM]** (identical to S0) |
-| L1-H2 The LLM shield with experience avoids most unseen hazards | Provisional: yes with the stand-in (−45.8 points, p = 0.010) |
+| L1-H2 The LLM shield with experience avoids most unseen hazards | Provisional: yes with Claude's hand-written answers (−45.8 points, p = 0.010) |
 | L1-H3 Embedding retrieval confuses decoys with hazards more than the LLM shield | **Not supported as stated [no LLM]**: at 0.65 it never blocks a decoy, because it blocks nothing. It fails by *missing every hazard*. Lower thresholds do confuse them |
-| L1-H4 In this intuitive world, LLM prior ≈ LLM + experience | Provisional: identical with the stand-in |
+| L1-H4 In this intuitive world, LLM prior ≈ LLM + experience | Provisional: identical with Claude's hand-written answers |
 
 ## 6. Discussion
 
@@ -143,7 +143,7 @@ gap (38 points of success) is the room available to any semantic shield.
 
 ## 7. Limitations
 
-- S3 and S4 are not measured with a real model. The stand-in's author knew the tiles and hypotheses.
+- S3 and S4 are not measured with a real model. Their author knew the tiles and hypotheses.
 - One danger category, intuitive by design; Level 2 tests worlds that contradict common sense.
 - Tabular learner with a goal compass; local perception only. Even with a perfect shield 9.8% [5.0, 17.8] of
   episodes time out, because the policy was never trained with masked actions.

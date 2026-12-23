@@ -13,17 +13,18 @@ pinned: false
 
 # 🧠 Hybrid RL–LLM Explorer
 
-### Semantic Osmosis — *one agent learns, every agent knows*
+### Memory for game characters — *what to save, what to recall, whom to believe*
 
-**Agents that learn from their own failures, turn them into human-readable rules,
-verify those rules against reality, and hand them to new agents —
-who then survive dangers nobody has ever seen.**
+**NPCs that learn from their own deaths, keep the memories that matter,
+share them with others, and are not fooled by liars.**
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Environment](https://img.shields.io/badge/env-MiniGrid-green)
-![LLM](https://img.shields.io/badge/LLM-open--weight%20Llama-orange)
+![LLM](https://img.shields.io/badge/LLM-optional-orange)
 ![Status](https://img.shields.io/badge/status-research%20in%20progress-yellow)
 
+[**Paper (PDF)**](paper/main.pdf) ·
+[What we can claim](conclusion/evidence_map.md) ·
 [Research plan](future_plan/future.md) ·
 [Tracker](future_plan/tracker.md) ·
 [Research idea](docs/research_idea.md) ·
@@ -34,21 +35,43 @@ who then survive dangers nobody has ever seen.**
 
 ---
 
-## 📌 The problem
+## 📌 The idea
 
-Today's AI agents are stuck between two bad options:
+Most game characters forget everything, or remember everything and believe anything. People do neither: a burn is
+remembered longer than a hundred quiet steps, repeated events melt into one memory, and gossip counts for as much as the
+person who tells it.
 
-| Approach | Strength | Weakness |
-|---|---|---|
-| **Pure reinforcement learning** | Learns real lessons from real rewards | "Mute": shares numbers no one can read; every agent must repeat the same mistakes |
-| **Pure LLM agents** | Can explain and share in plain language | **Hallucinates**: shares rules that sound right but are physically wrong |
-| **Share everything** | Nothing is lost | Floods the network; does not scale |
+We treat memory like **attention in a transformer**. The present situation is the query, memories are the keys, and
+what happened (it killed / it was safe) is the value:
 
-**Our idea — Semantic Osmosis:** combine both. RL provides *ground truth*, the LLM
-provides *meaning*, and a **Truth Filter** makes sure only rules that survive
-contact with reality are shared.
+```
+attention = softmax( w_sim · similarity  −  w_time · age  +  w_surprise · surprise  +  w_trust · log trust )
+```
 
-## 🔬 The research question
+The same learned weights are used to **recall** (what does this remind me of?), to **save** (which memory do I
+forget?) and to **share** (what is worth telling?).
+
+## 📊 Main result: memory as attention (Level 11)
+
+No LLM is involved: these numbers are final. Ten training runs × five lives of 200 episodes, dangers change halfway,
+exams on tiles nobody has met, hypotheses written down before the final run.
+
+| Situation | Usual way | With attention | Difference |
+|---|---|---|---|
+| **Save:** only 16 memory slots | forget the oldest: **37.4 deaths** per life | forget the least attended: **16.9 deaths** | **−20.5** (p = 0.018) |
+| **Share:** 2 of 5 NPCs lie | copy the most similar memory: 62.9% success | trust-weighted: **71.9%** | **+9.0 points** (p = 0.018) |
+| **Recall:** weights | equal weights: 64.5% | learned weights: **68.3%** | **+3.9 points** (p = 0.018) |
+| **Recall:** simplest baseline | copy the most similar memory: **71.0%** | learned weights: 68.3% | **−2.6 points: attention loses** (p = 0.018) |
+
+![Memory as attention](results/level_11/figures/memory.png)
+
+**In short:** forget by attention (or simply by surprise), weigh gossip by trust, and recall by plain similarity. Most
+of the gain with liars comes from trust: a simple method that ignores proven liars is only 2.4 points behind, and one
+that listens to nobody 1.4 points. (Recall rows: original exam tiles; share row: fresh tiles, as registered.)
+Learned memory weights are not a new idea ([references](docs/references.md)); what we add is measuring them in deaths,
+with unseen dangers, a changing world and liars.
+
+## 🔬 Lessons in words: the language part
 
 > Can rules that an LLM writes from a learner agent's few deaths let a **new agent**
 > avoid **never-seen hazards** on its first try — without avoiding **harmless
@@ -79,21 +102,28 @@ flowchart LR
 | **Shield** | Blocks unsafe actions using verified rules | A safety guard |
 | **Myth archive** | Keeps disproven rules so nobody re-tests them | A list of debunked myths |
 
-## 🪜 Research plan: 6 levels, smallest first
+## 🪜 Eleven levels, smallest first
 
 Each level is a complete mini-project: a question, code, results, and two write-ups.
+"†" = the AI's answers were written by hand by Claude, so a run with a real LLM is still needed.
 
-| Level | Name | Question | Status |
-|---|---|---|---|
-| **1** | **First Transfer** | Do rules from a few deaths protect a novice on never-seen hazards, without fearing look-alikes? | 🟨 run; real LLM pending |
-| 2 | Experience vs. Common Sense | When the world breaks common sense (water kills, fire is safe), does experience override the LLM? | 🟨 run; real LLM pending |
-| 3 | The Truth Filter | Does testing rules against reward stop wrong or noisy rules? | 🟨 run; real LLM pending |
-| 4 | When to Think | How often should the LLM be called, and how good must it be? | 🟨 run; model comparison pending |
-| 5 | Agents Share | Does sharing beat learning alone; does trust stop a lying agent? | 🟨 run; real LLM pending |
-| 6 | The Village | Does it scale to many agents with limited bandwidth? | 🟨 run; real LLM pending |
+| Level | Question | Answer so far |
+|---|---|---|
+| [1](conclusion/level_1/) † | Do rules from a few deaths protect on never-seen hazards? | Exact memory does not help at all; correct reading would |
+| [2](conclusion/level_2/) † | What if common sense is wrong (water kills, fire is safe)? | Common sense alone is worse than nothing; experience repairs it |
+| [3](conclusion/level_3/) † | Does testing rules stop wrong ones? | Yes, if you watch the outcome instead of the total reward |
+| [4](conclusion/level_4/) † | When should the LLM be asked? | Once per tile: remembering answers saves 97% of the calls |
+| [5](conclusion/level_5/) † | Does sharing beat learning alone? | Safe after 1.1 rounds instead of 6.8 |
+| [6](conclusion/level_6/) † | Does it scale to a village? | Two well-chosen messages per round are nearly enough |
+| [7](conclusion/level_7/) † | Is an LLM needed at all? | Not after 5 deaths; it starts to pay off at about 10 |
+| [8](conclusion/level_8/) † | Can testing cost fewer deaths? | Yes, 5–15× fewer |
+| [9](conclusion/level_9/) † | What about clever liars? | Part-time liars fool trust; testing the claim is not fooled |
+| [10](conclusion/level_10/) | Does practising with a shield help the body? | No, it gets stuck more often |
+| [**11**](conclusion/level_11/) | **Memory as attention** | See above |
 
-➡️ Full detail: [future_plan/future.md](future_plan/future.md) ·
-Live status: [future_plan/tracker.md](future_plan/tracker.md)
+Of 22 hypotheses written down before Levels 7–11 were run, **13 held and 9 did not**. All are in the paper.
+
+➡️ Plan: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 
 ### What we compare (Level 1)
 
@@ -130,11 +160,11 @@ streamlit run lab.py
 
 ![The Lab](results/level_1/figures/lab_screenshot.png)
 
-### 📊 Results so far
+### 📊 Results with rules in words
 
-> ⚠️ **Provisional.** The LLM's answers come from a hand-written stand-in ([research/standin.py](research/standin.py)),
-> not from a real model, so AI rows show what a *correct reader* would achieve. Training, trials and statistics are
-> real: 10 independent training runs, 95% confidence intervals. Rows marked ✔ involve no LLM and are final.
+> ⚠️ **The LLM here is Claude, and its answers were written by hand** ([research/standin.py](research/standin.py)) by an
+> assistant that knew the tiles. AI rows therefore show what a *correct reader* would achieve; they do not test a model.
+> Training, trials and statistics are real: 10 independent training runs. Rows marked ✔ involve no LLM and are final.
 
 | | Never-seen hot tiles (L1): reached goal | Water kills, fire is safe (L2): reached goal |
 |---|---|---|
@@ -151,13 +181,24 @@ What can be claimed today, and what cannot: **[conclusion/evidence_map.md](concl
 Run a level yourself (about 1–4 minutes on 4 cores once the learners are trained):
 
 ```bash
+python -m research level 11
+```
+
+```bash
 python -m research level 2 --provider claude-manual
+```
+
+With a real LLM (needs `GROQ_API_KEY`, see [docs/setup.md](docs/setup.md)):
+
+```bash
+python -m research level 1 2 3 4 5 6 7 8 9 10 --provider groq
 ```
 
 ## 📁 Repository map
 
 ```
-├── future_plan/        The plan: 6 levels, tracker, vision, review, decisions
+├── future_plan/        The plan: 11 levels, tracker, hypotheses, decisions
+├── paper/              The paper: main.pdf, LaTeX, script that fills in the numbers
 ├── conclusion/         Write-ups per level: paper.md (paper style) + explained.md (plain language)
 ├── docs/               Research idea, glossary, references, setup guide, v0 notes
 ├── research/           research code (python -m research --help)

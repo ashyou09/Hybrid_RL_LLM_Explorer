@@ -177,7 +177,8 @@ def cmd_level(args: argparse.Namespace) -> None:
     from research.levels.common import Plan
     plan = Plan(seeds=args.seeds, eval_episodes=args.episodes, jobs=args.jobs,
                 provider=args.provider, model=args.model, quick=args.quick)
-    importlib.import_module(f"research.levels.level{args.n}").run(plan)
+    for n in args.n:
+        importlib.import_module(f"research.levels.level{n}").run(plan)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -216,7 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_sweep)
 
     p = sub.add_parser("level", help="run a whole level over many training runs (used in the write-ups)")
-    p.add_argument("n", type=int, choices=range(1, 12), help="level number")
+    p.add_argument("n", type=int, choices=range(1, 12), nargs="+", help="level number")
     p.add_argument("--provider", default="groq",
                    help="groq, openrouter, claude, ollama, or claude-manual (Claude's hand-written answers)")
     p.add_argument("--model", help="LLM model (default: the provider's default)")

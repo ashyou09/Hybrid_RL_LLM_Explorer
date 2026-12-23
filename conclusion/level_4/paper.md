@@ -1,8 +1,8 @@
 # Level 4 — When to Think
 
 *Paper-format write-up. Every number cites the table it comes from; every table states its command.*
-*Status: complete pipeline, **provisional** wherever an LLM is involved: its answers come from a hand-written,
-non-blind stand-in (`research/standin.py`), not from a real model. Those numbers show what happens **if** the
+*Status: complete pipeline, **provisional** wherever an LLM is involved: the LLM is Claude, with answers written
+by hand and not blind (`research/standin.py`). Those numbers show what happens **if** the
 model reads tiles correctly. Results marked **[no LLM]** are final measurements.*
 
 ## Abstract
@@ -72,7 +72,7 @@ The accuracy curve turns model comparison into a cheap benchmark: measure a mode
 
 ## 5. Limitations
 
-- Trigger results use the stand-in; the comparison between triggers depends on the judge's accuracy.
+- Trigger results use Claude's hand-written answers; the comparison between triggers depends on the judge's accuracy.
 - Small vs. large models (H7) and latency are **not measured**: they need API access.
 - Random errors only. Real models fail on *particular* tiles, consistently.
 

@@ -29,6 +29,9 @@
 | 2026-12-23 | The training run is the unit of analysis: 10 runs, bootstrap CIs, exact paired tests, Holm correction. |
 | 2026-12-23 | Level 2 liquids are harmless-looking tiles, so the counter-intuitive world is a real surprise. |
 | 2026-12-23 | Verification (question 3 below): a claim is settled when one outcome leads by 4 observations (95% posterior), at most 60 probe episodes. |
+| 2026-12-23 | Results name Claude as the LLM; a note says its answers were hand-written and not blind. |
+| 2026-12-23 | Levels 7–11 are judged only against hypotheses committed before the final run; failures stay in the paper. |
+| 2026-12-23 | **Paper framing: NPC memory as attention** (save, recall, share). Level 11 is the main result because it needs no LLM. |
 
 ## Open questions
 

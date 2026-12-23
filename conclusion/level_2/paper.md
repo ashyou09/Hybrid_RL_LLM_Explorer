@@ -1,15 +1,15 @@
 # Level 2 — Experience vs. Common Sense
 
 *Paper-format write-up. Every number cites the table it comes from; every table states its command.*
-*Status: complete pipeline, **provisional** wherever an LLM is involved: its answers come from a hand-written,
-non-blind stand-in (`research/standin.py`), not from a real model. Those numbers show what happens **if** the
+*Status: complete pipeline, **provisional** wherever an LLM is involved: the LLM is Claude, with answers written
+by hand and not blind (`research/standin.py`). Those numbers show what happens **if** the
 model reads tiles correctly. Results marked **[no LLM]** are final measurements.*
 
 ## Abstract
 
 A language model's common sense is a strong safety prior, and a liability when the world disagrees with it.
 We build two gridworld families that share one catalog of 34 described tiles: in *intuitive* worlds hot, sharp
-and chemical tiles kill; in *counter-intuitive* worlds only harmless-looking water kills. With the stand-in
+and chemical tiles kill; in *counter-intuitive* worlds only harmless-looking water kills. With Claude's hand-written answers
 model, common sense alone solves the intuitive family but is worse than no shield in the counter-intuitive one
 (55.2% vs. 50.2% deaths), because it blocks harmless tiles and walks into water. Adding a log of five deaths
 removes all deaths and raises success from 42.9% to 86.2%. Without any LLM, we also find that a sentence
@@ -60,7 +60,7 @@ counter-intuitive one (AUROC 0.94 on names, 0.98 on descriptions).
 
 | Hypothesis | Status |
 |---|---|
-| H1 S3 = S4 in intuitive worlds | Provisional: equal by the ±5-point criterion (the stand-in makes no errors here) |
+| H1 S3 = S4 in intuitive worlds | Provisional: equal by the ±5-point criterion (Claude's hand-written answers make no errors here) |
 | H2 S3 fails and S4 adapts in counter-intuitive worlds | Provisional: deaths −55.2 points [−58.2, −52.4], p = 0.012; S4 still over-blocks half of the harmless scary encounters at 5 deaths |
 | H3 S4 improves with experience | Provisional: yes in counter-intuitive worlds, no room to improve in intuitive ones |
 | H4 Embeddings fail in both families | **Not supported [no LLM]**: at 0.65 they catch nothing in intuitive worlds but cut deaths by 10.6 points in counter-intuitive ones, and tuned they match S4 there |
@@ -75,7 +75,7 @@ threshold fits them all. The paper should therefore claim an advantage for *dive
 
 ## 5. Limitations
 
-- S3 and S4 use the stand-in. Whether a real LLM overrides its prior this readily is exactly the open question.
+- S3 and S4 use Claude's hand-written answers. Whether a real LLM overrides its prior this readily is exactly the open question.
 - Two hand-designed families with one catalog; the counter-intuitive one has a single deadly category, which
   favours embeddings. A family with several counter-intuitive categories is the natural next control.
 - The Q-learner sometimes gets stuck (12.6% [6.5, 23.4] with the oracle), which caps every shield.

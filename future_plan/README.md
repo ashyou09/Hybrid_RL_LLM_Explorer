@@ -13,7 +13,8 @@ publishable research project. It merges:
 
 | File | What it contains |
 |---|---|
-| [future.md](future.md) | **The main plan:** 6 levels from very small to large, and the next steps N1–N6 |
+| [future.md](future.md) | **The main plan:** 11 levels from very small to large, and the next steps N1–N6 |
+| [follow_up_preregistration.md](follow_up_preregistration.md) | Hypotheses of Levels 7–11, written before running them |
 | [tracker.md](tracker.md) | Status of every level and step, plus handover notes |
 | [00_research_vision.md](00_research_vision.md) | The overall research story, hypotheses, mapping of the doc's RQs |
 | [01_current_state_review.md](01_current_state_review.md) | Honest review of today's code and doc: what holds, what a reviewer will attack |

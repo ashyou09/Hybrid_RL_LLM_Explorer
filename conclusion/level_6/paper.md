@@ -1,8 +1,8 @@
 # Level 6 — The Village
 
 *Paper-format write-up. Every number cites the table it comes from; every table states its command.*
-*Status: complete pipeline, **provisional** wherever an LLM is involved: its answers come from a hand-written,
-non-blind stand-in (`research/standin.py`), not from a real model. Those numbers show what happens **if** the
+*Status: complete pipeline, **provisional** wherever an LLM is involved: the LLM is Claude, with answers written
+by hand and not blind (`research/standin.py`). Those numbers show what happens **if** the
 model reads tiles correctly. Results marked **[no LLM]** are final measurements.*
 
 ## Abstract

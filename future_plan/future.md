@@ -6,7 +6,7 @@ Only when a level is finished (and written up in `conclusion/`) do we **hand ove
 to the next one.
 
 Level 1 is written in full detail below. All six levels are **built and run** with a
-stand-in for the LLM (2026-12-23). What remains is the run with a real model; see
+Claude answers in place of a real LLM (2026-12-23). What remains is the run with a real model; see
 [../conclusion/evidence_map.md](../conclusion/evidence_map.md).
 
 Progress is tracked in [tracker.md](tracker.md).
@@ -300,13 +300,25 @@ Worlds are sampled per seed; results are split by family.
   **Left out:** roles beyond the home region, 3-tier memory.
 - **Code:** `research/levels/level6.py` · **Write-up:** `conclusion/level_6/`
 
-## Next: from provisional to publishable
+## Levels 7–11 — Follow-ups (built and run)
 
-| Step | What | Done when |
+Hypotheses, written before running: [follow_up_preregistration.md](follow_up_preregistration.md).
+
+| Level | Question | Answer in one line |
 |---|---|---|
-| N1 | Run Levels 1–6 with Groq (Llama 3.3 70B) | `*.groq.md` tables exist; write-ups updated |
-| N2 | Second model, small vs. large (H7), latency | Level 4 model table |
-| N3 | World family with several counter-intuitive dangers | LLM vs. tuned embedding decided |
-| N4 | Cheaper verification (tester uses verified rules) | probe deaths per claim below 5 |
-| N5 | Second tile catalog, written blind | main tables repeated |
-| N6 | Check references; choose venue; write the paper | submission draft |
+| 7 | Is an LLM needed? | Not at 5 deaths; yes from about 10 in a world full of surprises |
+| 8 | Can testing rules cost less? | Yes, 5–15× fewer deaths, but still more than not sharing |
+| 9 | Smarter liars, fairer baselines | Trust is fooled by part-time liars; testing is not; our packets are not the smallest message |
+| 10 | Can the body get better? | Not by practising with a shield: it gets stuck more |
+| 11 | **Memory as attention** (no LLM) | Forgetting by attention halves deaths; trust makes gossip useful; plain recall is best left simple |
+
+## Next: from draft to submission
+
+| # | What | Done when |
+|---|---|---|
+| N1 | Run Levels 1–10 with Groq (Llama 3.3 70B) | `*.groq.md` tables exist; `paper/build_tables.py --provider groq`; text re-read |
+| N2 | A second, smaller model (H7) | model comparison table in Level 4 |
+| N3 | Read the closest papers in full: Chua et al. 2025, Chen & Cheng 2026, Zhang et al. 2025 | related work confirmed or corrected |
+| N4 | Someone else writes a tile catalog blind | main results repeated on it |
+| N5 | A richer world than one room | Level 11 repeated there |
+| N6 | Choose a venue; check its rules on AI assistance; confirm the author list | submission |
