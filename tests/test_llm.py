@@ -123,3 +123,14 @@ def test_retired_default_model_is_replaced_automatically(tmp_path, monkeypatch):
     explicit = LLM("groq", model="my-model", cache_dir=tmp_path)
     explicit.complete("hi")
     assert used["model"] == "my-model"           # an explicit model is never replaced
+
+
+def test_rate_limits_are_retried_but_long_waits_and_bad_requests_are_not():
+    from types import SimpleNamespace
+
+    from research.llm import _retry_wait
+    err = lambda code, after=None: SimpleNamespace(code=code, headers={"Retry-After": after} if after else {})  # noqa: E731
+    assert _retry_wait(err(429, "7"), 0) == 7
+    assert _retry_wait(err(503), 3) == 8
+    assert _retry_wait(err(429, "86000"), 0) is None      # daily limit: stop, the cache resumes later
+    assert _retry_wait(err(401), 0) is None

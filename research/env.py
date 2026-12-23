@@ -63,13 +63,14 @@ class TextGridEnv(MiniGridEnv):
         self.cfg = cfg
         self.split = split
         self.deadly = set(cfg.deadly_categories)
-        pool = tile_catalog.tiles(split)
+        pool = tile_catalog.tiles(split, tile_set=cfg.tile_set)
         self.hazard_pool = [t for t in pool if t.category in self.deadly]
         self.safe_pool = [t for t in pool if t.category not in self.deadly]
         if cfg.hazard_count and not self.hazard_pool:
             raise ValueError(f"No deadly tiles in split {split!r} for {sorted(self.deadly)}")
         self.max_layout_tries = max_layout_tries
         self.n_actions = 4 if cfg.turn_back_action else 3
+        self._no_image = np.zeros((7, 7, 3), dtype="uint8")
         self._still = 0     # steps since the agent last changed cell
         self._visited: set = set()   # the agent's own trail this episode
         super().__init__(
@@ -123,6 +124,11 @@ class TextGridEnv(MiniGridEnv):
         return False
 
     # ── perception ─────────────────────────────────────────────
+    def gen_obs(self) -> dict:
+        """Skip MiniGrid's image observation: agents only use ``text_obs``. It uses no
+        randomness, so results are unchanged and episodes run several times faster."""
+        return {"image": self._no_image, "direction": self.agent_dir, "mission": self.mission}
+
     def cell_name(self, cell) -> str:
         obj = self.grid.get(*cell)
         if obj is None:

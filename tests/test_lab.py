@@ -16,7 +16,7 @@ def test_lab_end_to_end():
     at.sidebar.select_slider[1].set_value(500)       # training episodes
     at.sidebar.slider[2].set_value(1)                 # seeds
     at.sidebar.select_slider[2].set_value(20)         # episodes per seed
-    at.sidebar.selectbox[0].set_value("fake")         # offline stand-in, no API key needed
+    at.sidebar.selectbox[1].set_value("fake")         # offline stand-in, no API key needed
     at.run()
     click(at, "Train Agent A")
     assert len(at.metric) == 3

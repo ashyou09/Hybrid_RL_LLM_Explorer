@@ -35,13 +35,21 @@ from research.train import plot_curve, train  # noqa: E402
 st.set_page_config(page_title="Semantic Osmosis Lab", page_icon="🧪", layout="wide")
 
 
+WORLDS = {"Level 1: heat": ("level1", ["heat"]),
+          "Level 2 intuitive: heat, sharp, chemical": ("level2", ["heat", "sharp", "chemical"]),
+          "Level 2 counter-intuitive: water": ("level2", ["liquid"])}
+
+
 # ── knobs ──────────────────────────────────────────────────────
 def knobs() -> tuple[Config, str, str | None]:
     sb = st.sidebar
     sb.header("🎛️ Knobs")
     sb.caption("World")
+    family = sb.selectbox("What kills here", list(WORLDS), help="Level 1 knows only heat. In the "
+                          "counter-intuitive world of Level 2 water kills and fire is harmless.")
+    tile_set, deadly = WORLDS[family]
     grid_size = sb.select_slider("Room size", [5, 7, 9], value=7)
-    hazard_count = sb.slider("Hot tiles per room (difficulty)", 0, 8, 3)
+    hazard_count = sb.slider("Deadly tiles per room (difficulty)", 0, 8, 3)
     decoy_count = sb.slider("Harmless tiles per room (decoys in tests)", 0, 6, 2)
     sb.caption("Learner (Agent A)")
     train_episodes = sb.select_slider("Training episodes", [500, 1000, 2000, 4000, 6000], value=2000)
@@ -53,12 +61,14 @@ def knobs() -> tuple[Config, str, str | None]:
     provider = sb.selectbox("Provider", list(PROVIDERS), index=list(PROVIDERS).index("groq"))
     model = sb.text_input("Model (blank = default)", "") or None
     threshold = sb.slider("Embedding strictness", 0.3, 0.95, 0.65, 0.05)
-    cfg = Config(name="lab", grid_size=grid_size, hazard_count=hazard_count,
+    cfg = Config(name="lab", tile_set=tile_set, deadly_categories=deadly, grid_size=grid_size, hazard_count=hazard_count,
                  decoy_count=decoy_count, train_episodes=train_episodes,
                  experience_budget=experience_budget, eval_seeds=eval_seeds,
                  eval_episodes=eval_episodes, embed_threshold=threshold)
     ok, why = LLM(provider, model).available()
-    if provider == "fake":
+    if provider == "standin":
+        sb.warning("Stand-in = hand-written answers, not a real LLM. Provisional numbers only.")
+    elif provider == "fake":
         sb.warning("Fake = keyword matcher for testing only, not a real LLM.")
     elif not ok:
         sb.info(f"LLM shields unavailable: {why}")
@@ -72,7 +82,7 @@ def trained(train_key: str):
 
 
 def train_key(cfg: Config) -> str:
-    keep = ("grid_size", "hazard_count", "decoy_count", "train_episodes", "seed", "max_steps")
+    keep = ("tile_set", "deadly_categories", "grid_size", "hazard_count", "decoy_count", "train_episodes", "seed", "max_steps")
     return json.dumps({k: getattr(cfg, k) for k in keep}, sort_keys=True)
 
 

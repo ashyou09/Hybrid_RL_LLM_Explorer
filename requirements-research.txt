@@ -15,4 +15,5 @@ pandas>=2.0
 anthropic>=2.0
 
 # Optional extras:
-#   pip install sentence-transformers   -> embedding shield S2 (CPU PyTorch, large)
+#   pip install onnxruntime "tokenizers<1"  -> embedding shield S2 (light, CPU)
+#   pip install sentence-transformers   -> same model through PyTorch (large)

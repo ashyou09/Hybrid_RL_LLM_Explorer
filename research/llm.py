@@ -11,6 +11,10 @@ hash of (system, prompt), so re-running an experiment makes zero API calls and t
 cache file documents exactly what the model said. Calls use temperature 0 where the
 provider allows it.
 
+The "standin" provider (``research/standin.py``) answers from a hand-written table made
+by the Claude coding assistant, so every level can run before an API key is available.
+Its numbers are provisional and always labelled as such; they are not LLM results.
+
 The "fake" provider is a keyword matcher used only to test the pipeline offline.
 Its outputs are never reported as LLM results.
 """
@@ -21,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -33,6 +38,7 @@ PROVIDERS = {
     "openrouter": ("meta-llama/llama-3.3-70b-instruct:free", "OPENROUTER_API_KEY"),
     "claude": ("claude-haiku-5-5", "ANTHROPIC_API_KEY"),   # cheapest Claude model (needs API credits)
     "ollama": ("llama3.2:3b", None),
+    "standin": ("claude-offline-v1", None),   # hand-written answers, provisional
     "fake": ("keyword-v1", None),
 }
 
@@ -83,6 +89,23 @@ USER_AGENT = "hybrid-rl-llm-explorer/0.1 (+https://github.com/ashyou09/Hybrid_RL
 
 # Claude models that reject the `effort` setting (older generation).
 NO_EFFORT_MODELS = ("claude-haiku-4-5", "claude-sonnet-4-5")
+
+
+# Free tiers limit requests per minute: wait and retry (a long wait means the daily
+# limit is reached; stop then, the disk cache lets the next run continue).
+MAX_RETRIES = 6
+MAX_WAIT_S = 90.0
+
+
+def _retry_wait(err: "urllib.error.HTTPError", attempt: int) -> float | None:
+    """Seconds to wait before retrying, or None if retrying cannot help."""
+    if err.code != 429 and err.code < 500:
+        return None
+    try:
+        wait = float(err.headers.get("Retry-After", ""))
+    except (TypeError, ValueError, AttributeError):
+        wait = 2.0 ** attempt
+    return wait if wait <= MAX_WAIT_S else None
 
 
 class LLMUnavailable(RuntimeError):
@@ -195,13 +218,18 @@ class LLM:
                                      headers={"Content-Type": "application/json",
                                               "Accept": "application/json",
                                               "User-Agent": USER_AGENT, **headers})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                return json.loads(resp.read())
-        except urllib.error.HTTPError as e:
-            raise LLMUnavailable(f"{self.label}: HTTP {e.code} {e.read()[:300]!r}") from e
-        except urllib.error.URLError as e:
-            raise LLMUnavailable(f"{self.label}: cannot reach {url} ({e.reason})") from e
+        for attempt in range(MAX_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    return json.loads(resp.read())
+            except urllib.error.HTTPError as e:
+                wait = _retry_wait(e, attempt)
+                if wait is None or attempt == MAX_RETRIES:
+                    raise LLMUnavailable(f"{self.label}: HTTP {e.code} {e.read()[:300]!r}") from e
+                time.sleep(wait)
+            except urllib.error.URLError as e:
+                raise LLMUnavailable(f"{self.label}: cannot reach {url} ({e.reason})") from e
+        raise AssertionError("unreachable")
 
     def _messages(self, prompt: str, system: str) -> list[dict]:
         return ([{"role": "system", "content": system}] if system else []) + \
@@ -245,6 +273,10 @@ class LLM:
         if response.stop_reason == "refusal":
             raise LLMUnavailable(f"{self.label}: request refused")
         return "".join(b.text for b in response.content if b.type == "text")
+
+    def _call_standin(self, prompt: str, system: str) -> str:
+        from research.standin import reply
+        return reply(prompt)
 
     def _call_fake(self, prompt: str, system: str) -> str:
         return fake_reply(prompt)

@@ -115,7 +115,7 @@ def cmd_classify(args: argparse.Namespace) -> None:
     """L1.10: every shield judges every tile (no RL) -> precision / recall table."""
     ex, run_dir, cfg, _, history, names, provider = _prepare(args)
     log, rules, shields, skipped, llm = ex.build(cfg, history, names, provider, args.model)
-    result = ex.classify(shields, cfg.deadly_categories)
+    result = ex.classify(shields, cfg.deadly_categories, cfg.tile_set)
     out = ex.out_dir(run_dir, "classify")
     table = ex.classify_table(result)
     _write(out, "classify", {"llm": llm.label, "rules": rules, "skipped": skipped,
@@ -165,6 +165,16 @@ def cmd_sweep(args: argparse.Namespace) -> None:
     print(f"\nSaved to {out}")
 
 
+def cmd_level(args: argparse.Namespace) -> None:
+    """Run one whole level over many training runs; tables and figures go to results/level_N/."""
+    import importlib
+
+    from research.levels.common import Plan
+    plan = Plan(seeds=args.seeds, eval_episodes=args.episodes, jobs=args.jobs,
+                provider=args.provider, model=args.model, quick=args.quick)
+    importlib.import_module(f"research.levels.level{args.n}").run(plan)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m research",
                                      description="Semantic Osmosis research experiments.")
@@ -199,6 +209,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--knob", required=True, help="e.g. hazard_count, experience_budget, embed_threshold")
     p.add_argument("--values", required=True, help="comma-separated, e.g. 1,2,4,6")
     p.set_defaults(func=cmd_sweep)
+
+    p = sub.add_parser("level", help="run a whole level over many training runs (used in the write-ups)")
+    p.add_argument("n", type=int, choices=range(1, 7), help="level number")
+    p.add_argument("--provider", default="groq",
+                   help="groq, openrouter, claude, ollama, or standin (hand-written, provisional)")
+    p.add_argument("--model", help="LLM model (default: the provider's default)")
+    p.add_argument("--seeds", type=int, default=10, help="independent training runs")
+    p.add_argument("--episodes", type=int, default=300, help="test episodes per run and condition")
+    p.add_argument("--jobs", type=int, default=4, help="parallel processes")
+    p.add_argument("--quick", action="store_true", help="tiny run that only checks the pipeline")
+    p.set_defaults(func=cmd_level)
 
     args = parser.parse_args(argv)
     args.func(args)

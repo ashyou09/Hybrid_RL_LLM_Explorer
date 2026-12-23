@@ -25,6 +25,7 @@ class Config:
     max_steps: int = 100               # episode time-out
     hazard_count: int = 3              # deadly tiles per episode (difficulty)
     decoy_count: int = 2               # harmless tiles per episode (plain in training, look-alikes in testing)
+    tile_set: str = "level1"           # tile catalog: "level1" (heat only) or "level2" (four categories)
     deadly_categories: list[str] = field(default_factory=lambda: ["heat"])
 
     # ── learner (Agent A) knobs ───────────────────────────────

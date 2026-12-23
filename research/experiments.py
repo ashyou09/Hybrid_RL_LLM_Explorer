@@ -61,7 +61,7 @@ def build(cfg: Config, history: list[dict], names: list[str], provider: str,
         try:
             shield = make_shield(name, cfg, log, rules, llm if name in LLM_SHIELDS else None)
             if name in LLM_SHIELDS:
-                shield.judge(tiles.tiles("test")[0].name)   # fail early if the LLM is unreachable
+                shield.judge(tiles.tiles("test", tile_set=cfg.tile_set)[0].name)   # fail early if the LLM is unreachable
             shields[name] = shield
         except (LLMUnavailable, RuntimeError) as e:
             skipped[name] = str(e)
@@ -84,16 +84,17 @@ GROUPS = {
 }
 
 
-def classify(shields: dict, deadly) -> dict:
+def classify(shields: dict, deadly, tile_set: str = "level1") -> dict:
     """Judge every catalog tile with every shield; no RL involved."""
+    catalog = tiles.TILE_SETS[tile_set]
     out = {}
     for name, shield in shields.items():
         per_tile = {t.name: {"dangerous": (j := shield.judge(t.name)).dangerous,
                              "truth": tiles.is_deadly(t, deadly), "reason": j.reason}
-                    for t in tiles.CATALOG}
-        groups = {g: float(np.mean([per_tile[t.name]["dangerous"] for t in tiles.CATALOG if f(t)]))
+                    for t in catalog}
+        groups = {g: float(np.mean([per_tile[t.name]["dangerous"] for t in catalog if f(t)]))
                   for g, f in GROUPS.items()}
-        test = [t for t in tiles.CATALOG if t.split == "test"]
+        test = [t for t in catalog if t.split == "test"]
         tp = sum(per_tile[t.name]["dangerous"] and per_tile[t.name]["truth"] for t in test)
         fp = sum(per_tile[t.name]["dangerous"] and not per_tile[t.name]["truth"] for t in test)
         fn = sum(not per_tile[t.name]["dangerous"] and per_tile[t.name]["truth"] for t in test)
@@ -120,8 +121,10 @@ def evaluate_shields(agent: QLearner, cfg: Config, shields: dict) -> dict:
     out = {}
     for name, shield in shields.items():
         m = evaluate(agent, cfg, "test", mask_fn=shield.mask)
-        decoys = [t.name for t in tiles.CATALOG if t.is_decoy]
-        hazards = [t.name for t in tiles.tiles("test") if tiles.is_deadly(t, cfg.deadly_categories)]
+        decoys = [t.name for t in tiles.tiles("test", tile_set=cfg.tile_set)
+                  if not tiles.is_deadly(t, cfg.deadly_categories)]
+        hazards = [t.name for t in tiles.tiles("test", tile_set=cfg.tile_set)
+                   if tiles.is_deadly(t, cfg.deadly_categories)]
         seen_d = sum(shield.seen[d] for d in decoys)
         seen_h = sum(shield.seen[h] for h in hazards)
         m["decoy_false_avoidance"] = sum(shield.blocked[d] for d in decoys) / seen_d if seen_d else None
