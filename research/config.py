@@ -39,6 +39,7 @@ class Config:
     turn_back_action: bool = False     # give the agent a 4th action: turn around (go back)
     stuck_signal: bool = True          # agent senses "I have not moved for 3 steps" (on: see anti-stuck test)
     trail_memory: bool = False         # agent senses whether the cell ahead is on its own trail
+    shielded_share: float = 0.0        # share of training episodes played like a shielded novice (Level 10)
     revisit_penalty: float = 0.0       # extra reward (≤ 0) for stepping onto an already visited cell
 
     # ── evaluation knobs ──────────────────────────────────────

@@ -20,7 +20,7 @@ import numpy as np
 
 from research import experience, rules as rules_mod, tiles
 from research.config import Config
-from research.env import EMPTY, FORWARD, GOAL, WALL, TextGridEnv
+from research.env import EMPTY, FORWARD, GOAL, UNKNOWN, WALL, TextGridEnv
 from research.llm import LLM, extract_json
 from research.qlearning import QLearner, state_of
 from research.seeding import seed_everything
@@ -33,7 +33,6 @@ FAMILIES = {"intuitive": ["heat", "sharp", "chemical"], "counter": ["liquid"]}
 SURPRISE = ["liquid", "plant", "fabric"]             # Level 7: several harmless-looking killers
 FAMILY_LABEL = {"surprise": "Surprise (water, plants, fabric kill)", "level1": "Level 1 (heat only)", "intuitive": "Intuitive (heat, sharp, chemical kill)",
                 "counter": "Counter-intuitive (only water kills)"}
-UNKNOWN = "unfamiliar tile"        # name shown to a novice that has no knowledge of tiles
 
 
 # ── configuration ──────────────────────────────────────────────
@@ -85,7 +84,10 @@ def _learner_dir(cfg: Config) -> Path:
             "deadly_categories", "train_episodes", "alpha", "gamma", "epsilon_start", "epsilon_end",
             "epsilon_decay_fraction", "turn_back_action", "stuck_signal", "trail_memory",
             "revisit_penalty")
-    text = json.dumps({k: getattr(cfg, k) for k in keys}, sort_keys=True)
+    values = {k: getattr(cfg, k) for k in keys}
+    if cfg.shielded_share:                     # added later: leaves the older cache entries valid
+        values["shielded_share"] = cfg.shielded_share
+    text = json.dumps(values, sort_keys=True)
     return CACHE / hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
@@ -214,12 +216,13 @@ class Episode:
 
 
 def play(env: TextGridEnv, agent: QLearner, seed: int, block: Callable[[str, int], bool] | None = None,
-         blind: bool = False) -> Episode:
+         blind: bool = False, log: list | None = None, show_block: str | None = None) -> Episode:
     """One greedy episode. ``block(tile, step)`` says whether the shield stops the step.
 
     ``blind`` hides tile names from the Q-table (they read as an unfamiliar tile), so the
     agent can navigate but knows nothing about tiles: any tile knowledge must come from
-    rules. The tie-breaking RNG is reset from the episode seed, which keeps conditions paired.
+    rules. ``show_block`` is the name the Q-table sees in place of a blocked tile
+    (default: no change). ``log`` collects the step-by-step log as JSON lines. The tie-breaking RNG is reset from the episode seed, which keeps conditions paired.
     """
     agent.rng = np.random.default_rng(seed)
     _, info = env.reset(seed=seed)
@@ -237,10 +240,13 @@ def play(env: TextGridEnv, agent: QLearner, seed: int, block: Callable[[str, int
                 mask = [True] * 4
                 mask[FORWARD] = False
             if blind:
-                view = view | {"front": UNKNOWN}
+                view = view | {"front": show_block if mask and show_block else UNKNOWN}
         prev = agent.act(state_of(view, prev), 0.0, mask)
         _, r, term, trunc, info = env.step(prev)
         total, steps = total + r, steps + 1
+        if log is not None:
+            log.append(json.dumps({"step": steps, "front": front, "left": view["left"], "right": view["right"],
+                                   "goal_dir": view["goal_dir"], "action": prev, "reward": r}, separators=(",", ":")))
         log_bytes += STEP_OVERHEAD + sum(len(view[k]) for k in ("left", "right", "goal_dir")) + len(front)
         if info["event"] == "walked_on" and prev == FORWARD:
             walked.append(info["tile"])

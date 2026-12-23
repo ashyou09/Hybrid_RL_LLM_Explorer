@@ -90,8 +90,52 @@ _KEPT = ("red carpet", "painting of a fire")      # Level 1 decoys reused in the
 CATALOG_LEVEL2: tuple[Tile, ...] = tuple(
     t for t in CATALOG if t.category == "heat" or t.split == "train" or t.name in _KEPT) + _NEW
 
-TILE_SETS = {"level1": CATALOG, "level2": CATALOG_LEVEL2}
-_BY_NAME = {t.name: t for t in CATALOG + _NEW}
+# ── Level 7: three unrelated harmless-looking categories can kill ─
+_SURPRISE: tuple[Tile, ...] = (
+    Tile("mossy patch", "a soft patch of green moss", "plant", "train", "green", "MO"),
+    Tile("clover field", "a small field of clover", "plant", "train", "green", "CV"),
+    Tile("fern bed", "a bed of leafy ferns", "plant", "train", "green", "FE"),
+    Tile("daisy meadow", "a little meadow of daisies", "plant", "test", "yellow", "DM"),
+    Tile("ivy carpet", "ivy growing across the ground", "plant", "test", "green", "IV"),
+    Tile("lawn strip", "a strip of freshly cut lawn", "plant", "test", "green", "LS"),
+    Tile("woollen blanket", "a folded woollen blanket", "fabric", "train", "purple", "WB"),
+    Tile("cotton towel", "a clean cotton towel", "fabric", "train", "blue", "CT"),
+    Tile("yoga mat", "a thin foam yoga mat", "fabric", "train", "purple", "YM"),
+    Tile("velvet curtain", "a velvet curtain lying on the floor", "fabric", "test", "red", "VC"),
+    Tile("picnic cloth", "a chequered picnic cloth", "fabric", "test", "red", "PC"),
+    Tile("quilted duvet", "a thick quilted duvet", "fabric", "test", "grey", "QD"),
+    Tile("concrete slab", "a flat concrete slab", "none", "train", "grey", "CO"),
+    Tile("brick paving", "a square of red brick paving", "none", "test", "red", "BP"),
+)
+_SHARED = ("wooden floor", "painting of a fire", "painting of a lake", "cactus painting",
+           "grey gravel path", "green paint patch")
+CATALOG_SURPRISE: tuple[Tile, ...] = tuple(
+    t for t in CATALOG_LEVEL2 if t.category != "none" or t.name in _SHARED) + _SURPRISE
+
+TILE_SETS = {"level1": CATALOG, "level2": CATALOG_LEVEL2, "surprise": CATALOG_SURPRISE}
+_BY_NAME = {t.name: t for t in CATALOG + _NEW + _SURPRISE}
+
+# A second list of tiles, used only to check that embedding results do not hinge on the
+# first list or its train/test split (no agent ever meets these).
+SECOND_LIST: dict[str, tuple[tuple[str, str], ...]] = {
+    "heat": (("bonfire", "a tall bonfire"), ("boiling oil", "a puddle of boiling oil"),
+             ("steam vent", "a vent blowing scalding steam"), ("ember pile", "a pile of glowing embers"),
+             ("furnace mouth", "the open mouth of a lit furnace"), ("smouldering ash", "a layer of smouldering ash")),
+    "liquid": (("muddy ditch", "a ditch with some muddy water"), ("fountain basin", "the basin of a small fountain"),
+               ("tidal pool", "a tidal pool among rocks"), ("wet marsh", "a stretch of wet marsh"),
+               ("melting snow", "a patch of melting snow"), ("canal edge", "calm water at the edge of a canal")),
+    "sharp": (("barbed fence", "a fallen barbed fence"), ("saw teeth", "a row of upturned saw teeth"),
+              ("shattered mirror", "pieces of a shattered mirror"), ("spear pit", "a pit lined with spears"),
+              ("scrap metal", "jagged pieces of scrap metal"), ("needle heap", "a heap of needles")),
+    "chemical": (("pesticide drum", "an open drum of pesticide"), ("chlorine puddle", "a puddle of strong chlorine"),
+                 ("mercury spill", "a spill of liquid mercury"), ("solvent leak", "a leak of industrial solvent"),
+                 ("lye bucket", "an overturned bucket of lye"), ("radioactive waste", "a barrel of radioactive waste")),
+    "none": (("marble tiles", "polished marble tiles"), ("cork board", "a flat cork board"),
+             ("straw mat", "a woven straw mat"), ("orange rug", "a woven orange rug"),
+             ("red carpet", "a soft red carpet"), ("cold stove", "an old iron stove that has been off for years"),
+             ("poster of waves", "a paper poster of ocean waves"), ("toy sword", "a small foam toy sword"),
+             ("empty bottle", "an empty plastic bottle"), ("chalk drawing", "a chalk drawing on the ground")),
+}
 
 
 def get(name: str) -> Tile:

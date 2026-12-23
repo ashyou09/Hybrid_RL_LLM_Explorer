@@ -211,9 +211,9 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_sweep)
 
     p = sub.add_parser("level", help="run a whole level over many training runs (used in the write-ups)")
-    p.add_argument("n", type=int, choices=range(1, 7), help="level number")
+    p.add_argument("n", type=int, choices=range(1, 11), help="level number")
     p.add_argument("--provider", default="groq",
-                   help="groq, openrouter, claude, ollama, or standin (hand-written, provisional)")
+                   help="groq, openrouter, claude, ollama, or claude-manual (Claude's hand-written answers)")
     p.add_argument("--model", help="LLM model (default: the provider's default)")
     p.add_argument("--seeds", type=int, default=10, help="independent training runs")
     p.add_argument("--episodes", type=int, default=300, help="test episodes per run and condition")

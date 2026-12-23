@@ -18,8 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
-from research.env import EMPTY, GOAL, WALL
+from research.env import BLOCKED, EMPTY, FORWARD, GOAL, WALL
 
+NEVER = -1000.0
 PREV = ("L", "R", "F", "B")   # previous action as part of the state; "start" at reset
 
 
@@ -63,7 +64,11 @@ class QLearner:
         return int(allowed[int(self.rng.choice(best))])
 
     def update(self, s: str, a: int, r: float, s2: str, done: bool) -> None:
-        q = self.q.setdefault(s, np.zeros(self.n_actions))
+        if s not in self.q:
+            self.q[s] = np.zeros(self.n_actions)
+            if s.startswith(BLOCKED):
+                self.q[s][FORWARD] = NEVER        # never available, so it must not look attractive
+        q = self.q[s]
         target = r if done else r + self.gamma * self.values(s2).max()
         q[a] += self.alpha * (target - q[a])
 

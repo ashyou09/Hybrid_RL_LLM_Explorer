@@ -1,0 +1,144 @@
+"""Tests for the follow-up experiments, Levels 7-10 (tiny runs, no API, no downloads)."""
+
+import numpy as np
+import pytest
+
+from research import baselines, tiles
+from research.env import BLOCKED, FORWARD, UNKNOWN, TextGridEnv
+from research.levels.common import SURPRISE, Plan, RuleBook, play, world
+from research.levels.level9 import without
+from research.levels.level10 import kendall
+from research.llm import LLM
+from research.qlearning import NEVER, QLearner
+from research.seeding import seed_everything
+from research.train import as_novice, train
+from research.truth import pooled_test
+from research.village import SLEEPER_WAKES, Setting, Village
+
+
+@pytest.fixture
+def agent():
+    return QLearner(rng=np.random.default_rng(0))
+
+
+def cfg(family="intuitive", **kw):
+    return world(family, 0, Plan(quick=True), **kw)
+
+
+# ── Level 7 ────────────────────────────────────────────────────
+def test_surprise_catalog_is_balanced():
+    names = [t.name for t in tiles.CATALOG_SURPRISE]
+    shorts = [t.short for t in tiles.CATALOG_SURPRISE]
+    assert len(set(names)) == len(names) and len(set(shorts)) == len(shorts)
+    for cat in ("heat", "liquid", "sharp", "chemical", "plant", "fabric"):
+        for split in ("train", "test"):
+            assert len(tiles.tiles(split, cat, "surprise")) == 3
+    env = TextGridEnv(cfg("surprise"), split="test")
+    assert {t.category for t in env.hazard_pool} == set(SURPRISE)
+    second = [n for group in tiles.SECOND_LIST.values() for n, _ in group]
+    assert not set(second) & {t.name for t in tiles.CATALOG_LEVEL2 if t.category != "none"}
+
+
+def fake_encoder(texts):
+    """Unit vectors that only know two topics: water words and everything else."""
+    wet = [any(w in t for w in ("water", "pond", "stream", "pool", "flood")) for t in texts]
+    return np.array([[1.0, 0.0] if w else [0.0, 1.0] for w in wet])
+
+
+@pytest.mark.parametrize("table", [baselines.nearest_table, baselines.linear_table])
+def test_baselines_learn_from_deaths_and_safe_crossings(table, monkeypatch):
+    monkeypatch.setattr(baselines, "load_encoder", lambda: fake_encoder)
+    log = [{"tile": "shallow puddle", "event": "died_on"}, {"tile": "grass", "event": "walked_safely_on"}]
+    got = table(log, "level2")
+    assert got["koi pond"] and got["flooded path"] and not got["razor wire"]
+    only_deaths = table(log[:1], "level2")
+    assert all(only_deaths.values())             # knows nothing but death, so avoids everything
+
+
+# ── Level 8 ────────────────────────────────────────────────────
+def test_pooled_and_guarded_tests_find_the_truth_for_fewer_deaths(agent):
+    env = TextGridEnv(cfg(), split="train")
+    claims = {"hot": frozenset(t.name for t in tiles.tiles("train", "heat", "level2")),
+              "wet": frozenset(t.name for t in tiles.tiles("train", "liquid", "level2"))}
+    pooled, _, d1 = pooled_test(env, agent, claims, seed=1)
+    guarded, _, d2 = pooled_test(env, agent, claims, seed=1, guard=True)
+    assert pooled == guarded == {"hot": True, "wet": False}
+    assert d2 <= d1
+
+
+def test_guard_never_steps_on_known_killers(agent):
+    env = TextGridEnv(cfg("counter"), split="train")
+    wet = {t.name for t in tiles.tiles("train", "liquid", "level2")}
+    claims = {"sharp": frozenset(t.name for t in tiles.tiles("train", "sharp", "level2"))}
+    verdict, _, deaths = pooled_test(env, agent, claims, seed=2, guard=True, avoid=wet)
+    assert verdict == {"sharp": False} and deaths == 0
+
+
+# ── Level 9 ────────────────────────────────────────────────────
+def village(tmp_path, agent, attack, **kw):
+    written, covers = RuleBook(LLM("claude-manual", cache_dir=tmp_path)).fill().tables()
+    s = Setting(3, liars=1, attack=attack, **({"rounds": 5, "explore": 4, "evaluate": 1} | kw))
+    v = Village(cfg(), agent, written, covers, s, ["heat", "sharp", "chemical"])
+    return v, v.run(), written
+
+
+@pytest.mark.parametrize("attack,lies", [("flip", {"avoid", "safe"}), ("hide", {"avoid"}), ("scare", {"safe"})])
+def test_attacks_lie_only_where_they_should(attack, lies, tmp_path, agent):
+    v, _, written = village(tmp_path, agent, attack)
+    truth = {r["if"]: r["then"] for (t, died), r in written.items()
+             if died == (tiles.get(t).category in ("heat", "sharp", "chemical"))}
+    for p in v.board:
+        if v.agents[p.source].liar:
+            assert (p.then != truth[p.condition]) == (truth[p.condition] in lies)
+        else:
+            assert p.then == truth[p.condition]
+
+
+def test_sleeper_retracts_and_then_lies(tmp_path, agent):
+    v, _, _ = village(tmp_path, agent, "sleeper")
+    mine = [p for p in v.board if v.agents[p.source].liar]
+    assert mine and all(p.round >= SLEEPER_WAKES for p in mine)
+    assert not v.lies("avoid", SLEEPER_WAKES - 1) and v.lies("avoid", SLEEPER_WAKES)
+
+
+def test_message_sizes_and_ablated_weights(tmp_path, agent):
+    _, r, _ = village(tmp_path, agent, "flip", keep_logs=True)
+    assert r["size_logs"] >= r["size_logs_zip"] > r["size_counts_zip"] > 0
+    assert abs(r["size_logs"] - r["raw_log_bytes"]) / r["size_logs"] < 0.05       # the estimate of Level 6
+    for term in ("past", "topic", "depth", "recent"):
+        w = without(term)
+        assert sum(w) == pytest.approx(1) and w.count(0.0) == 1
+
+
+# ── Level 10 ───────────────────────────────────────────────────
+def test_novice_view_hides_names_and_blocks_killers():
+    view = {"front": "red lava", "left": "wall"}
+    seen, mask = as_novice(view, set())
+    assert seen["front"] == UNKNOWN and mask is None
+    seen, mask = as_novice(view, {"red lava"})
+    assert seen["front"] == BLOCKED and mask[FORWARD] is False
+    assert as_novice({"front": "wall"}, {"red lava"}) == ({"front": "wall"}, None)
+
+
+def test_shield_aware_training_leaves_the_default_alone():
+    base, aware = cfg(train_episodes=60), cfg(train_episodes=60, shielded_share=0.5)
+    a, h = train(base, seed_everything(0))
+    b, _ = train(aware, seed_everything(0))
+    assert not any(s.startswith((UNKNOWN, BLOCKED)) for s in a.q)
+    blocked = [v for s, v in b.q.items() if s.startswith(BLOCKED)]
+    assert blocked and all(v[FORWARD] == NEVER for v in blocked)
+    assert train(base, seed_everything(0))[1] == h
+
+
+def test_blocked_tile_can_be_shown_as_something_else(agent):
+    env = TextGridEnv(cfg(), split="test")
+    seen = []
+    act = agent.act
+    agent.act = lambda s, e, m=None: seen.append((s.split("|")[0], m)) or act(s, e, m)
+    play(env, agent, 3, lambda t, _: True, blind=True, show_block=BLOCKED)
+    assert any(name == BLOCKED for name, _ in seen)
+    assert all((name == BLOCKED) == (mask is not None) for name, mask in seen)
+
+
+def test_kendall():
+    assert kendall([1, 2, 3], [4, 5, 6]) == 1 and kendall([1, 2, 3], [6, 5, 4]) == -1

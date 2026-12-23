@@ -38,6 +38,8 @@ LEFT, RIGHT, FORWARD, TURN_AROUND = 0, 1, 2, 3   # 0-2 are MiniGrid's; 3 is ours
 STUCK_AFTER = 3     # steps without changing cell before the agent "feels stuck"
 
 EMPTY, WALL, GOAL = "empty floor", "wall", "goal"
+UNKNOWN = "unfamiliar tile"        # what an agent with no knowledge of tiles sees
+BLOCKED = "blocked tile"           # a tile the shield will not let it enter
 
 
 class DescribedTile(WorldObj):

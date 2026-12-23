@@ -7,7 +7,7 @@ from collections import Counter
 import numpy as np
 
 from research.config import Config
-from research.env import TextGridEnv
+from research.env import BLOCKED, EMPTY, FORWARD, GOAL, UNKNOWN, WALL, TextGridEnv
 from research.qlearning import QLearner, state_of
 
 # Disjoint seed ranges so training and evaluation never share a layout.
@@ -21,22 +21,43 @@ def epsilon_at(cfg: Config, episode: int) -> float:
     return cfg.epsilon_start + frac * (cfg.epsilon_end - cfg.epsilon_start)
 
 
+def as_novice(view: dict, killers: set[str]) -> tuple[dict, list | None]:
+    """What a shielded novice perceives: no tile names, and known killers are blocked."""
+    if view["front"] in (EMPTY, WALL, GOAL):
+        return view, None
+    if view["front"] not in killers:
+        return view | {"front": UNKNOWN}, None
+    mask = [True] * 4
+    mask[FORWARD] = False
+    return view | {"front": BLOCKED}, mask
+
+
 def train(cfg: Config, rng: np.random.Generator) -> tuple[QLearner, list[dict]]:
-    """Train Agent A in training worlds. Returns the agent and one record per episode."""
+    """Train Agent A in training worlds. Returns the agent and one record per episode.
+
+    With ``shielded_share`` > 0, that share of episodes is played as a shielded novice
+    (``as_novice``), so the learner also practises walking around blocked tiles."""
+    killers: set[str] = set()
+    role = np.random.default_rng([cfg.seed, 10])      # own stream: the default training is unchanged
     env = TextGridEnv(cfg, split="train")
     agent = QLearner(cfg.alpha, cfg.gamma, rng, n_actions=env.n_actions)
     history = []
     for ep in range(cfg.train_episodes):
         eps = epsilon_at(cfg, ep)
         _, info = env.reset(seed=TRAIN_SEED_BASE + cfg.seed * 1_000_000 + ep)
-        s = state_of(info["text"])
+        novice = cfg.shielded_share > 0 and role.random() < cfg.shielded_share
+        view, mask = as_novice(info["text"], killers) if novice else (info["text"], None)
+        s = state_of(view)
         total, steps, events = 0.0, 0, []
         while True:
-            a = agent.act(s, eps)
+            a = agent.act(s, eps, mask)
             _, r, term, trunc, info = env.step(a)
-            s2 = state_of(info["text"], a)
+            view, mask = as_novice(info["text"], killers) if novice else (info["text"], None)
+            s2 = state_of(view, a)
             agent.update(s, a, r, s2, term)
             s, total, steps = s2, total + r, steps + 1
+            if info["event"] == "died":
+                killers.add(info["tile"])
             if info["event"] in ("died", "walked_on"):
                 events.append({"event": info["event"], "tile": info["tile"]})
             if term or trunc:

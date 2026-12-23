@@ -59,6 +59,35 @@ def outcome_test(env, agent, covers, seed: int, need: int | None = None, max_epi
     return Test(None, max_episodes, deaths)
 
 
+def pooled_test(env, agent, claims: dict, seed: int, need: int | dict | None = None, max_per_claim: int = 60,
+                guard: bool = False, avoid=frozenset()) -> tuple[dict, int, int]:
+    """Test many claims at once: every probe episode is evidence for all of them.
+
+    ``claims`` maps a condition to the tiles it covers. ``guard`` makes the tester refuse tiles
+    covered by a claim already proven deadly (plus those in ``avoid``), so no claim is paid
+    for twice. Same stopping rule and same episode allowance per claim as ``outcome_test``.
+    Returns ({condition: deadly? or None}, episodes, deaths)."""
+    if not isinstance(need, dict):
+        need = dict.fromkeys(claims, need or required_streak())
+    died, safe = dict.fromkeys(claims, 0), dict.fromkeys(claims, 0)
+    verdict: dict = dict.fromkeys(claims)
+    refused = set(avoid) if guard else set()
+    episodes = deaths = 0
+    while episodes < max_per_claim * len(claims) and None in verdict.values():
+        ep = play(env, agent, PROBE_SEED_BASE + seed * 10_000 + episodes, lambda t, _: t in refused, blind=True)
+        episodes += 1
+        deaths += ep.outcome == "died"
+        for c, covers in claims.items():
+            if verdict[c] is None:
+                died[c] += ep.killer in covers
+                safe[c] += sum(t in covers for t in ep.walked)
+                if abs(died[c] - safe[c]) >= need[c]:
+                    verdict[c] = died[c] > safe[c]
+                    if verdict[c] and guard:
+                        refused |= set(covers)
+    return verdict, episodes, deaths
+
+
 def return_test(env, agent, covers, seed: int, pairs: int) -> Test:
     """Paired probe episodes: block the covered tiles vs. ignore the claim."""
     diffs, deaths = [], 0
