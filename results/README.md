@@ -10,3 +10,6 @@ results/<level>/
 Each run folder holds `config.json` (all knobs), `meta.json` (command, git commit,
 Python version, time) and `metrics.json`. A number in a write-up must point to the
 run that produced it.
+
+Level tables are named `<table>.<provider>.md`: `*.standin.md` is **provisional** (hand-written LLM answers),
+`*.groq.md` comes from a real model, and tables without a provider involve no LLM.
