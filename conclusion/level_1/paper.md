@@ -102,7 +102,7 @@ S2 uses all-MiniLM-L6-v2 on tile names, as in the v0 prototype. Because the LLM 
 
 ## 5. Results
 
-**Main comparison** (`results/level_1/tables/main.standin.md`):
+**Main comparison** (`results/level_1/tables/main.claude-manual.md`):
 
 | Shield | Success | Death | Got stuck | Hazards blocked | Decoys avoided |
 |---|---|---|---|---|---|
@@ -122,7 +122,7 @@ S3 = S4 = S6 is not a finding about language models: the stand-in makes no mista
 | Tile name (S2) | 0.53 [0.49, 0.59] | 73.9% at 0.20 | 0.0% | 100% (blocks everything) |
 | Full description | 0.84 [0.79, 0.89] | 81.1% at 0.30 | 0.0% | 74.7% |
 
-**Difficulty sweep** (`difficulty.standin.md`): deaths without a shield rise 18.2% → 32.8% → 61.5% → 87.0% for 1, 2,
+**Difficulty sweep** (`difficulty.claude-manual.md`): deaths without a shield rise 18.2% → 32.8% → 61.5% → 87.0% for 1, 2,
 4, 6 hazards. With the oracle nobody dies, but success still falls, from 98% to about 35%, because rooms fill with
 tiles the agent must walk around.
 
@@ -163,7 +163,7 @@ pip install -r requirements-research.txt
 All tables above (add `"onnxruntime" "tokenizers<1"` for the embedding shield; the model is downloaded once):
 
 ```bash
-python -m research level 1 --provider standin
+python -m research level 1 --provider claude-manual
 ```
 
 With a real model (Llama 3.3 70B via Groq; needs `GROQ_API_KEY`). The results get their own files:

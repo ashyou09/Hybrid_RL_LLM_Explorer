@@ -39,7 +39,7 @@ S3 and S4 count as equal if the CI of their difference lies within ±5 points.
 
 ## 3. Results
 
-Table: `results/level_2/tables/main.standin.md`. Figure: `results/level_2/figures/main.standin.png`.
+Table: `results/level_2/tables/main.claude-manual.md`. Figure: `results/level_2/figures/main.claude-manual.png`.
 
 | Shield | Intuitive: success | deaths | Counter-intuitive: success | deaths | false alarms, harmless categories |
 |---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Table: `results/level_2/tables/main.standin.md`. Figure: `results/level_2/figure
 | S4 common sense + experience | 87.4% | 0.0% | 86.2% | 0.0% | 51.0% |
 | S6 oracle **[no LLM]** | 87.4% | 0.0% | 90.5% | 0.0% | 0% |
 
-**Experience budget** (`experience_budget.standin.md`). In the counter-intuitive family, S4 rises from 80.1%
+**Experience budget** (`experience_budget.claude-manual.md`). In the counter-intuitive family, S4 rises from 80.1%
 success after 1 death to 89.9% after 20 (+9.8 points [+7.5, +12.2], p = 0.004). One death is enough to stop
 dying; further experience removes *false alarms* (59.8% → 4.1%), as the learner discovers that fire is safe.
 
@@ -92,7 +92,7 @@ pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 ```bash
-python -m research level 2 --provider standin
+python -m research level 2 --provider claude-manual
 ```
 
 With a real model (needs `GROQ_API_KEY`); results get their own files and overwrite nothing:

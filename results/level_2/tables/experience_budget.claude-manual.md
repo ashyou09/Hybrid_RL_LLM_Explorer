@@ -1,6 +1,6 @@
 # Level 2 — how many deaths does the learner need?
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -32,5 +32,5 @@
 | H3 · counter, success of AI + experience: 20 − 1 deaths | +9.8 pts [+7.5, +12.2] | 0.002 | 0.004 |
 
 ```bash
-python -m research level 2 --provider standin
+python -m research level 2 --provider claude-manual
 ```

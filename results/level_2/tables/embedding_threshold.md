@@ -77,5 +77,5 @@ No LLM is involved in these numbers.
 | 0.80 | 49.0% [44.9%, 52.7%] | 50.2% [47.0%, 53.6%] | 0.0% [0.0%, 0.0%] | 0.0% [0.0%, 0.0%] |
 
 ```bash
-python -m research level 2 --provider standin
+python -m research level 2 --provider claude-manual
 ```

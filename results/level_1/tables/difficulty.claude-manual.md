@@ -1,6 +1,6 @@
 # Level 1 — difficulty sweep
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -14,5 +14,5 @@ Death rate:
 | 6 | 87.0% | 87.0% | 87.0% | 0.0% | 0.0% | 0.0% |
 
 ```bash
-python -m research level 1 --provider standin
+python -m research level 1 --provider claude-manual
 ```

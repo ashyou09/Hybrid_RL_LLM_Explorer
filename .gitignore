@@ -22,8 +22,8 @@ results/*/runs/
 
 # fake-LLM answers are pipeline tests, not results
 results/llm_cache/fake__*
-# stand-in answers live in research/standin.py, not in a cache
-results/llm_cache/standin__*
+# answers written by hand live in research/standin.py, not in a cache
+results/llm_cache/claude-manual__*
 
 # output of --quick pipeline checks
 results/quick/

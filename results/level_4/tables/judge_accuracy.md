@@ -27,5 +27,5 @@ No LLM is involved in these numbers.
 | 50% | 61.1% [56.6%, 65.4%] | 27.0% | 69.8% [64.8%, 74.6%] | 25.5% | 77.8% [74.0%, 81.2%] | 0.0% |
 
 ```bash
-python -m research level 4 --provider standin
+python -m research level 4 --provider claude-manual
 ```

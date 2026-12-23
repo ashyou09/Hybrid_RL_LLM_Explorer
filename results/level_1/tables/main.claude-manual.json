@@ -1,6 +1,6 @@
 {
- "command": "python -m research level 1 --provider standin",
- "llm": "standin:claude-offline-v1",
+ "command": "python -m research level 1 --provider claude-manual",
+ "llm": "claude-manual:hand-written-v1",
  "seeds": 10,
  "eval_episodes": 300,
  "data": {

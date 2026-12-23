@@ -145,13 +145,13 @@ streamlit run lab.py
 | AI + experience (ours) | 90.2% | 86.2% |
 | ✔ Perfect knowledge (cheat) | 90.2% | 90.5% |
 
-![Level 2](results/level_2/figures/main.standin.png)
+![Level 2](results/level_2/figures/main.claude-manual.png)
 
 What can be claimed today, and what cannot: **[conclusion/evidence_map.md](conclusion/evidence_map.md)**.
 Run a level yourself (about 1–4 minutes on 4 cores once the learners are trained):
 
 ```bash
-python -m research level 2 --provider standin
+python -m research level 2 --provider claude-manual
 ```
 
 ## 📁 Repository map

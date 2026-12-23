@@ -1,6 +1,6 @@
 # Level 5 — three agents share rules
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -42,5 +42,5 @@
 | one liar, testing deaths: filter + trust − filter | +4.2 [+1.3, +8.0] | 0.031 | 0.188 |
 
 ```bash
-python -m research level 5 --provider standin
+python -m research level 5 --provider claude-manual
 ```

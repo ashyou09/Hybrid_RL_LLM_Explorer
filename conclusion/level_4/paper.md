@@ -35,7 +35,7 @@ permutation test (smallest possible p = 0.002), Holm-corrected within each table
 
 ## 3. Results
 
-**Triggers** (`results/level_4/tables/triggers.standin.md`):
+**Triggers** (`results/level_4/tables/triggers.claude-manual.md`):
 
 | Trigger | Memory | Intuitive: success | calls / 100 episodes | Counter: success | calls / 100 episodes |
 |---|---|---|---|---|---|
@@ -88,7 +88,7 @@ pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 ```bash
-python -m research level 4 --provider standin
+python -m research level 4 --provider claude-manual
 ```
 
 With a real model (needs `GROQ_API_KEY`); results get their own files and overwrite nothing:

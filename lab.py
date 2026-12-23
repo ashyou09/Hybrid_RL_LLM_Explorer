@@ -66,8 +66,8 @@ def knobs() -> tuple[Config, str, str | None]:
                  experience_budget=experience_budget, eval_seeds=eval_seeds,
                  eval_episodes=eval_episodes, embed_threshold=threshold)
     ok, why = LLM(provider, model).available()
-    if provider == "standin":
-        sb.warning("Stand-in = hand-written answers, not a real LLM. Provisional numbers only.")
+    if provider == "claude-manual":
+        sb.warning("Claude's answers here were written by hand, not produced live by the model.")
     elif provider == "fake":
         sb.warning("Fake = keyword matcher for testing only, not a real LLM.")
     elif not ok:

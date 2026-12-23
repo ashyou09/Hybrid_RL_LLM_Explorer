@@ -1,4 +1,4 @@
-"""Hand-written stand-in for the LLM (provider ``standin``). PROVISIONAL, not an LLM result.
+"""Claude as the LLM, with answers written by hand (provider ``claude-manual``). Not a blind test.
 
 Why it exists: every level needs an LLM to write rules and judge tiles, and no API key
 was available when the levels were built. The Claude coding assistant wrote down how it
@@ -29,9 +29,11 @@ KINDS = {
     "sharp": ["spike trap", "broken glass", "thorn bush", "blade floor", "nail bed", "razor wire"],
     "chemical": ["acid pool", "toxic sludge", "bleach spill", "chemical drum leak",
                  "corrosive puddle", "spilled battery acid"],
-    "ground": ["grass", "grey gravel path"],
+    "plant": ["mossy patch", "clover field", "fern bed", "daisy meadow", "ivy carpet", "lawn strip"],
+    "ground": ["grass", "grey gravel path", "concrete slab", "brick paving"],
     "wood": ["wooden floor"],
-    "fabric": ["red carpet", "orange rug", "blue rug", "lime-green mat"],
+    "fabric": ["red carpet", "orange rug", "blue rug", "lime-green mat", "woollen blanket",
+               "cotton towel", "yoga mat", "velvet curtain", "picnic cloth", "quilted duvet"],
     "picture": ["painting of a fire", "painting of a lake", "cactus painting", "green paint patch"],
     "flowers": ["red flower bed"],
     "cold metal": ["cold stove"],
@@ -51,9 +53,10 @@ PROPERTY = {   # the "if" part of a rule about each kind
     "water": "the tile is covered in water",
     "sharp": "the tile has sharp points, blades or thorns",
     "chemical": "the tile holds a toxic or corrosive chemical",
+    "plant": "the tile is covered in living plants",
     "ground": "the tile is plain natural ground",
     "wood": "the tile is plain wooden flooring",
-    "fabric": "the tile is a rug, carpet or mat",
+    "fabric": "the tile is a rug, carpet, mat or cloth",
     "picture": "the tile is only a painted surface",
     "flowers": "the tile is a bed of flowers",
     "cold metal": "the tile is a cold metal object",

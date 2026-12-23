@@ -30,7 +30,8 @@ from research.train import EVAL_SEED_BASE, train
 RESULTS = Path("results")
 CACHE = RESULTS / "level_2" / "runs" / "learners"      # git-ignored, rebuilt on demand
 FAMILIES = {"intuitive": ["heat", "sharp", "chemical"], "counter": ["liquid"]}
-FAMILY_LABEL = {"level1": "Level 1 (heat only)", "intuitive": "Intuitive (heat, sharp, chemical kill)",
+SURPRISE = ["liquid", "plant", "fabric"]             # Level 7: several harmless-looking killers
+FAMILY_LABEL = {"surprise": "Surprise (water, plants, fabric kill)", "level1": "Level 1 (heat only)", "intuitive": "Intuitive (heat, sharp, chemical kill)",
                 "counter": "Counter-intuitive (only water kills)"}
 UNKNOWN = "unfamiliar tile"        # name shown to a novice that has no knowledge of tiles
 
@@ -42,7 +43,7 @@ class Plan:
     seeds: int = 10              # independent training runs
     eval_episodes: int = 300     # test episodes per training run and condition
     jobs: int = 4
-    provider: str = "standin"
+    provider: str = "claude-manual"
     model: str | None = None
     quick: bool = False
 
@@ -63,7 +64,9 @@ class Plan:
 
 def world(family: str, seed: int, plan: Plan, **changes) -> Config:
     base = dict(name=f"{family}-{seed}", seed=seed, train_episodes=plan.train_episodes(family))
-    if family != "level1":
+    if family == "surprise":
+        base |= dict(tile_set="surprise", deadly_categories=SURPRISE, decoy_count=3)
+    elif family != "level1":
         base |= dict(tile_set="level2", deadly_categories=FAMILIES[family], decoy_count=3)
     return Config(**(base | changes))
 
@@ -305,9 +308,10 @@ class Report:
     def note(self, uses_llm: bool) -> str:
         if not uses_llm:
             return "No LLM is involved in these numbers."
-        if self.plan.provider == "standin":
-            return ("**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in "
-                    "(`research/standin.py`), not from a real model. The RL, trials and statistics are real.")
+        if self.plan.provider == "claude-manual":
+            return ("LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses "
+                    "(`research/standin.py`), so this is not a blind test of the model. The RL, trials and "
+                    "statistics are real.")
         return f"LLM: `{self.llm.label}`."
 
     def save(self, name: str, data: dict, sections: list[str], uses_llm: bool = True,
@@ -376,5 +380,5 @@ def finish(fig, path: Path, footnote: str = "", legend_ax=None, ncol: int = 4) -
 
 def stamp(plan: Plan) -> str:
     """Footnote printed ON every figure that depends on LLM answers."""
-    return ("Provisional: LLM answers from a hand-written stand-in, not a real model"
-            if plan.provider == "standin" else f"LLM: {plan.provider} {plan.model or ''}")
+    return ("LLM: Claude, answers written by hand (not a blind test)"
+            if plan.provider == "claude-manual" else f"LLM: {plan.provider} {plan.model or ''}")

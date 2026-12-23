@@ -1,6 +1,6 @@
 # Level 1 — six shields on never-seen hot tiles
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -22,5 +22,5 @@
 | H4 · success: AI + experience − AI common sense | +0.0 pts [+0.0, +0.0] | 1.000 | 1.000 |
 
 ```bash
-python -m research level 1 --provider standin
+python -m research level 1 --provider claude-manual
 ```

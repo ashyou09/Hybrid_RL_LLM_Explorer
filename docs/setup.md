@@ -119,7 +119,7 @@ python -m research level 1 --provider groq
 - Counts were measured with the stand-in; a real model that words its rules differently needs somewhat more.
 - Every answer is cached in `results/llm_cache/`. If a free tier's daily limit stops a run, start the same command
   again the next day: it continues where it stopped.
-- Real-model tables are saved as `*.groq.md` next to the `*.standin.md` ones; nothing is overwritten.
+- Real-model tables are saved as `*.groq.md` next to the `*.claude-manual.md` ones; nothing is overwritten.
 - Learners are trained once (a few minutes on 4 cores) and cached in `results/level_2/runs/learners/`.
 - `--quick` checks the pipeline in seconds; its numbers mean nothing and go to `results/quick/` (git-ignored).
 

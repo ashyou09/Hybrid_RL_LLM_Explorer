@@ -1,6 +1,6 @@
 # Level 6 — a village with limited bandwidth
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -58,5 +58,5 @@
 Rule packets vs. raw logs (N=20, share everything): 8,871 bytes of packets instead of about 2,041,739 bytes of step-by-step logs (230× smaller).
 
 ```bash
-python -m research level 6 --provider standin
+python -m research level 6 --provider claude-manual
 ```

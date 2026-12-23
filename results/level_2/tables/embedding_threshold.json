@@ -1,5 +1,5 @@
 {
- "command": "python -m research level 2 --provider standin",
+ "command": "python -m research level 2 --provider claude-manual",
  "llm": null,
  "seeds": 10,
  "eval_episodes": 300,

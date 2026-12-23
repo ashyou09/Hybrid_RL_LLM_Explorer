@@ -40,7 +40,7 @@ Ten noisy memories per run and noise level; 300 test episodes per condition.
 
 ## 3. Results
 
-**How to test** (`results/level_3/tables/verification_methods.standin.md`). The LLM only words the rules here.
+**How to test** (`results/level_3/tables/verification_methods.claude-manual.md`). The LLM only words the rules here.
 
 | Test | Right (intuitive / counter) | Wrong | Undecided | Episodes per claim | Deaths per claim |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Ten noisy memories per run and noise level; 300 test episodes per condition.
 | Return, 80 episodes | 11.7% / 0.0% | 0% / 3.3% | 88.3% / 96.7% | 80 | 37 / 38 |
 | Return, 320 episodes | 26.7% / 18.3% | 8.3% / 13.3% | 65.0% / 68.3% | 320 | 145 / 152 |
 
-**Noisy memory** (`noisy_memory.standin.md`), success rate:
+**Noisy memory** (`noisy_memory.claude-manual.md`), success rate:
 
 | Wrong rules | Intuitive: as received | filter | filter + repair | Counter: as received | filter | filter + repair |
 |---|---|---|---|---|---|---|
@@ -95,7 +95,7 @@ pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 ```bash
-python -m research level 3 --provider standin
+python -m research level 3 --provider claude-manual
 ```
 
 With a real model (needs `GROQ_API_KEY`); results get their own files and overwrite nothing:

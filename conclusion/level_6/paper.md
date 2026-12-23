@@ -34,7 +34,7 @@ permutation test (smallest possible p = 0.002), Holm-corrected within each table
 
 ## 3. Results
 
-Table: `results/level_6/tables/village.standin.md`. Figure: `results/level_6/figures/village.standin.png`.
+Table: `results/level_6/tables/village.claude-manual.md`. Figure: `results/level_6/figures/village.claude-manual.png`.
 
 | N = 20 | Success, mean over rounds | Rounds until ≤5% deaths | Redundant deaths per agent | All deaths per agent, with testing | Bytes shared |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 ```bash
-python -m research level 6 --provider standin
+python -m research level 6 --provider claude-manual
 ```
 
 With a real model (needs `GROQ_API_KEY`); results get their own files and overwrite nothing:

@@ -40,7 +40,7 @@ two metrics from the original plan (rounds until safe, redundant deaths) to the 
 
 ## 3. Results
 
-Table: `results/level_5/tables/sharing.standin.md`. Figure: `results/level_5/figures/sharing.standin.png`.
+Table: `results/level_5/tables/sharing.claude-manual.md`. Figure: `results/level_5/figures/sharing.claude-manual.png`.
 
 | Condition | All honest: success, last round | rounds until ≤5% deaths | One liar: success, last round | rounds | Probe deaths (all agents) |
 |---|---|---|---|---|---|
@@ -81,7 +81,7 @@ pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 ```bash
-python -m research level 5 --provider standin
+python -m research level 5 --provider claude-manual
 ```
 
 With a real model (needs `GROQ_API_KEY`); results get their own files and overwrite nothing:

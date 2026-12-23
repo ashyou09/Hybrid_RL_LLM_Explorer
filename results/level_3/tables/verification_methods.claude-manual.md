@@ -1,6 +1,6 @@
 # Level 3 — how should a rule be tested?
 
-**PROVISIONAL.** The LLM's answers come from the hand-written, non-blind stand-in (`research/standin.py`), not from a real model. The RL, trials and statistics are real.
+LLM: **Claude**. Its answers were written by hand, knowing the tiles and hypotheses (`research/standin.py`), so this is not a blind test of the model. The RL, trials and statistics are real.
 
 10 independent training runs; intervals are 95% bootstrap CIs over runs.
 
@@ -27,5 +27,5 @@
 | return: 160 paired episodes | 18.3% [10.0%, 26.7%] | 13.3% [8.3%, 16.7%] | 68.3% [58.3%, 78.3%] | 320.0 [320.0, 320.0] | 151.5 [144.1, 161.5] |
 
 ```bash
-python -m research level 3 --provider standin
+python -m research level 3 --provider claude-manual
 ```

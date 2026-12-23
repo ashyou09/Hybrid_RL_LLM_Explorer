@@ -11,9 +11,9 @@ hash of (system, prompt), so re-running an experiment makes zero API calls and t
 cache file documents exactly what the model said. Calls use temperature 0 where the
 provider allows it.
 
-The "standin" provider (``research/standin.py``) answers from a hand-written table made
-by the Claude coding assistant, so every level can run before an API key is available.
-Its numbers are provisional and always labelled as such; they are not LLM results.
+The "claude-manual" provider (``research/standin.py``) replays answers that Claude wrote by hand
+while building the experiments, so every level can run before an API key is available. Claude
+knew the tiles and hypotheses, so this is not a blind test of the model.
 
 The "fake" provider is a keyword matcher used only to test the pipeline offline.
 Its outputs are never reported as LLM results.
@@ -38,7 +38,7 @@ PROVIDERS = {
     "openrouter": ("meta-llama/llama-3.3-70b-instruct:free", "OPENROUTER_API_KEY"),
     "claude": ("claude-haiku-5-5", "ANTHROPIC_API_KEY"),   # cheapest Claude model (needs API credits)
     "ollama": ("llama3.2:3b", None),
-    "standin": ("claude-offline-v1", None),   # hand-written answers, provisional
+    "claude-manual": ("hand-written-v1", None),   # Claude's answers, written by hand (no API)
     "fake": ("keyword-v1", None),
 }
 
@@ -181,7 +181,7 @@ class LLM:
             if key in self._cache:                   # the switched model may have it cached
                 self.cache_hits += 1
                 return self._cache[key]["response"]
-        text = getattr(self, f"_call_{self.provider}")(prompt, system)
+        text = getattr(self, f"_call_{self.provider.replace('-', '_')}")(prompt, system)
         self.api_calls += 1
         self._cache[key] = {"system": system, "prompt": prompt, "response": text}
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -274,7 +274,7 @@ class LLM:
             raise LLMUnavailable(f"{self.label}: request refused")
         return "".join(b.text for b in response.content if b.type == "text")
 
-    def _call_standin(self, prompt: str, system: str) -> str:
+    def _call_claude_manual(self, prompt: str, system: str) -> str:
         from research.standin import reply
         return reply(prompt)
 

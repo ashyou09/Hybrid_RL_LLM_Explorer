@@ -18,7 +18,7 @@ from research.village import Packet, Setting, Village, trust
 
 @pytest.fixture
 def llm(tmp_path):
-    return LLM("standin", cache_dir=tmp_path)
+    return LLM("claude-manual", cache_dir=tmp_path)
 
 
 @pytest.fixture
@@ -162,6 +162,6 @@ def test_levels_run_end_to_end(n, tmp_path, monkeypatch):
     monkeypatch.setattr(common, "CACHE", tmp_path / "learners")
     monkeypatch.setattr(common.Report.__init__, "__defaults__", (tmp_path,))
     monkeypatch.setattr("research.llm.CACHE_DIR", tmp_path / "llm")
-    importlib.import_module(f"research.levels.level{n}").run(Plan(quick=True, jobs=1, provider="standin"))
-    saved = list((tmp_path / "quick" / f"level_{n}" / "tables").glob("*.standin.json"))
-    assert saved and json.loads(saved[0].read_text())["llm"].startswith("standin")
+    importlib.import_module(f"research.levels.level{n}").run(Plan(quick=True, jobs=1, provider="claude-manual"))
+    saved = list((tmp_path / "quick" / f"level_{n}" / "tables").glob("*.claude-manual.json"))
+    assert saved and json.loads(saved[0].read_text())["llm"].startswith("claude-manual")
