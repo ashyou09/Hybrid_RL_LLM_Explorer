@@ -229,3 +229,22 @@ R1, R2 and R4–R7 in both worlds form one Holm family (12 tests, sign-flip test
 20 runs have too many to list); R3 is judged by its interval.
 
 With Llama 3.1 8B: **R8** — hybrid is at most 3 points worse than memory only in both worlds.
+
+# Which mistakes hurt? (added 2026-12-24, after the real-model runs)
+
+*Written before any run with these two kinds of errors.* In the real-model runs Qwen misses 61% of the true matches but is
+right more often when it claims one, and it gave the largest gain in the hybrid and the worst LLM-only NPC. That was noticed
+after seeing the results, with three models. This test checks the explanation directly: the ideal reader is given only
+**missed** matches or only **false** matches, with the *same expected number* of wrong matches (10% of all rule–tile pairs;
+5% is reported as exploratory). Village, bodies and exams of Level 12.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| M1 | Hybrid: a reader that misses matches does better than one that claims false ones | exam success |
+| M2 | LLM only (newest trusted rule): the other way round, missing hurts more | exam success |
+
+Paired sign-flip tests over 10 runs, Holm over the two.
+
+```bash
+python -m research.levels.error_types
+```

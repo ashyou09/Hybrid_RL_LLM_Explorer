@@ -332,9 +332,9 @@ class Report:
         return f"LLM: `{self.llm.label}`."
 
     def save(self, name: str, data: dict, sections: list[str], uses_llm: bool = True,
-             title: str | None = None) -> None:
+             title: str | None = None, command: str = "") -> None:
         p = self.plan
-        command = f"python -m research level {self.level} --provider {p.provider}" + \
+        command = command or f"python -m research level {self.level} --provider {p.provider}" + \
                   (f" --model {p.model}" if p.model else "")
         stem = f"{name}.{p.tag}" if uses_llm else name
         body = [f"# {title or name}", self.note(uses_llm),

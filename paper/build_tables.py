@@ -288,6 +288,7 @@ def main() -> None:
             V[f"{m}-{place[0] if place != 'village, 16 slots' else 's'}-{mind}-deaths"] = num(d["life_deaths"])
         for k, v in q.items():
             V[f"{m}-{k}"] = share(v)
+        V[f"{m}-gain"] = f"{find('H1')['diff'] * 100:.1f}"
         V[f"{m}-weight"] = num(r["llm_weight"]["0.0"])
         for h in ("H1", "H2a", "H2b", "H3", "H6", "H7", "H8"):
             V[f"{m}-{h.lower()}"], V[f"{m}-{h.lower()}p"], V[f"{m}-{h.lower()}raw"] = diff(find(h)), p(find(h)["p_holm"]), p(find(h)["p"])
@@ -313,6 +314,7 @@ def main() -> None:
             for h in ("R5", "R6", "R7"):
                 t = next(t for k, t in r13["registered"].items() if k.startswith(h) and f"world {w}" in k)
                 V[f"r8-{h.lower()}{w}"], V[f"r8-{h.lower()}{w}p"] = diff(t), p(t["p_holm"])
+            V[f"r8-gain{w}"] = f"{next(t for k, t in r13['registered'].items() if k.startswith('R5') and f'world {w}' in k)['diff'] * 100:.1f}"
             V[f"r8-dead{w}"] = diff(next(t for k, t in r13["exploratory"].items() if k == f"world {w}, deaths per life: hybrid − memory only"), 1)
 
     V["llm"] = {"claude-manual": "Claude (answers written by hand)"}.get(tag, tag)
