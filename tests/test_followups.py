@@ -9,6 +9,7 @@ from research.levels.common import SURPRISE, Plan, RuleBook, play, world
 from research.levels.level9 import without
 from research.levels.level10 import kendall
 from research.llm import LLM
+from research.hybrid import HybridStore, HybridWeights, Reader
 from research.memory import Memory, Store, Weights, fit
 from research.npc import Mind, history, live
 from research.qlearning import NEVER, QLearner
@@ -214,3 +215,66 @@ def test_life_runs_and_conditions_are_paired(agent):
     a = live(cfg("surprise"), agent, key, Weights(), mind, 0)
     assert a == live(cfg("surprise"), agent, key, Weights(), mind, 0)
     assert len(a["curve"]) == 2
+
+
+# ── Level 12 ───────────────────────────────────────────────────
+def hybrid(recall="attention", weights=None, **kw):
+    index = {"lava": 0, "embers": 1, "pond": 2}
+    reader = Reader({(t, d): ("wet" if t == "pond" else "hot") for t in index for d in (True, False)},
+                    {"hot": np.array([True, True, False]), "wet": np.array([False, False, True])}, index,
+                    {"lava": True, "embers": True, "pond": False})
+    key = {"lava": np.array([1.0, 0.0]), "embers": np.array([0.0, 1.0]), "pond": np.array([0.28, 0.96])}    # embers look like a pond
+    return HybridStore(key, weights or HybridWeights(sim=10, time=1, surprise=0, trust=4, gain=4, meaning=20), recall, reader=reader, **kw)
+
+
+def test_a_rule_reaches_tiles_that_similarity_misses():
+    plain, s = hybrid(reads="random"), hybrid(reads="all")
+    for x in (plain, s):
+        x.experience("lava", 1, 0)
+        x.experience("pond", -1, 0)
+    assert plain.danger(["embers"], 1)[0] < 0.5 < s.danger(["embers"], 1)[0]
+    plain.end_round(1)                                            # now the LLM has read both memories
+    assert plain.n_reads == 2 and plain.danger(["embers"], 1)[0] > 0.5
+
+
+def test_rules_lose_trust_when_the_world_contradicts_them():
+    s = hybrid(reads="all")
+    s.experience("lava", 1, 0)
+    s.experience("embers", -1, 10)
+    assert s.items[0].checks == {"embers": False}
+    F, _ = s.features(["pond", "lava", "embers"], 10)
+    assert F[1, 0, 4] == 0.5 and F[2, 0, 4] == 1.0                # a tile's own outcome does not count for itself
+
+
+def test_llm_only_minds():
+    for recall in ("rules", "rules+trust", "rules, vote"):
+        s = hybrid(recall, reads="all")
+        assert list(s.danger(["lava", "pond"], 0)) == [1, 0]      # common sense
+        s.experience("pond", 1, 0)
+        assert s.danger(["pond"], 1)[0] == 1
+    liar = hybrid("rules+trust", reads="all")
+    liar.record[3] = [0, 5]
+    liar.add(Memory("pond", 1, 0, 1.0, 3), 0)
+    assert liar.danger(["pond"], 1)[0] == 0                       # ignored: this sender was always wrong
+
+
+def test_misreading_flips_about_the_requested_share():
+    r = Reader({}, {f"c{i}": np.zeros(500, bool) for i in range(4)}, {str(i): i for i in range(500)}, {})
+    wrong = np.mean([c.mean() for c in r.misreading(0.2, 1).covers.values()])
+    assert 0.16 < wrong < 0.24 and r.misreading(0.0, 1) is r
+
+
+def test_fit_learns_to_listen_only_to_a_good_reader():
+    rng = np.random.default_rng(0)
+
+    def cases(noise):
+        out = []
+        for _ in range(300):
+            truth = rng.random() < 0.5
+            v = np.array([1.0, -1.0])
+            covers = (v > 0) == truth
+            covers = covers ^ (rng.random(2) < noise)
+            out.append((np.concatenate([rng.random((1, 2, 1)) * 0.1, np.zeros((1, 2, 3)), covers[None, :, None].astype(float)], axis=2), v, np.array([truth])))
+        return out
+    good, bad = (fit(cases(n), HybridWeights())[0].meaning for n in (0.0, 0.5))
+    assert good > 3 > 1.5 > bad

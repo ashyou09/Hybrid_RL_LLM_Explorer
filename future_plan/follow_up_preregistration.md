@@ -132,3 +132,44 @@ therefore judged on a **fresh exam catalog of 42 tiles** (`CATALOG_FRESH`) on wh
 
 Two safeguards: *nearest experience that ignores distrusted senders* is reported next to H6, because the gain may come
 from trust and not from attention; and H1–H5 are also reported on the fresh tiles. Holm correction covers H1–H8.
+
+# Level 12 — The Full Hybrid (added 2026-12-24)
+
+*Written after development on training seeds 100–103 with the original exam tiles, before any run on the final seeds or
+any LLM-based NPC on the fresh tiles.*
+
+**Question.** Levels 1–10 tested rules in words, Level 11 tested memory as attention. Is an NPC that joins them better than
+either part alone?
+
+**The model.** Reinforcement learning gives the values (it killed / it was safe). The LLM reads single memories and writes
+which property mattered. A memory whose rule covers the tile ahead gets extra attention:
+
+`score = (Level 11 terms) + w_meaning · covers(rule, tile) · trust(rule)`
+
+`w_meaning` is learned on training tiles with the other weights. `trust(rule)` falls when the rule's prediction for another
+tile was wrong. Rules travel with shared memories. The LLM is asked about each event and rule once; lives need no calls.
+
+**Setting.** The village of Level 11: 5 NPCs, 2 liars, a world that changes halfway, exams on the 42 fresh tiles,
+10 training runs × 5 lives. "Hybrid" below reads every memory, like the LLM-only NPCs; a second version reads only two
+memories per round.
+
+**Development** (success): memory only 72.3%, LLM only with trust 84.0%, LLM vote 83.9%, simple hybrid 80.4%, hybrid 90.3%,
+hybrid with 2 reads per round 85.1% (random reads 77.6%), perfect knowledge 94.4%. Alone with an honest memory, the LLM
+only NPC was best (93.0% against 91.2%). With 50% misreadings: LLM only 58.5%, hybrid 71.5%, memory only 72.3%.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| L12-H1 | Hybrid beats memory only | exam success |
+| L12-H2a, b | Hybrid beats LLM only: (a) newest trusted rule, (b) trust-weighted vote | same |
+| L12-H3 | Attention hybrid beats a simple hybrid (trusted rule if one fits, else nearest experience) | same |
+| L12-H4 | If the LLM gets 20% of rule–tile matches wrong, hybrid beats LLM only (a) | same |
+| L12-H5 | If the LLM gets 50% wrong (useless), hybrid is at most 3 points worse than memory only | same; lower end of the 95% interval above −3 |
+| L12-H6 | With two reads per round, reading the most attended memories beats reading random ones | same |
+| L12-H7 | After the change, trust in rules helps (two reads per round) | success after the change |
+| L12-H8 | **Against the hybrid:** one NPC with an honest memory does better with the LLM alone | success |
+
+Holm correction covers H1–H4 and H6–H8. Everything else is exploratory.
+
+**What it can show.** Claude's hand-written answers read every tile correctly by construction, also the fresh ones. Results at
+0% error therefore show what the architecture does *with a good reader*. The error curve replaces that assumption by a range;
+it simulates independent errors, and a real LLM may err in a more systematic way.

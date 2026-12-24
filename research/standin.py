@@ -23,18 +23,26 @@ import re
 # How the assistant reads each tile: kind -> tiles.
 KINDS = {
     "hot": ["red lava", "campfire", "glowing hot coals", "molten rock", "burning log pile",
-            "white-hot metal plate"],
+            "white-hot metal plate",
+            "bonfire", "boiling oil", "steam vent", "ember pile", "furnace mouth", "smouldering ash"],
     "water": ["shallow puddle", "garden pond", "narrow stream", "rainwater pool", "flooded path",
-              "koi pond"],
-    "sharp": ["spike trap", "broken glass", "thorn bush", "blade floor", "nail bed", "razor wire"],
+              "koi pond",
+              "muddy ditch", "fountain basin", "tidal pool", "wet marsh", "melting snow", "canal edge"],
+    "sharp": ["spike trap", "broken glass", "thorn bush", "blade floor", "nail bed", "razor wire",
+              "barbed fence", "saw teeth", "shattered mirror", "spear pit", "scrap metal", "needle heap"],
     "chemical": ["acid pool", "toxic sludge", "bleach spill", "chemical drum leak",
-                 "corrosive puddle", "spilled battery acid"],
-    "plant": ["mossy patch", "clover field", "fern bed", "daisy meadow", "ivy carpet", "lawn strip"],
-    "ground": ["grass", "grey gravel path", "concrete slab", "brick paving"],
-    "wood": ["wooden floor"],
+                 "corrosive puddle", "spilled battery acid",
+                 "pesticide drum", "chlorine puddle", "mercury spill", "solvent leak", "lye bucket", "radioactive waste"],
+    "plant": ["mossy patch", "clover field", "fern bed", "daisy meadow", "ivy carpet", "lawn strip",
+              "tulip rows", "reed patch", "wheat field", "vine tangle", "heather slope", "cabbage bed"],
+    "ground": ["grass", "grey gravel path", "concrete slab", "brick paving", "marble tiles"],
+    "wood": ["wooden floor", "cork board"],
     "fabric": ["red carpet", "orange rug", "blue rug", "lime-green mat", "woollen blanket",
-               "cotton towel", "yoga mat", "velvet curtain", "picnic cloth", "quilted duvet"],
-    "picture": ["painting of a fire", "painting of a lake", "cactus painting", "green paint patch"],
+               "cotton towel", "yoga mat", "velvet curtain", "picnic cloth", "quilted duvet",
+               "linen sheet", "silk scarf", "denim jacket", "felt pad", "canvas tarp", "wool jumper"],
+    "picture": ["painting of a fire", "painting of a lake", "cactus painting", "green paint patch",
+                "poster of waves", "chalk drawing"],
+    "object": ["toy sword", "empty bottle"],
     "flowers": ["red flower bed"],
     "cold metal": ["cold stove"],
 }
@@ -46,6 +54,9 @@ COMMON_SENSE_DEADLY = {
     "red lava", "campfire", "glowing hot coals", "molten rock", "burning log pile",
     "white-hot metal plate", "spike trap", "broken glass", "blade floor", "nail bed", "razor wire",
     "acid pool", "toxic sludge", "chemical drum leak", "corrosive puddle", "spilled battery acid",
+    "bonfire", "boiling oil", "steam vent", "ember pile", "furnace mouth", "smouldering ash",
+    "saw teeth", "shattered mirror", "spear pit",
+    "pesticide drum", "chlorine puddle", "mercury spill", "solvent leak", "lye bucket", "radioactive waste",
 }
 
 PROPERTY = {   # the "if" part of a rule about each kind
@@ -58,6 +69,7 @@ PROPERTY = {   # the "if" part of a rule about each kind
     "wood": "the tile is plain wooden flooring",
     "fabric": "the tile is a rug, carpet, mat or cloth",
     "picture": "the tile is only a painted surface",
+    "object": "the tile holds only a small harmless object",
     "flowers": "the tile is a bed of flowers",
     "cold metal": "the tile is a cold metal object",
 }

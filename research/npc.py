@@ -73,13 +73,14 @@ def worlds(cfg: Config, deadly, exam_tiles: str = TILE_SET) -> tuple[TextGridEnv
     return TextGridEnv(c, split="train"), TextGridEnv(replace(c, tile_set=exam_tiles), split="test"), homes
 
 
-def live(cfg: Config, body, key: dict, weights: Weights, mind: Mind, life: int, watch=None) -> dict:
-    """One life (or one village of lives). ``watch(npc, store, now, deadly)`` sees every round."""
+def live(cfg: Config, body, key: dict, weights: Weights, mind: Mind, life: int, watch=None, make=Store) -> dict:
+    """One life (or one village of lives). ``watch(npc, store, now, deadly)`` sees every round;
+    ``make`` builds the memory of an NPC (Level 12 uses its own)."""
     rng = np.random.default_rng([cfg.seed, life, 11])
     phases = history(rng)
     places = [worlds(cfg, d, mind.exam_tiles) for d in phases]
     w = weights.without(mind.without) if mind.without else weights
-    stores = [Store(key, w, mind.recall, mind.slots, mind.forget, mind.merge,
+    stores = [make(key, w, mind.recall, mind.slots, mind.forget, mind.merge,
                     np.random.default_rng([cfg.seed, life, i]))
               for i in range(mind.npcs)]
     honest = range(mind.npcs - mind.liars)
@@ -118,7 +119,9 @@ def live(cfg: Config, body, key: dict, weights: Weights, mind: Mind, life: int, 
                 told = -m.value if i not in honest else m.value
                 for j, s in enumerate(stores):
                     if j != i:
-                        s.add(Memory(m.tile, told, m.time, m.surprise, i), now)
+                        s.add(Memory(m.tile, told, m.time, m.surprise, i, m.rule), now)
+        for s in stores:
+            s.end_round(now)
         if watch:
             for i in honest:
                 watch(i, stores[i], now, phases[phase])
@@ -134,10 +137,12 @@ def live(cfg: Config, body, key: dict, weights: Weights, mind: Mind, life: int, 
     return {"curve": success, "death_curve": died,
             "success": float(np.mean(success or [0])), "before": float(np.mean(success[:half] or [0])),
             "after": float(np.mean(success[half:] or [0])), "exam_deaths": float(np.mean(died or [0])),
-            "life_deaths": deaths / len(honest)}
+            "life_deaths": deaths / len(honest),
+            "reads": float(np.mean([getattr(stores[i], "n_reads", 0) for i in honest]))}
 
 
-def practice_cases(cfg: Config, body, key: dict, lives: int, episodes: int = 200, merge: bool = False) -> list:
+def practice_cases(cfg: Config, body, key: dict, lives: int, episodes: int = 200, merge: bool = False,
+                   weights: Weights | None = None, make=Store) -> list:
     """Data for learning the attention weights: what would the memory say about a *training*
     tile if every memory of that very tile were hidden? Exam tiles are never used."""
     cases = []
@@ -154,6 +159,6 @@ def practice_cases(cfg: Config, body, key: dict, lives: int, episodes: int = 200
                 cases.append((F[q:q + 1, keep], v[keep], np.array([is_deadly(name, deadly)])))
 
     for k in range(lives):
-        live(cfg, body, key, Weights(), Mind(npcs=5, liars=2, share="random", exam=0, episodes=episodes, merge=merge),
-             FIT_SEEDS + k, watch)
+        live(cfg, body, key, weights or Weights(), Mind(npcs=5, liars=2, share="random", exam=0, episodes=episodes, merge=merge),
+             FIT_SEEDS + k, watch, make)
     return cases

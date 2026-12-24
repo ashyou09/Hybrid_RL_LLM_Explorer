@@ -11,7 +11,7 @@ learned from other lives (``fit``). No LLM is involved.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -33,8 +33,12 @@ class Weights:
     def vector(self) -> np.ndarray:
         return np.array([self.sim, self.time, self.surprise, self.trust, self.gain, self.bias])
 
+    @classmethod
+    def from_vector(cls, v) -> "Weights":
+        return cls(*(float(x) for x in v))
+
     def without(self, term: str) -> "Weights":
-        return Weights(**(self.__dict__ | {term: 0.0}))
+        return type(self)(**(self.__dict__ | {term: 0.0}))
 
 
 @dataclass
@@ -44,6 +48,8 @@ class Memory:
     time: int             # episode it happened in
     surprise: float       # |value - expectation| / 2 at that moment, 0..1
     source: int = -1      # -1 = own experience, otherwise the sender
+    rule: str | None = None                       # Level 12: the condition an LLM wrote about this event
+    checks: dict = field(default_factory=dict)    # Level 12: tile -> did the rule predict its last outcome?
 
 
 @dataclass
@@ -83,7 +89,7 @@ class Store:
 
     def attention(self, tiles: list[str], now: int) -> tuple[np.ndarray, np.ndarray]:
         F, v = self.features(tiles, now)
-        s = F @ self.weights.vector()[:4]
+        s = F @ self.weights.vector()[:-2]
         a = np.exp(s - s.max(axis=1, keepdims=True))
         return a / a.sum(axis=1, keepdims=True), v
 
@@ -125,12 +131,15 @@ class Store:
         if self.merge:
             for i, old in enumerate(self.items):
                 if (old.tile, old.value, old.source) == (m.tile, m.value, m.source):
-                    m = Memory(m.tile, m.value, max(m.time, old.time), max(m.surprise, old.surprise), m.source)
+                    m = replace(old, time=max(m.time, old.time), surprise=max(m.surprise, old.surprise), rule=old.rule or m.rule)
                     del self.items[i]
                     break
         self.items.append(m)
         if self.slots is not None and len(self.items) > self.slots:
             self.items.pop(self._least_worth(now))
+
+    def end_round(self, now: int) -> None:
+        """Called every ``EXAM_EVERY`` episodes, after sharing. The hybrid NPC reflects here (Level 12)."""
 
     def usefulness(self, now: int) -> np.ndarray:
         """Attention each memory receives when the NPC thinks once about every tile it remembers."""
@@ -169,15 +178,21 @@ class Store:
 
 
 # ── learning the weights ───────────────────────────────────────
-LOWER = np.array([0.0, 0.0, 0.0, 0.0, 0.1, -5.0])
-UPPER = np.array([60.0, 20.0, 10.0, 10.0, 20.0, 5.0])
+# bounds and step sizes of the terms (sim, time, surprise, trust and, in Level 12, meaning), then gain and bias
+LOWER = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -5.0])
+UPPER = np.array([60.0, 20.0, 10.0, 10.0, 60.0, 20.0, 5.0])
+SCALE = np.array([10.0, 2.0, 1.0, 1.0, 10.0, 2.0, 0.5])
 
 
 def fit(cases: list[tuple[np.ndarray, np.ndarray, np.ndarray]], start: Weights | None = None) -> tuple[Weights, float]:
     """Minimise the class-balanced log loss by projected gradient (Adam).
 
-    Each case is (features [Q, M, 4], values [M], truth [Q]) from one moment of one life."""
-    w = (start or Weights()).vector()
+    Each case is (features [Q, M, terms], values [M], truth [Q]) from one moment of one life."""
+    start = start or Weights()
+    w = start.vector()
+    n = len(w) - 2                                      # number of attention terms
+    used = [*range(n), 5, 6]
+    lower, upper, scale = LOWER[used], UPPER[used], SCALE[used]
     size = max(F.shape[1] for F, _, _ in cases)
     X = np.concatenate([np.pad(F, ((0, 0), (0, size - F.shape[1]), (0, 0))) for F, _, _ in cases])
     V = np.concatenate([np.broadcast_to(np.pad(v, (0, size - len(v))), (F.shape[0], size)) for F, v, _ in cases])
@@ -186,19 +201,18 @@ def fit(cases: list[tuple[np.ndarray, np.ndarray, np.ndarray]], start: Weights |
     c = np.where(y > 0, 0.5 / y.sum(), 0.5 / (1 - y).sum())
 
     def loss_grad(w):
-        s = np.where(real, X @ w[:4], -1e9)
+        s = np.where(real, X @ w[:n], -1e9)
         a = np.exp(s - s.max(axis=1, keepdims=True))
         a /= a.sum(axis=1, keepdims=True)
         m = (a * V).sum(axis=1)
-        z = w[4] * m + w[5]
+        z = w[n] * m + w[n + 1]
         p = 1 / (1 + np.exp(-z))
         loss = float((c * (np.logaddexp(0, z) - y * z)).sum())
         dz = c * (p - y)
         dm = np.einsum("qm,qmt->qt", a * (V - m[:, None]), X)       # d(weighted value) / d(term weight)
-        return loss, np.concatenate([(dz * w[4]) @ dm, [dz @ m, dz.sum()]])
+        return loss, np.concatenate([(dz * w[n]) @ dm, [dz @ m, dz.sum()]])
 
-    scale = np.array([10.0, 2.0, 1.0, 1.0, 2.0, 0.5])
-    m1 = m2 = np.zeros(6)
+    m1 = m2 = np.zeros(n + 2)
     best, best_w = np.inf, w
     for i in range(1, 401):
         loss, g = loss_grad(w)
@@ -206,5 +220,5 @@ def fit(cases: list[tuple[np.ndarray, np.ndarray, np.ndarray]], start: Weights |
             best, best_w = loss, w
         g = g * scale
         m1, m2 = 0.9 * m1 + 0.1 * g, 0.999 * m2 + 0.001 * g * g
-        w = np.clip(w - 0.03 * scale * (m1 / (1 - 0.9 ** i)) / (np.sqrt(m2 / (1 - 0.999 ** i)) + 1e-9), LOWER, UPPER)
-    return Weights(*(float(v) for v in best_w)), best
+        w = np.clip(w - 0.03 * scale * (m1 / (1 - 0.9 ** i)) / (np.sqrt(m2 / (1 - 0.999 ** i)) + 1e-9), lower, upper)
+    return start.from_vector(best_w), best
