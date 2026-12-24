@@ -247,7 +247,7 @@ Table~\ref{tab:score} lists every registered hypothesis. The failures of E7--E11
 Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Let a language model add meaning to the memories that receive the most attention, and \emph{learn} how much to rely on it; below roughly 80\% correct matches it adds nothing.
 
 \paragraph{How human is this?}
-The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. We make no claim about human cognition and did not compare with human data.
+The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. Forgetting as a means to better decisions is also a view of human memory \citep{richards2017persistence}. In other respects people differ: they keep following false instructions against their own experience \citep{doll2009instructional}, while our NPC stops believing a liar. The design is inspired by human memory, no more; we make no claim about human cognition and did not compare with human data.
 
 \section{Limitations}
 
@@ -266,7 +266,7 @@ Outcomes, memory and language each fail on their own: outcomes do not generalise
 
 \section*{Reproducibility and Use of AI}
 
-Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, or, for recent preprints, through search listings of their arXiv pages. \citet{bhardwaj2026superlocal} could not be confirmed a second time and must be checked.
+Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, or, for recent preprints, through search listings of their arXiv pages. Several 2026 preprints were not read in full; statements about them rest on abstracts and search listings and will be checked against the papers.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
