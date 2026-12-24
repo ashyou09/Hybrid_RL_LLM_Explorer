@@ -38,7 +38,7 @@ CACHE_DIR = Path("results/llm_cache")
 PROVIDERS = {
     # name: (default model, env var with the key)
     "groq": ("openai/gpt-oss-120b", "GROQ_API_KEY"),
-    "openrouter": ("nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
+    "openrouter": ("z-ai/glm-5.3:free", "OPENROUTER_API_KEY"),
     "claude": ("claude-haiku-5-5", "ANTHROPIC_API_KEY"),   # cheapest Claude model (needs API credits)
     "ollama": ("llama3.2:3b", None),
     "local": ("llama3.1-8b", None),               # a GGUF file, run with llama.cpp
@@ -62,7 +62,8 @@ MODELS_URLS = {
 # recorded in llm.label and in the cache file name.
 PREFERRED_MODELS = {
     "groq": ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
-    "openrouter": ["nvidia/nemotron-3-ultra-550b-a55b:free", "meta-llama/llama-3.3-70b-instruct:free"],
+    "openrouter": ["z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free",
+                   "meta-llama/llama-3.3-70b-instruct:free"],
 }
 _NOT_CHAT = ("whisper", "tts", "guard", "embed", "playai", "compound", "orpheus", "distil")
 

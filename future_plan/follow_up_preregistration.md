@@ -297,3 +297,7 @@ reasoning, temperature 0. No result is computed before its answers are complete,
 | O-H3 | Its gain is within 2 points of the error curve, read as in G-H4 | absolute difference |
 
 O-H1 and O-H2 are Holm-corrected together.
+
+**Change of model, 2026-12-24, before any answer.** The free server of Nemotron 3 Ultra returned only errors (HTTP 404; it was up for 33%
+of the last day), so it gave no answer at all. We take **GLM-5.3** (`z-ai/glm-5.3:free`, open weights: zai-org/GLM-5.3) instead: a large
+reasoning model that was up for 99.9% of the day. O-H1 to O-H3 stay as they are.
