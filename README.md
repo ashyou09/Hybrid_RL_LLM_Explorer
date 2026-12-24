@@ -37,7 +37,7 @@ share them with others, and are not fooled by liars.**
 
 ## 📌 The idea
 
-Most game characters forget everything, or remember everything and believe anything. People do neither: a burn is
+Most game characters forget everything, or remember everything and believe anything. The design is inspired by people: a burn is
 remembered longer than a hundred quiet steps, repeated events melt into one memory, and gossip counts for as much as the
 person who tells it.
 
@@ -59,47 +59,60 @@ The project is a **hybrid of three parts**, and each does what the others cannot
 | **Attention memory** | what to keep, and whom to believe |
 | **LLM** | the meaning: "covered in water" also fits a pond nobody has seen before |
 
-## 🏆 Main result: the full hybrid (Level 12)
+## 🏆 Main results
 
-The LLM reads single memories and writes rules. A rule that fits the tile ahead gives its memory extra attention, and the
-NPC **learns how much to listen to the LLM**. Village of five NPCs, two of them liars, dangers change halfway, tiles nobody
-has met:
+### 1. Forgetting: what an NPC throws away decides how often it dies (no LLM)
 
-| NPC | Reached the goal | If the LLM gets half its answers wrong |
+An NPC with only 16 memory slots, dangers change halfway. 20 new training runs, two rooms, predictions written down first
+(Level 13):
+
+| What it forgets | Deaths per life, 7×7 room | Deaths per life, 8×8 room |
 |---|---|---|
-| Memory only | 71.9% | 71.9% (uses no LLM) |
-| LLM rules only | 77.0% | 52.7% |
-| **Hybrid** | **82.8%** | **71.5%** |
-| Perfect knowledge (cheat) | 87.8% | |
+| The oldest memory | 39.0 | 45.2 |
+| The least recently used (LRU) | 41.4 | 48.9 |
+| **The least attended (ours)** | **17.8** | **19.6** |
+| Safe events before deaths (hand-made rule) | 16.0 | 17.7 |
+| Nothing (unlimited memory) | 19.1 | 21.9 |
 
-![The full hybrid](results/level_12/figures/hybrid.claude-manual.png)
+The hand-made rule dies a little less, but it stays afraid: after the world changes it reaches the goal in 62% of the exams,
+ours in 71%.
 
-> ⚠️ The LLM is Claude with answers **written by hand**, so it reads every tile correctly by construction. This shows what
-> the design does with a good reader. The middle chart shows what happens with worse ones: the hybrid needs about 9 of 10
-> matches right for a clear gain. A run with a real LLM is the next step.
+### 2. The hybrid with real LLMs
 
-Not everywhere better: a lone NPC with honest memories does better with rules alone (86.0% against 83.4%).
+The LLM reads single memories and writes rules. A rule that fits the tile ahead gives its memory extra attention, and the NPC
+**learns how much to listen to the LLM**. Three open models, which had never seen our tiles or hypotheses. Village of five NPCs,
+two of them liars, dangers change halfway, tiles nobody has met (Level 12):
 
-## 📊 Memory as attention, without any LLM (Level 11)
+| LLM | Matches it gets wrong | Learned weight | Memory only | LLM rules only | **Hybrid** | Gain over memory |
+|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 13% | 4.1 | 71.9% | 52.3% | **74.1%** | +2.2 (p = 0.004) |
+| Llama 3.1 8B | 19% | 2.1 | 71.9% | 57.3% | **72.6%** | +0.7 (p = 0.018) |
+| Llama 3.2 3B | 25% | 1.1 | 71.9% | 55.2% | **72.2%** | +0.3 (not significant) |
+| *Ideal reader (answers written by hand)* | *0%* | *5.1* | *71.9%* | *77.0%* | *82.8%* | *+10.9* |
 
-No LLM is involved: these numbers are final. Ten training runs × five lives of 200 episodes, dangers change halfway,
-exams on tiles nobody has met, hypotheses written down before the final run.
+- **Small LLMs are bad guides.** Following their rules directly costs 15–20 points.
+- **The hybrid is not dragged down.** It learns how good its LLM is and never falls below memory only.
+- **The gain is small but repeats:** with Llama 3.1 8B +1.7 and +1.0 points in 20 new runs and two rooms (p < 0.005).
+- **The NPC does not die less often:** about the same, or slightly more (+0.4 deaths per life; with Qwen +2.2).
+- **How good must an LLM be?** About 9 of 10 matches right for a clear gain. The real models fall on or just below our
+  simulated curve:
+
+![Gain of the hybrid by reading quality](paper/generated/fig_real.png)
+
+### 3. Recall and sharing (Level 11, no LLM)
 
 | Situation | Usual way | With attention | Difference |
 |---|---|---|---|
-| **Save:** only 16 memory slots | forget the oldest: **37.4 deaths** per life | forget the least attended: **16.9 deaths** | **−20.5** (p = 0.018) |
 | **Share:** 2 of 5 NPCs lie | copy the most similar memory: 62.9% success | trust-weighted: **71.9%** | **+9.0 points** (p = 0.018) |
 | **Recall:** weights | equal weights: 64.5% | learned weights: **68.3%** | **+3.9 points** (p = 0.018) |
 | **Recall:** simplest baseline | copy the most similar memory: **71.0%** | learned weights: 68.3% | **−2.6 points: attention loses** (p = 0.018) |
 
 ![Memory as attention](results/level_11/figures/memory.png)
 
-**In short:** the best 16-slot NPC recalls by plain similarity and forgets by attention: 73.5% success, the same as with
-unlimited memory (73.6%). So: forget by attention (or simply by surprise), and weigh gossip by trust. Most
-of the gain with liars comes from trust: a simple method that ignores proven liars is only 2.4 points behind, and one
-that listens to nobody 1.4 points. (Recall rows: original exam tiles; share row: fresh tiles, as registered.)
-Learned memory weights are not a new idea ([references](docs/references.md)); what we add is measuring them in deaths,
-with unseen dangers, a changing world and liars.
+Most of the gain with liars comes from trust: a simple method that ignores proven liars is only 2.4 points behind, and one
+that listens to nobody 1.4 points. In the 20 new runs of Level 13 the lead of copying over attention was only 0.7 points
+and not significant. Learned memory weights are not a new idea ([references](docs/references.md)); what we add is measuring them
+in deaths, with unseen dangers, a changing world and liars.
 
 ## 🔬 Lessons in words: the language part
 
@@ -132,10 +145,10 @@ flowchart LR
 | **Shield** | Blocks unsafe actions using verified rules | A safety guard |
 | **Myth archive** | Keeps disproven rules so nobody re-tests them | A list of debunked myths |
 
-## 🪜 Twelve levels, smallest first
+## 🪜 Thirteen levels, smallest first
 
 Each level is a complete mini-project: a question, code, results, and two write-ups.
-"†" = the AI's answers were written by hand by Claude, so a run with a real LLM is still needed.
+"†" = the AI's answers were written by hand by Claude: these show what a *correct reader* would achieve, not what a model does.
 
 | Level | Question | Answer so far |
 |---|---|---|
@@ -147,12 +160,13 @@ Each level is a complete mini-project: a question, code, results, and two write-
 | [6](conclusion/level_6/) † | Does it scale to a village? | Two well-chosen messages per round are nearly enough |
 | [7](conclusion/level_7/) † | Is an LLM needed at all? | Not after 5 deaths; it starts to pay off at about 10 |
 | [8](conclusion/level_8/) † | Can testing cost fewer deaths? | Yes, 5–15× fewer |
-| [9](conclusion/level_9/) † | What about clever liars? | Part-time liars fool trust; testing the claim is not fooled |
+| [9](conclusion/level_9/) † | What about clever liars? | Trust showed no benefit against part-time liars; testing the claim works against all four attacks |
 | [10](conclusion/level_10/) | Does practising with a shield help the body? | No, it gets stuck more often |
 | [**11**](conclusion/level_11/) | **Memory as attention** | See above |
-| [**12**](conclusion/level_12/) † | **The full hybrid: are the parts better together?** | See above |
+| [**12**](conclusion/level_12/) | **The full hybrid: are the parts better together?** | Yes; a little with real 3–8B models, clearly with an ideal reader |
+| [**13**](conclusion/level_13/) | **Does it hold up?** 20 new runs, a larger room, more baselines | Forgetting: yes. Attention for recall: no better than copying |
 
-Of 31 hypotheses written down before the final runs of Levels 7–12, **22 held and 9 did not**. All are in the paper.
+Of 43 hypotheses written down before the final runs, **32 held and 11 did not**. All are in the paper.
 
 ➡️ Plan: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 
@@ -191,7 +205,7 @@ streamlit run lab.py
 
 ![The Lab](results/level_1/figures/lab_screenshot.png)
 
-### 📊 Results with rules in words
+### 📊 Results with rules in words (Levels 1 and 2)
 
 > ⚠️ **The LLM here is Claude, and its answers were written by hand** ([research/standin.py](research/standin.py)) by an
 > assistant that knew the tiles. AI rows therefore show what a *correct reader* would achieve; they do not test a model.
@@ -223,7 +237,13 @@ python -m research level 11
 python -m research level 2 --provider claude-manual
 ```
 
-With a real LLM (needs `GROQ_API_KEY`, see [docs/setup.md](docs/setup.md)):
+With a real model (its answers are saved here, so no model or key is needed to repeat our numbers):
+
+```bash
+python -m research level 12 --provider local --model llama3.1-8b
+```
+
+With Groq (needs `GROQ_API_KEY`, see [docs/setup.md](docs/setup.md)):
 
 ```bash
 python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
@@ -232,7 +252,7 @@ python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
 ## 📁 Repository map
 
 ```
-├── future_plan/        The plan: 12 levels, tracker, hypotheses, decisions
+├── future_plan/        The plan: 13 levels, tracker, hypotheses, decisions
 ├── paper/              The paper: main.pdf, LaTeX, script that fills in the numbers
 ├── conclusion/         Write-ups per level: paper.md (paper style) + explained.md (plain language)
 ├── docs/               Research idea, glossary, references, setup guide, v0 notes
@@ -252,7 +272,8 @@ python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
 |---|---|---|
 | Environment | Gymnasium + MiniGrid + text layer | Research standard; tiles get natural-language descriptions |
 | RL | Tabular Q-learning | Honest RL, no GPU needed |
-| LLM | Groq, Llama 3.3 70B | Free and open-source: anyone can reproduce the results |
+| LLM | Llama 3.1 8B, Qwen 2.5 7B, Llama 3.2 3B on the CPU | Open models: anyone can reproduce the results without a key |
+| Larger LLM | Groq, Llama 3.3 70B | Supported, not run yet |
 | Other LLMs | Claude Haiku (needs API credits), OpenRouter, Ollama offline | Supported for the Level 4 model comparison |
 | Offline / backup | Ollama · OpenRouter | Run locally / alternative free models |
 | Reference model | Claude (sparingly) | Model-size comparison in Level 4 |

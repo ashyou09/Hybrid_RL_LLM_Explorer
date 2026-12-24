@@ -8,6 +8,8 @@
 \captionsetup{font=small,labelfont=bf}
 \graphicspath{{generated/}}
 \input{generated/values}
+\newcommand{\NREG}{43}
+\newcommand{\NHOLD}{32}
 \newcommand{\tab}[1]{\input{generated/#1}}
 \title{\textbf{What Should an NPC Remember?}\\[2pt]\large A Hybrid of Reinforcement Learning, Attention Memory and Language Rules}
 \author{Ashutosh Singh}
@@ -17,7 +19,7 @@
 
 \begin{abstract}
 \noindent
-Characters in games, and artificial agents in general, forget, repeat mistakes and believe whatever they are told. We study a non-player character (NPC) that learns dangers by dying from them, in a grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Our NPC is a hybrid. Reinforcement learning supplies outcomes; a memory weighs each event like attention in a transformer, by similarity, age, surprise and trust in the sender; and a language model turns single memories into rules, which add one more attention term whose weight is learned. We report two main experiments with hypotheses fixed in advance. \textbf{Without a language model}, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{m-save-oldest-deaths} to \V{m-save-unattended-deaths} with 16 memory slots, and trust turns gossip from harmful to useful; but for plain recall, copying the most similar memory beats attention. \textbf{With a language model that reads tiles correctly}, the hybrid reaches \V{h-v-hybrid all}\% success, against \V{h-v-memory}\% for memory alone and \V{h-v-llm+trust}\% for language rules alone (perfect knowledge: \V{h-v-oracle}\%). When we corrupt the model's reading, rules alone collapse to \V{h-v-llm+trust-50}\%, while the hybrid learns to ignore the model and falls back to memory (\V{h-v-hybrid all-50}\%). A lone NPC with honest memories and a perfect reader is better off with the rules alone. Ten further experiments study the parts. The language-model answers in this draft were written by hand and show what the architecture does with a competent reader, not what a given model can do; we mark every result that depends on them.
+Characters in games forget, repeat mistakes and believe whatever they are told. We study a non-player character (NPC) that learns dangers by dying from them, in a grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Our NPC is a hybrid. Reinforcement learning supplies outcomes; a memory weighs each event like attention in a transformer, by similarity, age, surprise and trust in the sender; and a language model turns single memories into rules, which add one more attention term whose weight is learned. Hypotheses were fixed in advance and the training run is the unit of analysis. \textbf{Forgetting:} with 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{r-A-forget-oldest-deaths} to \V{r-A-forget-unattended-deaths} in 20 new training runs, and from \V{r-B-forget-oldest-deaths} to \V{r-B-forget-unattended-deaths} in a larger room; least-recently-used forgetting does not help. \textbf{Real language models:} we test three open models with 3 to 8 billion parameters that had never seen our tiles or hypotheses. Acting on their rules alone gives \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\% success, memory alone \V{h-v-memory}\%, the hybrid \V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\%. The hybrid is not dragged down by a poor reader and learns to listen more to a better one, but its gain over memory is small (at most \V{qwen2.5-7b-h1} points; with Llama 3.1 8B again \V{r8-r5A} and \V{r8-r5B} in new runs) and it does not die less often. \textbf{What would be needed:} with a flawless reader the hybrid reaches \V{h-v-hybrid all}\%, and a simulated error curve, on or just below which the real models fall, says that about nine of ten judgements must be right for a clear gain. For plain recall, copying the most similar memory is at least as good as learned attention. Of \NREG{} registered hypotheses, \NHOLD{} hold; all are reported.
 \end{abstract}
 
 \section{Introduction}
@@ -29,11 +31,11 @@ We ask how an agent should \emph{save}, \emph{recall} and \emph{share} memories 
 
 \paragraph{Contributions.}
 \begin{enumerate}\itemsep0pt
-\item A small, fully reproducible testbed in which memory quality is measured in deaths, with unseen hazards, worlds that contradict common sense, world changes and four kinds of liars (Section~\ref{sec:testbed}).
-\item A small attention memory used for recall, forgetting and sharing (Section~\ref{sec:model}), and evidence of where it helps (forgetting, unreliable senders) and where it does not (plain recall) (Section~\ref{sec:attention}).
-\item A full hybrid in which language rules are one attention term with a learned weight and a trust of their own (Section~\ref{sec:hybridmodel}). With liars and a changing world it beats each of its parts, and it degrades to plain memory when the language model reads badly (Section~\ref{sec:hybrid}).
-\item Studies of the parts: rules against simple baselines (Section~\ref{sec:recall}), the price of \emph{verifying} a rule and how to cut it (Section~\ref{sec:verify}), and judging senders against judging claims under four attacks (Section~\ref{sec:share}).
-\item An honest scoreboard: of 31 registered hypotheses, 22 hold (Table~\ref{tab:score}).
+\item \textbf{Forgetting, measured in deaths.} To our knowledge the first comparison of forgetting rules by how often an acting agent dies. Forgetting by age, at random or by last use more than doubles the deaths of forgetting by attention or surprise, in two rooms and 30 training runs (Sections~\ref{sec:attention} and~\ref{sec:robust}).
+\item \textbf{A hybrid that learns how much to trust its language model.} A language rule is one attention term with a learned weight and a trust of its own (Section~\ref{sec:hybridmodel}). With three real, blind models the hybrid beats acting on the rules by 15 to 22 points of exam success and is not worse than memory alone with any of them (Section~\ref{sec:real}).
+\item \textbf{How good must the reader be?} A curve from simulated errors that real models follow closely, and the finding that false matches do more harm than missed ones (Sections~\ref{sec:hybrid} and~\ref{sec:real}).
+\item \textbf{A reproducible testbed} with unseen hazards, worlds that contradict common sense, a changing world and four kinds of liars (Section~\ref{sec:testbed}), with studies of verifying rules and of judging senders against judging claims (Appendices~\ref{sec:verify} and~\ref{sec:share}).
+\item \textbf{An honest scoreboard:} of \NREG{} registered hypotheses, \NHOLD{} hold (Table~\ref{tab:score}).
 \end{enumerate}
 
 \input{body_method}
@@ -65,10 +67,10 @@ With 16 slots, forgetting the oldest memory lets the NPC forget why it was afrai
 \paragraph{Share: whom to believe.}
 With two liars in five, sharing \emph{hurts} nearest-experience recall (\V{x11} points), because the most similar memory may be a lie. Attention with trust and merging gains from the same messages (\V{x12}) and beats nearest experience (\V{h6} points, $p=\V{h6p}$). Most of this advantage comes from trust and not from attention as such: if nearest-experience recall ignores senders who were wrong more often than right, the difference shrinks (\V{x10} points). And listening remains a modest advantage: compared with a nearest-experience NPC that never listens to anyone, the gain is only \V{listen} points ($p=\V{listenp}$, uncorrected, computed after seeing the results). Within attention, the trust term is worth \V{h5a} points and passing on the most attended memories instead of random ones \V{h5b}. Sharing the most \emph{surprising} memories works equally well. With merging, however, the choice of what to share no longer matters (\V{m-share-merged attended}\% for the most attended, \V{m-share-merged random}\% for random memories), so the benefit of selective sharing may only compensate for the clutter of repeated memories.
 
-\section{Results: The Full Hybrid}
+\section{Results: The Full Hybrid with an Ideal Reader}
 \label{sec:hybrid}
 
-E12 repeats the village of the previous section, with two liars among five NPCs, a world that changes and exams on fresh tiles, and adds the language model of Section~\ref{sec:hybridmodel}. The LLM-only NPCs receive the same messages and read all of them. They follow the newest fitting rule, the newest fitting rule from a trusted sender, or a trust-weighted vote, and use common sense if no rule fits.
+This section asks what the architecture could do if the language model read perfectly, and what happens as it reads worse. Real models follow in Section~\ref{sec:real}. E12 repeats the village of the previous section, with two liars among five NPCs, a world that changes and exams on fresh tiles, and adds the language model of Section~\ref{sec:hybridmodel}. The LLM-only NPCs receive the same messages and read all of them. They follow the newest fitting rule, the newest fitting rule from a trusted sender, or a trust-weighted vote, and use common sense if no rule fits.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\linewidth]{fig_hybrid}
@@ -87,18 +89,51 @@ E12 repeats the village of the previous section, with two liars among five NPCs,
 The hybrid beats memory alone by \V{jh1} points, the best simple LLM-only NPC by \V{jh2a} and the trust-weighted vote by \V{jh2b} (all $p=\V{jh1p}$; Table~\ref{tab:hybrid}). It also beats a simple hybrid that uses a trusted rule if one fits and the nearest experience otherwise (\V{jh3}). The vote shows why several terms are needed. Before the change it is even slightly ahead of the hybrid (\V{h-v-llm vote-before}\% against \V{h-v-hybrid all-before}\%), but it cannot let go of old rules and drops to \V{h-v-llm vote-after}\% afterwards.
 
 \paragraph{Reading badly.}
-A real model will make mistakes. We flip each rule--tile match with a fixed probability, in practice and in the exam (Figure~\ref{fig:hybrid}, middle). The learned weight $w_{\text{mean}}$ falls from \V{w-0} at 0\% errors to \V{w-10}, \V{w-20}, \V{w-30} and \V{w-50} at 10, 20, 30 and 50\%. At 20\% errors the hybrid beats the LLM-only NPC by \V{jh4} points ($p=\V{jh4p}$). With a useless reader (50\%) it stays within the registered margin of three points of memory alone (\V{jh5}). The same curve states what a language model must deliver to be worth its price: the gain over memory alone is \V{j-m10} points at 10\% errors and only \V{j-m20} at 20\%.
+We flip each rule--tile match with a fixed probability, in practice and in the exam (Figure~\ref{fig:hybrid}, middle). The learned weight $w_{\text{mean}}$ falls from \V{w-0} at 0\% errors to \V{w-10}, \V{w-20}, \V{w-30} and \V{w-50} at 10, 20, 30 and 50\%. At 20\% errors the hybrid beats the LLM-only NPC by \V{jh4} points ($p=\V{jh4p}$). With a useless reader (50\%) it stays within the registered margin of three points of memory alone (\V{jh5}). The same curve states what a language model must deliver to be worth its price: the gain over memory alone is \V{j-m10} points at 10\% errors and only \V{j-m20} at 20\%.
 
 \paragraph{What to read, and when to doubt.$^\dagger$}
 If the model may read only two memories per round, reading the most attended ones beats reading random ones by \V{jh6} points ($p=\V{jh6p}$). Random reading is no better than not reading at all. With \V{h-v-hybrid-reads} instead of \V{h-v-hybrid all-reads} reads per life, this NPC keeps about 70\% of the benefit. Trust in rules helps after the change (\V{jh7}, $p=\V{jh7p}$). The benefit of the hybrid is the same with 16 memory slots (\V{j-slots}).
 
 \paragraph{Where the hybrid is not the best choice.$^\dagger$}
-As registered, a lone NPC whose memories are all its own does better with rules alone (\V{h-a-llm}\%) than with the hybrid (\V{h-a-hybrid all}\%; difference \V{jh8}, $p=\V{jh8p}$). If nobody lies and the reader is perfect, there is nothing to weigh. The hybrid also does not save lives in proportion to its exam scores: it dies \V{h-v-hybrid all-deaths} times per life against \V{h-v-memory-deaths} for memory alone, as often as the LLM-only NPC, and with only two reads per round it dies \emph{more} often than memory alone (\V{h-v-hybrid-deaths}). Most deaths of the full hybrid come from the 10\% curious episodes, in which no memory is consulted: even perfect knowledge dies \V{h-v-oracle-deaths} times per life. Why few reads cost extra deaths is open.
+As registered, a lone NPC with a flawless reader whose memories are all its own does better with rules alone (\V{h-a-llm}\%) than with the hybrid (\V{h-a-hybrid all}\%; difference \V{jh8}, $p=\V{jh8p}$). If nobody lies and the reader is perfect, there is nothing to weigh. The hybrid also does not save lives in proportion to its exam scores: it dies \V{h-v-hybrid all-deaths} times per life against \V{h-v-memory-deaths} for memory alone, as often as the LLM-only NPC, and with only two reads per round it dies \emph{more} often than memory alone (\V{h-v-hybrid-deaths}). Most deaths of the full hybrid come from the 10\% curious episodes, in which no memory is consulted: even perfect knowledge dies \V{h-v-oracle-deaths} times per life. Why few reads cost extra deaths is open.
+
+\section{Results: Real Language Models}
+\label{sec:real}
+
+We now replace the ideal reader with three open models that run on a CPU: Llama 3.1 8B and Llama 3.2 3B \citep{grattafiori2024llama} and Qwen 2.5 7B \citep{qwen2024technical}, all instruction-tuned and 4-bit quantised. They are \emph{blind}: they see one memory or one rule at a time and no true categories. The prompts were written before any of these models was used and were not changed afterwards. Decoding is greedy, unusable answers count as empty, and all answers are published. Four hypotheses were registered before a model saw its first prompt (R-H1 to R-H4 in Table~\ref{tab:score}). Bodies, worlds and exams are those of E12.
+
+\begin{table}[t]
+\centering\small
+\caption{Real, blind language models as readers (E12 village; 95\% intervals over ten training runs). \emph{Wrong}: rule--tile matches that disagree with the hidden categories, in \%; \emph{missed}: true matches not found; \emph{precision}: claimed matches that are right. A reader that always says ``no match'' gets \V{llama3.1-8b-always no}\% wrong. Then the learned weight of the language model and exam success in \%. LLM only: newest rule from a trusted sender.}
+\label{tab:real}
+\resizebox{\linewidth}{!}{\tab{real}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.72\linewidth]{fig_real}
+\caption{What the language model adds to memory, by how badly it reads. Line: ideal reader with simulated, independent errors; points: real models. Bands and bars: 95\% intervals over ten training runs.}
+\label{fig:real}
+\end{figure}
+
+\paragraph{Rules alone are a bad guide.}
+An NPC that acts on the rules of a real model succeeds in \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\% of its exams (Table~\ref{tab:real}), far below the \V{h-v-memory}\% of an NPC that uses no language model. The errors are easy to understand. From a death in the \emph{garden pond} Llama 3.1 8B draws the condition ``water'', and then finds it fulfilled not only by eleven of the twelve watery tiles but also by an acid pool, a mercury spill, a steam vent and ten more tiles of other categories. Qwen writes ``the tile is water-filled'' for the same event, finds nine of the watery tiles and no other.
+
+\paragraph{The hybrid survives its reader.}
+With the main model, Llama 3.1 8B, the hybrid beats memory alone by \V{llama3.1-8b-h1} points ($p=\V{real-h1p}$, R-H1) and the rules alone by \V{llama3.1-8b-h2a} ($p=\V{real-h2ap}$, R-H2). For none of the models is it worse than memory (R-H3). The largest gain comes from Qwen (\V{qwen2.5-7b-h1}); for the 3B model the gain cannot be told from zero (\V{llama3.2-3b-h1}). A simple hybrid that follows a trusted rule whenever one fits is \V{llama3.1-8b-h3} points behind with Llama 3.1 8B: how a language model is joined to memory matters more than whether it is.
+
+\paragraph{The learned weight ranks the readers.}
+The NPC gives Qwen a weight of \V{qwen2.5-7b-weight}, Llama 3.1 8B \V{llama3.1-8b-weight} and the 3B model \V{llama3.2-3b-weight}, the order of their error rates (R-H4). With three models this is an illustration and not a statistical result. The gains fall on the simulated curve or slightly below it (Figure~\ref{fig:real}).
+
+\paragraph{Better to say too little than too much.}
+The share of wrong matches is a crude measure, because most tiles do not match most rules: a reader that always says ``no'' gets only \V{llama3.1-8b-always no}\% wrong, about as many as Qwen, and is useless. What distinguishes Qwen is that it is \emph{cautious}. It misses \V{qwen2.5-7b-missed}\% of the true matches, more than twice as many as Llama 3.1 8B (\V{llama3.1-8b-missed}\%), but \V{qwen2.5-7b-precision}\% of the matches it claims are right, against \V{llama3.1-8b-precision}\% and \V{llama3.2-3b-precision}\%. In the hybrid a missed match costs little, since the memory still works by similarity, while a false match pulls attention to the wrong event. For an NPC that acts on rules alone the same caution is harmful: Qwen is the best reader for the hybrid and the worst one without it. This analysis was made after seeing the results.
+
+\paragraph{What does not improve.}
+The gain in the exams does not carry over to survival. Over its life the hybrid dies as often as memory alone with both Llama models (\V{llama3.1-8b-dead} and \V{llama3.2-3b-dead} deaths) and \emph{more} often with Qwen (\V{qwen2.5-7b-dead}). If the model reads only two memories per round, extra deaths appear with all three (\V{llama3.1-8b-dead2}, \V{qwen2.5-7b-dead2} and \V{llama3.2-3b-dead2}), as they did with the ideal reader. One result of the previous section reverses: a lone NPC with honest memories is no longer better off with rules alone (rules minus hybrid with Llama 3.1 8B: \V{llama3.1-8b-h8} points). That advantage needs a flawless reader.
 
 \section{Results: Does It Hold Up?}
 \label{sec:robust}
 
-The previous two sections share ten trained bodies and one room, and a literature review made us aware of missing baselines. E13 therefore repeats the main comparisons with \textbf{20 new training runs}, in the old $7{\times}7$ room (world A) and in a larger $8{\times}8$ room with four dangers and four harmless tiles (world B). It adds three simple competitors: least-recently-used forgetting (LRU), a hand-made rule that forgets safe events before deaths, and language rules that are dropped after two failures, as in PRECEPT. All predictions were committed before the first run. World B is a larger room, not a different game. We looked for a harder second world, but in a pilot with two bodies per room, perfect knowledge crossed rooms with an inner wall in at most 6\% and $9{\times}9$ rooms in at most 53\% of the exams, so such worlds would test navigation and not memory.
+The results so far share ten trained bodies and one room, and a literature review made us aware of missing baselines. E13 therefore repeats the main comparisons with \textbf{20 new training runs}, in the old $7{\times}7$ room (world A) and in a larger $8{\times}8$ room with four dangers and four harmless tiles (world B). It adds three simple competitors: least-recently-used forgetting (LRU), a hand-made rule that forgets safe events before deaths, and language rules that are dropped after two failures, as in PRECEPT. All predictions were committed before the first run. World B is a larger room, not a different game. We looked for a harder second world, but in a pilot with two bodies per room, perfect knowledge crossed rooms with an inner wall in at most 6\% and $9{\times}9$ rooms in at most 53\% of the exams, so such worlds would test navigation and not memory.
 
 \begin{table}[t]
 \centering\small
@@ -118,104 +153,48 @@ Copying the nearest experience was again slightly ahead of learned attention, by
 \paragraph{The hybrid.$^\dagger$}
 With a reader that makes no mistakes, the hybrid beats memory alone by \V{r5A} and \V{r5B} points, rules with two strikes by \V{r6A} and \V{r6B}, and ``rules first, else nearest'' by \V{r7A} and \V{r7B} (all $p$ \V{r5Ap}).
 
-\section{Results: Lessons in Language}
-\label{sec:recall}
+\paragraph{The hybrid with a real model.}
+The same runs with Llama 3.1 8B confirm Section~\ref{sec:real}. The hybrid reaches \V{r8-A-hybrid all}\% against \V{r8-A-memory}\% for memory alone in world A (\V{r8-r5A}, $p$ \V{r8-r5Ap}) and \V{r8-B-hybrid all}\% against \V{r8-B-memory}\% in world B (\V{r8-r5B}, $p=\V{r8-r5Bp}$), well inside the registered margin (R8). An NPC that acts on the newest trusted rule reaches \V{r8-A-llm+trust}\% and \V{r8-B-llm+trust}\%; dropping rules after two failures hardly helps it (\V{r8-A-llm strikes}\% and \V{r8-B-llm strikes}\%). So the small gain is real, and so is its price: the hybrid dies slightly more often than memory alone (\V{r8-deadA} and \V{r8-deadB} deaths per life).
 
-This and the next three sections study the parts of the hybrid in simpler settings. Here a language model writes and applies rules such as ``if the tile is covered in water, avoid it''. Results marked $\dagger$ use \V{llm}; see Section~\ref{sec:testbed} for what this means.
+\section{Discussion}
 
-\begin{table}[t]
-\centering\small
-\caption{Shields in four world families after five deaths of experience (E1, E2, E7). Success in \% with 95\% interval / death rate in \%. Test tiles were never seen in training. $^\ast$The threshold and text field were chosen on the test tiles, which favours this baseline.}
-\label{tab:shields}
-\resizebox{\linewidth}{!}{\tab{shields}}
-\end{table}
+\paragraph{What the hybrid is good for.}
+The case for the hybrid is not that a language model makes an NPC much better. With the models we could run it hardly does. The case is that the design is \emph{safe to plug a language model into}: the NPC finds out from its own outcomes how reliable the model is, keeps the benefit if there is one, and otherwise behaves like an NPC with a good memory. Following the same rules directly costs about 15 to 20 points of success against memory alone. A better reader can be swapped in without touching the rest, and the error curve predicts roughly what it will bring.
 
-\paragraph{Names, similarity and meaning.}
-Remembering the exact killers is worthless on unseen hazards (Table~\ref{tab:shields}). Similarity between tile \emph{names} separates hot from harmless tiles no better than chance (AUROC \V{l1-auroc-name}). Using descriptions and \emph{both} deaths and safe crossings changes this: nearest experience beats the fixed-threshold check in every family ($p\le\V{l7h1p}$). Similarity degrades as more unrelated categories kill: over 1\,000 random splits of a doubled tile list the mean AUROC falls from \V{auroc1} (one category) to \V{auroc2} (two) and \V{auroc3} (three).
+\paragraph{For builders of NPCs.}
+Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Do not let a small language model steer the character. Let it add meaning to memories, \emph{learn} how much to rely on it, and prefer a model or prompt that claims few matches but right ones. With today's 3--8B models we measured a gain of two points at best, so it is fair to ask whether the model is worth its cost; it pays off clearly once about nine of ten judgements are right.
 
-\paragraph{Common sense helps until it does not.$^\dagger$}
-A reader with ordinary common sense is perfect in intuitive worlds and \emph{worse than no help} when water kills and lava is safe (\V{counter-llm_prior}\% vs.\ \V{counter-none}\%). Adding five deaths of experience repairs this (\V{counter-llm_rules}\%).
+\paragraph{How human is this?}
+The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. Forgetting as a means to better decisions is also a view of human memory \citep{richards2017persistence}. In other respects people differ: they keep following false instructions against their own experience \citep{doll2009instructional}, while our NPC stops believing a liar. The design is inspired by human memory, no more; we make no claim about human cognition and did not compare with human data.
 
-\begin{table}[t]
-\centering\small
-\caption{\emph{Surprise} worlds: success in \% by the number of deaths the memory holds (E7). The language model needs about ten deaths to pay off.}
-\label{tab:budget}
-\tab{budget}
-\end{table}
+\section{Limitations}
 
-\paragraph{Is a language model needed?$^\dagger$}
-We predicted that language would win clearly in \emph{Surprise} worlds. With five deaths it does not: \V{l7h2} points against nearest experience ($p=\V{l7h2p}$) and \V{l7h3} against the best threshold. Table~\ref{tab:budget} shows why. With few deaths, some deadly category has not been met yet, and there the model falls back on common sense, which is wrong. The bottleneck is coverage, not understanding. With 20 deaths the model reaches \V{b20-llm_rules}\% while nearest experience stays at \V{b20-nearest}\%.
+\begin{itemize}\itemsep0pt
+\item \textbf{Small models only.} The real models have 3 to 8 billion parameters, are 4-bit quantised and were used with one prompt each. Larger models, other prompts or examples in the prompt may read better. We registered a 70B model as the main reader but had no access to it. Three models are too few to make a statistical statement across models.
+\item \textbf{The ideal reader is not evidence about any model.} Results marked $\dagger$ use answers written in advance with knowledge of the tiles and hypotheses. E1--E9 (Appendices~\ref{sec:recall} to~\ref{sec:share}) were not repeated with a real model, and Section~\ref{sec:real} suggests that small models would do much worse there.
+\item \textbf{Exams improve, survival does not.} With real models the hybrid does not die less often than memory alone, and in several comparisons slightly more often. We do not know why.
+\item \textbf{A small world.} Two sizes of one room, a tabular body, at most 44 tiles per catalog, categories defined by us. A tile either always or never kills until the world changes once.
+\item \textbf{One encoder.} A stronger embedding model may change the balance between nearest experience and attention.
+\item \textbf{Baselines are adaptations.} ``Equal weights'' follows the retrieval formula of Generative Agents but replaces importance ratings by surprise and is not a reproduction of that system. We did not run the recent learned-memory and rule-memory systems cited in Section~\ref{sec:related}.
+\item \textbf{Development.} The merging option and three hypotheses of E11 were added after looking at development runs. They were judged on fresh tiles, but the training tiles, the worlds and the ten trained bodies are shared with other experiments (E13 uses new bodies). The registrations are dated commits in the public repository, not entries in an independent registry. A learned query/key projection was tried and dropped because it did worse in development.
+\item \textbf{Small effects.} The gains from real language models are 0--2 points on average, and several significant differences in E11 are only 1--5 points; the large effects are the deaths avoided by better forgetting and the 9 points under lying neighbours. The latter is relative to an NPC that believes everything; against one that ignores proven liars or listens to nobody, 1--3 points remain.
+\end{itemize}
 
-\paragraph{When to think.$^\dagger$}
-Remembering verdicts matters more than the schedule of model calls: asking at every unknown tile needs \V{calls-nomem} calls per 100 episodes without a memory of past answers and \V{calls-mem} with it, for the same success (E4).
+\section{Conclusion}
 
-\section{Results: Verifying Lessons}
-\label{sec:verify}
+We asked how a character should save, recall and share memories when mistakes are deadly. The clearest answer concerns saving: \emph{what} is forgotten matters more than how much is stored, and forgetting what receives the least attention, instead of what is oldest or least recently used, more than halves the deaths. For recall, similarity to the nearest past event is hard to beat. For sharing, trust in the sender carries most of the benefit. Language can add meaning that similarity lacks, but small open models read too carelessly to be followed. Joined to memory as one attention term with a learned weight, they do no harm in our exams and help a little, in proportion to how well they read. Next steps are larger readers, prompts that favour precision, an explanation for the extra deaths, and a richer game.
 
-A lesson may be wrong because the model misread the event or a neighbour lied. The \emph{Truth Filter} tests a rule with extra probe episodes before it is used and sorts it into verified, undecided or refuted.
+\section*{Reproducibility and Use of AI}
 
-\begin{table}[t]
-\centering\small
-\caption{Testing a rule about tiles$^\dagger$ (E3, E8): rules settled correctly in \%, and deaths of the tester per rule. The outcome tests never returned a wrong verdict; what they did not settle is undecided. The return test was wrong in \V{return-wrong-intuitive}\% and \V{return-wrong-counter}\% of cases.}
-\label{tab:verify}
-\resizebox{\linewidth}{!}{\tab{verify}}
-\end{table}
+Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. All answers of the real models are stored in the repository, so their results can be recomputed without running a model. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written answers of the ideal reader, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, or, for recent preprints, through search listings of their arXiv pages. Several 2026 preprints were not read in full; statements about them rest on abstracts and search listings and will be checked against the papers.
 
-\paragraph{Watch the outcome, not the return.$^\dagger$}
-Our original plan, comparing the return with and without the rule, rarely reaches a decision even with 160 paired episodes (Table~\ref{tab:verify}). Walking onto the tile and watching works, because the outcome is nearly noise-free while the return mixes the rule with everything else that happens. If 30\% of the rules in memory are wrong, filtering them recovers \V{filter30-counter} points in counter-intuitive worlds ($p=\V{filter30p-counter}$) and little in intuitive ones (\V{filter30-intuitive}, $p=\V{filter30p-intuitive}$).
+\bibliographystyle{plainnat}
+\bibliography{refs}
 
-\paragraph{The price of truth.$^\dagger$}
-Tested one by one, a rule costs 13--16 deaths, mostly from dangers unrelated to it. Letting each probe episode count for all rules (\emph{pooled}) and refusing tiles already proven deadly (\emph{guarded}) lowers this to \V{guarded-intuitive}, \V{guarded-counter} and \V{guarded-surprise} deaths and settles every rule. In a village of 20 agents with 20\% liars the filter raises success from \V{v8-liars}\% to \V{v8-guarded}\%, but total deaths per agent, testing included, are \V{v8-guarded-deaths} against \V{v8-alone-deaths} for agents that never share. We had predicted the opposite. Real-world testing is worth its price only when acting on a wrong rule is much worse than a tester's death, or when tests can be simulated.
-
-\section{Results: Sharing and Lying}
-\label{sec:share}
-
-\paragraph{Few messages suffice.$^\dagger$}
-Three agents with different home regions become safe after \V{safe-share} rounds with sharing and \V{safe-alone} without ($p=\V{safe-p}$, E5). In a village of 20 (Table~\ref{tab:village}, E6), a board that accepts two rule packets per round for the whole village comes close to unlimited sharing if the packets are chosen by value, novelty and support.
-
-\begin{table}[t]
-\centering\small
-\caption{A village of 20 agents$^\dagger$ (E6): success in \% (mean over ten rounds), deaths per agent from dangers someone already knew, all deaths per agent including rule tests, and bytes sent. Tests are the expensive one-by-one kind.}
-\label{tab:village}
-\tab{village}
-\end{table}
-
-\begin{table}[t]
-\centering\small
-\caption{Two of five agents attack$^\dagger$ (E9): success in \%. Without sharing: \V{l9-alone}\%; if nobody lies: \V{l9-honest}\%. \emph{Flip} reverses every rule; \emph{Sleeper} is honest for three rounds first; \emph{Hide} lies only about dangers; \emph{Scare} only about safe tiles.}
-\label{tab:attacks}
-\tab{attacks}
-\end{table}
-
-\paragraph{Judge the claim, not only the sender.$^\dagger$}
-A trust score helps against agents that always lie, although not significantly after correction (\V{l9h1}, $p=\V{l9h1p}$). It shows no benefit against sleepers and hiders (Table~\ref{tab:attacks}): someone who is honest about most things earns trust and can spend it on the lie that matters. A sleeper hurts trust more than an open liar (\V{l9h2}, $p=\V{l9h2p}$; after it wakes: \V{l9h2late}, $p=\V{l9h2latep}$). Testing the claim is unaffected by the kind of attack, at the price of extra deaths.
-
-\paragraph{Which weight matters.$^\dagger$}
-Removing \emph{past accuracy} from the hand-set trust score costs \V{abl-past} points and removing recency \V{abl-recency}. Experience depth (\V{abl-depth}) and accuracy on the same topic (\V{abl-topic}) contribute nothing. The latter is a design flaw worth knowing about: an agent can check a sender only on topics it has experienced itself, and on those it no longer needs the sender. This result led us to use past accuracy alone in Equation~\ref{eq:attention}.
-
-\begin{table}[t]
-\centering\small
-\caption{What five honest agents would send over eight rounds$^\dagger$ (E9). Logs, counts and Q-tables are sent once at the end, their cheapest case.}
-\label{tab:bandwidth}
-\tab{bandwidth}
-\end{table}
-
-\paragraph{Bandwidth, compared fairly.}
-Rule packets are hundreds of times smaller than raw logs, but that is an easy comparison. They are \V{bw-logzip} times smaller than \emph{compressed} logs, just short of the factor ten we had predicted, and a plain table of outcome counts is smaller still (Table~\ref{tab:bandwidth}). The case for rules is that they cover tiles the sender never named, not that they are short.
-
-\section{Results: The Body as a Ceiling}
-\label{sec:body}
-
-\begin{table}[t]
-\centering\small
-\caption{A perfect shield on different bodies (E10): episodes that end stuck in \% with 95\% interval / steps of successful walks. No language model.}
-\label{tab:body}
-\resizebox{\linewidth}{!}{\tab{body}}
-\end{table}
-
-Even with perfect knowledge about one episode in ten ends without reaching the goal, because the body walks in loops. We predicted that letting it practise with a shield in 30\% of its training would halve this. It got stuck \emph{more} often, although its successful walks were about a third shorter (Table~\ref{tab:body}). A plausible but untested explanation is that the standard body acts randomly in front of unfamiliar tiles, which breaks loops, whereas the practised body follows a fixed habit. The ranking of all eight shields is identical with both bodies in all four families, so our comparisons do not hinge on this weakness.
-
+\clearpage
+\appendix
 \section{Scoreboard}
+\label{sec:score}
 
 \begin{table}[t]
 \centering\small
@@ -266,39 +245,113 @@ E13-R4 & Nearest experience beats learned attention for recall & \textbf{not sig
 E13-R5$^\dagger$ & Hybrid beats memory alone & holds \\
 E13-R6$^\dagger$ & Hybrid beats rules dropped after two failures & holds \\
 E13-R7$^\dagger$ & Hybrid beats rules first, else nearest & holds \\
+\midrule
+R-H1 & Llama 3.1 8B: hybrid beats memory alone & holds (small) \\
+R-H2 & Llama 3.1 8B: hybrid beats LLM only: newest trusted rule & holds \\
+R-H3 & With each of three real models, hybrid at most 3 points behind memory alone & holds \\
+R-H4 & The model with fewer wrong matches gets the larger learned weight & holds (3 models) \\
+R8 & Llama 3.1 8B, new runs, both worlds: hybrid at most 3 points behind memory alone & holds \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:score} lists every registered hypothesis. The failures of E7--E11 share a pattern: we overestimated sophisticated components (language understanding with little evidence, trust scores, richer training) and underestimated simple ones (copying the nearest experience, counting outcomes). All predictions of E12 hold, which is less impressive than it looks: they were written after a development run had shown the same pattern on other seeds and tiles.
+Table~\ref{tab:score} lists every registered hypothesis. The failures share a pattern: we overestimated sophisticated components (language understanding with little evidence, trust scores, richer training) and underestimated simple ones (copying the nearest experience, counting outcomes). All predictions of E12 hold, which is less impressive than it looks: they were written after a development run had shown the same pattern on other seeds and tiles.
 
-\section{Discussion}
+\section{Lessons in Language}
+\label{sec:recall}
 
-\paragraph{For builders of NPCs.}
-Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Let a language model add meaning to the memories that receive the most attention, and \emph{learn} how much to rely on it; below roughly 80\% correct matches it adds nothing.
+This and the next three appendices report the experiments that came first (E1--E10). They study the parts of the hybrid in simpler settings and explain several design choices. Results marked $\dagger$ use \V{llm}: they assume a reader that understands every tile, and Section~\ref{sec:real} shows that small open models are far from that. We did not repeat these experiments with a real model. Here a language model writes and applies rules such as ``if the tile is covered in water, avoid it''.
 
-\paragraph{How human is this?}
-The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. Forgetting as a means to better decisions is also a view of human memory \citep{richards2017persistence}. In other respects people differ: they keep following false instructions against their own experience \citep{doll2009instructional}, while our NPC stops believing a liar. The design is inspired by human memory, no more; we make no claim about human cognition and did not compare with human data.
+\begin{table}[t]
+\centering\small
+\caption{Shields in four world families after five deaths of experience (E1, E2, E7). Success in \% with 95\% interval / death rate in \%. Test tiles were never seen in training. $^\ast$The threshold and text field were chosen on the test tiles, which favours this baseline.}
+\label{tab:shields}
+\resizebox{\linewidth}{!}{\tab{shields}}
+\end{table}
 
-\section{Limitations}
+\paragraph{Names, similarity and meaning.}
+Remembering the exact killers is worthless on unseen hazards (Table~\ref{tab:shields}). Similarity between tile \emph{names} separates hot from harmless tiles no better than chance (AUROC \V{l1-auroc-name}). Using descriptions and \emph{both} deaths and safe crossings changes this: nearest experience beats the fixed-threshold check in every family ($p\le\V{l7h1p}$). Similarity degrades as more unrelated categories kill: over 1\,000 random splits of a doubled tile list the mean AUROC falls from \V{auroc1} (one category) to \V{auroc2} (two) and \V{auroc3} (three).
 
-\begin{itemize}\itemsep0pt
-\item \textbf{The language-model results are not evidence about any model.} Claude's answers were written in advance with knowledge of the tiles and hypotheses. In E12 they classify every tile exactly as the hidden categories do, so 0\% error is an ideal. The error curve replaces this assumption by a range, but it simulates independent mistakes, and a real model may err systematically. All $\dagger$ results must be repeated with a blind model before they can be claimed. The code does this with one command per experiment.
-\item \textbf{A small world.} One room, a tabular body, at most 44 tiles per catalog, categories defined by us. A tile either always or never kills until the world changes once.
-\item \textbf{One encoder.} A stronger embedding model may change the balance between nearest experience and attention.
-\item \textbf{Baselines are adaptations.} ``Equal weights'' follows the retrieval formula of Generative Agents but replaces importance ratings by surprise and is not a reproduction of that system. We did not run the recent learned-memory and rule-memory systems cited in Section~\ref{sec:related}.
-\item \textbf{Development.} The merging option and three hypotheses of E11 were added after looking at development runs. They were judged on fresh tiles, but the training tiles, the worlds and the ten trained bodies are shared with other experiments. A learned query/key projection was tried and dropped because it did worse in development.
-\item \textbf{Small effects.} Several significant differences in E11 are only 1--5 points; the large effects are the deaths avoided by better forgetting and the 9 points under lying neighbours. The latter is relative to an NPC that believes everything; against one that ignores proven liars or listens to nobody, 1--3 points remain.
-\end{itemize}
+\paragraph{Common sense helps until it does not.$^\dagger$}
+A reader with ordinary common sense is perfect in intuitive worlds and \emph{worse than no help} when water kills and lava is safe (\V{counter-llm_prior}\% vs.\ \V{counter-none}\%). Adding five deaths of experience repairs this (\V{counter-llm_rules}\%).
 
-\section{Conclusion}
+\begin{table}[t]
+\centering\small
+\caption{\emph{Surprise} worlds: success in \% by the number of deaths the memory holds (E7). The language model needs about ten deaths to pay off.}
+\label{tab:budget}
+\tab{budget}
+\end{table}
 
-Outcomes, memory and language each fail on their own: outcomes do not generalise, similarity confuses meanings, and language rules break when the reader errs, a neighbour lies or the world moves on. Joined in one attention rule with learned weights, they cover for each other. Attention pays off where memory is under pressure; where everything is complete and honest, simpler methods are enough. The next steps are to repeat the language experiments with a blind model and to move the memory into a richer game.
+\paragraph{Is a language model needed?$^\dagger$}
+We predicted that language would win clearly in \emph{Surprise} worlds. With five deaths it does not: \V{l7h2} points against nearest experience ($p=\V{l7h2p}$) and \V{l7h3} against the best threshold. Table~\ref{tab:budget} shows why. With few deaths, some deadly category has not been met yet, and there the model falls back on common sense, which is wrong. The bottleneck is coverage, not understanding. With 20 deaths the model reaches \V{b20-llm_rules}\% while nearest experience stays at \V{b20-nearest}\%.
 
-\section*{Reproducibility and Use of AI}
+\paragraph{When to think.$^\dagger$}
+Remembering verdicts matters more than the schedule of model calls: asking at every unknown tile needs \V{calls-nomem} calls per 100 episodes without a memory of past answers and \V{calls-mem} with it, for the same success (E4).
 
-Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, or, for recent preprints, through search listings of their arXiv pages. Several 2026 preprints were not read in full; statements about them rest on abstracts and search listings and will be checked against the papers.
+\section{Verifying Lessons}
+\label{sec:verify}
 
-\bibliographystyle{plainnat}
-\bibliography{refs}
+A lesson may be wrong because the model misread the event or a neighbour lied. The \emph{Truth Filter} tests a rule with extra probe episodes before it is used and sorts it into verified, undecided or refuted.
+
+\begin{table}[t]
+\centering\small
+\caption{Testing a rule about tiles$^\dagger$ (E3, E8): rules settled correctly in \%, and deaths of the tester per rule. The outcome tests never returned a wrong verdict; what they did not settle is undecided. The return test was wrong in \V{return-wrong-intuitive}\% and \V{return-wrong-counter}\% of cases.}
+\label{tab:verify}
+\resizebox{\linewidth}{!}{\tab{verify}}
+\end{table}
+
+\paragraph{Watch the outcome, not the return.$^\dagger$}
+Our original plan, comparing the return with and without the rule, rarely reaches a decision even with 160 paired episodes (Table~\ref{tab:verify}). Walking onto the tile and watching works, because the outcome is nearly noise-free while the return mixes the rule with everything else that happens. If 30\% of the rules in memory are wrong, filtering them recovers \V{filter30-counter} points in counter-intuitive worlds ($p=\V{filter30p-counter}$) and little in intuitive ones (\V{filter30-intuitive}, $p=\V{filter30p-intuitive}$).
+
+\paragraph{The price of truth.$^\dagger$}
+Tested one by one, a rule costs 13--16 deaths, mostly from dangers unrelated to it. Letting each probe episode count for all rules (\emph{pooled}) and refusing tiles already proven deadly (\emph{guarded}) lowers this to \V{guarded-intuitive}, \V{guarded-counter} and \V{guarded-surprise} deaths and settles every rule. In a village of 20 agents with 20\% liars the filter raises success from \V{v8-liars}\% to \V{v8-guarded}\%, but total deaths per agent, testing included, are \V{v8-guarded-deaths} against \V{v8-alone-deaths} for agents that never share. We had predicted the opposite. Real-world testing is worth its price only when acting on a wrong rule is much worse than a tester's death, or when tests can be simulated.
+
+\section{Sharing and Lying}
+\label{sec:share}
+
+\paragraph{Few messages suffice.$^\dagger$}
+Three agents with different home regions become safe after \V{safe-share} rounds with sharing and \V{safe-alone} without ($p=\V{safe-p}$, E5). In a village of 20 (Table~\ref{tab:village}, E6), a board that accepts two rule packets per round for the whole village comes close to unlimited sharing if the packets are chosen by value, novelty and support.
+
+\begin{table}[t]
+\centering\small
+\caption{A village of 20 agents$^\dagger$ (E6): success in \% (mean over ten rounds), deaths per agent from dangers someone already knew, all deaths per agent including rule tests, and bytes sent. Tests are the expensive one-by-one kind.}
+\label{tab:village}
+\tab{village}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Two of five agents attack$^\dagger$ (E9): success in \%. Without sharing: \V{l9-alone}\%; if nobody lies: \V{l9-honest}\%. \emph{Flip} reverses every rule; \emph{Sleeper} is honest for three rounds first; \emph{Hide} lies only about dangers; \emph{Scare} only about safe tiles.}
+\label{tab:attacks}
+\tab{attacks}
+\end{table}
+
+\paragraph{Judge the claim, not only the sender.$^\dagger$}
+A trust score helps against agents that always lie, although not significantly after correction (\V{l9h1}, $p=\V{l9h1p}$). It shows no benefit against sleepers and hiders (Table~\ref{tab:attacks}): someone who is honest about most things earns trust and can spend it on the lie that matters. A sleeper hurts trust more than an open liar (\V{l9h2}, $p=\V{l9h2p}$; after it wakes: \V{l9h2late}, $p=\V{l9h2latep}$). Testing the claim is unaffected by the kind of attack, at the price of extra deaths.
+
+\paragraph{Which weight matters.$^\dagger$}
+Removing \emph{past accuracy} from the hand-set trust score costs \V{abl-past} points and removing recency \V{abl-recency}. Experience depth (\V{abl-depth}) and accuracy on the same topic (\V{abl-topic}) contribute nothing. The latter is a design flaw worth knowing about: an agent can check a sender only on topics it has experienced itself, and on those it no longer needs the sender. This result led us to use past accuracy alone in Equation~\ref{eq:attention}.
+
+\begin{table}[t]
+\centering\small
+\caption{What five honest agents would send over eight rounds$^\dagger$ (E9). Logs, counts and Q-tables are sent once at the end, their cheapest case.}
+\label{tab:bandwidth}
+\tab{bandwidth}
+\end{table}
+
+\paragraph{Bandwidth, compared fairly.}
+Rule packets are hundreds of times smaller than raw logs, but that is an easy comparison. They are \V{bw-logzip} times smaller than \emph{compressed} logs, just short of the factor ten we had predicted, and a plain table of outcome counts is smaller still (Table~\ref{tab:bandwidth}). The case for rules is that they cover tiles the sender never named, not that they are short.
+
+\section{The Body as a Ceiling}
+\label{sec:body}
+
+\begin{table}[t]
+\centering\small
+\caption{A perfect shield on different bodies (E10): episodes that end stuck in \% with 95\% interval / steps of successful walks. No language model.}
+\label{tab:body}
+\resizebox{\linewidth}{!}{\tab{body}}
+\end{table}
+
+Even with perfect knowledge about one episode in ten ends without reaching the goal, because the body walks in loops. We predicted that letting it practise with a shield in 30\% of its training would halve this. It got stuck \emph{more} often, although its successful walks were about a third shorter (Table~\ref{tab:body}). A plausible but untested explanation is that the standard body acts randomly in front of unfamiliar tiles, which breaks loops, whereas the practised body follows a fixed habit. The ranking of all eight shields is identical with both bodies in all four families, so our comparisons do not hinge on this weakness.
+
 \end{document}

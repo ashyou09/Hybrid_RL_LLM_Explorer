@@ -732,6 +732,8 @@
 \@namedef{v@llama3.1-8b-wrong}{19}
 \@namedef{v@llama3.1-8b-missed}{27}
 \@namedef{v@llama3.1-8b-false}{18}
+\@namedef{v@llama3.1-8b-precision}{40}
+\@namedef{v@llama3.1-8b-always no}{14}
 \@namedef{v@llama3.1-8b-weight}{2.1}
 \@namedef{v@llama3.1-8b-h1}{$+0.7$ [$+0.3$, $+1.1$]}
 \@namedef{v@llama3.1-8b-h1p}{0.035}
@@ -756,7 +758,191 @@
 \@namedef{v@llama3.1-8b-h8raw}{0.002}
 \@namedef{v@llama3.1-8b-dead}{$+0.1$ [$-0.1$, $+0.3$]}
 \@namedef{v@llama3.1-8b-dead2}{$+1.2$ [$+0.8$, $+1.7$]}
+\@namedef{v@qwen2.5-7b-v-memory}{71.9}
+\@namedef{v@qwen2.5-7b-v-memory-deaths}{15.6}
+\@namedef{v@qwen2.5-7b-v-nearest+trust}{70.6}
+\@namedef{v@qwen2.5-7b-v-nearest+trust-deaths}{16.3}
+\@namedef{v@qwen2.5-7b-v-llm}{52.2}
+\@namedef{v@qwen2.5-7b-v-llm-deaths}{33.6}
+\@namedef{v@qwen2.5-7b-v-llm+trust}{52.3}
+\@namedef{v@qwen2.5-7b-v-llm+trust-deaths}{36.6}
+\@namedef{v@qwen2.5-7b-v-llm vote}{54.6}
+\@namedef{v@qwen2.5-7b-v-llm vote-deaths}{41.5}
+\@namedef{v@qwen2.5-7b-v-switch}{52.5}
+\@namedef{v@qwen2.5-7b-v-switch-deaths}{40.4}
+\@namedef{v@qwen2.5-7b-v-hybrid}{73.3}
+\@namedef{v@qwen2.5-7b-v-hybrid-deaths}{21.3}
+\@namedef{v@qwen2.5-7b-v-hybrid random}{72.1}
+\@namedef{v@qwen2.5-7b-v-hybrid random-deaths}{19.5}
+\@namedef{v@qwen2.5-7b-v-hybrid all}{74.1}
+\@namedef{v@qwen2.5-7b-v-hybrid all-deaths}{17.9}
+\@namedef{v@qwen2.5-7b-v-hybrid no rule trust}{72.8}
+\@namedef{v@qwen2.5-7b-v-hybrid no rule trust-deaths}{23.0}
+\@namedef{v@qwen2.5-7b-v-oracle}{87.8}
+\@namedef{v@qwen2.5-7b-v-oracle-deaths}{9.3}
+\@namedef{v@qwen2.5-7b-s-memory}{71.6}
+\@namedef{v@qwen2.5-7b-s-memory-deaths}{15.5}
+\@namedef{v@qwen2.5-7b-s-hybrid}{70.7}
+\@namedef{v@qwen2.5-7b-s-hybrid-deaths}{20.9}
+\@namedef{v@qwen2.5-7b-s-hybrid all}{72.7}
+\@namedef{v@qwen2.5-7b-s-hybrid all-deaths}{17.7}
+\@namedef{v@qwen2.5-7b-a-memory}{72.2}
+\@namedef{v@qwen2.5-7b-a-memory-deaths}{17.1}
+\@namedef{v@qwen2.5-7b-a-nearest+trust}{73.6}
+\@namedef{v@qwen2.5-7b-a-nearest+trust-deaths}{16.5}
+\@namedef{v@qwen2.5-7b-a-llm}{54.3}
+\@namedef{v@qwen2.5-7b-a-llm-deaths}{44.6}
+\@namedef{v@qwen2.5-7b-a-llm vote}{60.4}
+\@namedef{v@qwen2.5-7b-a-llm vote-deaths}{54.1}
+\@namedef{v@qwen2.5-7b-a-switch}{56.0}
+\@namedef{v@qwen2.5-7b-a-switch-deaths}{49.6}
+\@namedef{v@qwen2.5-7b-a-hybrid}{72.3}
+\@namedef{v@qwen2.5-7b-a-hybrid-deaths}{22.8}
+\@namedef{v@qwen2.5-7b-a-hybrid all}{74.6}
+\@namedef{v@qwen2.5-7b-a-hybrid all-deaths}{20.5}
+\@namedef{v@qwen2.5-7b-a-oracle}{88.1}
+\@namedef{v@qwen2.5-7b-a-oracle-deaths}{10.6}
+\@namedef{v@qwen2.5-7b-wrong}{13}
+\@namedef{v@qwen2.5-7b-missed}{61}
+\@namedef{v@qwen2.5-7b-false}{5}
+\@namedef{v@qwen2.5-7b-precision}{57}
+\@namedef{v@qwen2.5-7b-always no}{14}
+\@namedef{v@qwen2.5-7b-weight}{4.1}
+\@namedef{v@qwen2.5-7b-h1}{$+2.2$ [$+1.1$, $+3.2$]}
+\@namedef{v@qwen2.5-7b-h1p}{0.014}
+\@namedef{v@qwen2.5-7b-h1raw}{0.004}
+\@namedef{v@qwen2.5-7b-h2a}{$+21.8$ [$+19.7$, $+23.8$]}
+\@namedef{v@qwen2.5-7b-h2ap}{0.014}
+\@namedef{v@qwen2.5-7b-h2araw}{0.002}
+\@namedef{v@qwen2.5-7b-h2b}{$+19.5$ [$+17.1$, $+21.7$]}
+\@namedef{v@qwen2.5-7b-h2bp}{0.014}
+\@namedef{v@qwen2.5-7b-h2braw}{0.002}
+\@namedef{v@qwen2.5-7b-h3}{$+21.6$ [$+19.6$, $+23.4$]}
+\@namedef{v@qwen2.5-7b-h3p}{0.014}
+\@namedef{v@qwen2.5-7b-h3raw}{0.002}
+\@namedef{v@qwen2.5-7b-h6}{$+1.2$ [$+0.8$, $+1.7$]}
+\@namedef{v@qwen2.5-7b-h6p}{0.014}
+\@namedef{v@qwen2.5-7b-h6raw}{0.002}
+\@namedef{v@qwen2.5-7b-h7}{$+0.8$ [$+0.3$, $+1.4$]}
+\@namedef{v@qwen2.5-7b-h7p}{0.027}
+\@namedef{v@qwen2.5-7b-h7raw}{0.027}
+\@namedef{v@qwen2.5-7b-h8}{$-20.3$ [$-22.9$, $-17.6$]}
+\@namedef{v@qwen2.5-7b-h8p}{0.014}
+\@namedef{v@qwen2.5-7b-h8raw}{0.002}
+\@namedef{v@qwen2.5-7b-dead}{$+2.2$ [$+1.4$, $+3.1$]}
+\@namedef{v@qwen2.5-7b-dead2}{$+5.6$ [$+4.6$, $+6.7$]}
+\@namedef{v@llama3.2-3b-v-memory}{71.9}
+\@namedef{v@llama3.2-3b-v-memory-deaths}{15.6}
+\@namedef{v@llama3.2-3b-v-nearest+trust}{70.6}
+\@namedef{v@llama3.2-3b-v-nearest+trust-deaths}{16.3}
+\@namedef{v@llama3.2-3b-v-llm}{51.3}
+\@namedef{v@llama3.2-3b-v-llm-deaths}{36.8}
+\@namedef{v@llama3.2-3b-v-llm+trust}{55.2}
+\@namedef{v@llama3.2-3b-v-llm+trust-deaths}{40.4}
+\@namedef{v@llama3.2-3b-v-llm vote}{56.4}
+\@namedef{v@llama3.2-3b-v-llm vote-deaths}{45.1}
+\@namedef{v@llama3.2-3b-v-switch}{55.3}
+\@namedef{v@llama3.2-3b-v-switch-deaths}{38.7}
+\@namedef{v@llama3.2-3b-v-hybrid}{72.1}
+\@namedef{v@llama3.2-3b-v-hybrid-deaths}{16.7}
+\@namedef{v@llama3.2-3b-v-hybrid random}{71.6}
+\@namedef{v@llama3.2-3b-v-hybrid random-deaths}{16.4}
+\@namedef{v@llama3.2-3b-v-hybrid all}{72.2}
+\@namedef{v@llama3.2-3b-v-hybrid all-deaths}{15.8}
+\@namedef{v@llama3.2-3b-v-hybrid no rule trust}{71.8}
+\@namedef{v@llama3.2-3b-v-hybrid no rule trust-deaths}{17.9}
+\@namedef{v@llama3.2-3b-v-oracle}{87.8}
+\@namedef{v@llama3.2-3b-v-oracle-deaths}{9.3}
+\@namedef{v@llama3.2-3b-s-memory}{71.6}
+\@namedef{v@llama3.2-3b-s-memory-deaths}{15.5}
+\@namedef{v@llama3.2-3b-s-hybrid}{71.3}
+\@namedef{v@llama3.2-3b-s-hybrid-deaths}{16.8}
+\@namedef{v@llama3.2-3b-s-hybrid all}{71.9}
+\@namedef{v@llama3.2-3b-s-hybrid all-deaths}{15.7}
+\@namedef{v@llama3.2-3b-a-memory}{72.2}
+\@namedef{v@llama3.2-3b-a-memory-deaths}{17.1}
+\@namedef{v@llama3.2-3b-a-nearest+trust}{73.6}
+\@namedef{v@llama3.2-3b-a-nearest+trust-deaths}{16.5}
+\@namedef{v@llama3.2-3b-a-llm}{56.6}
+\@namedef{v@llama3.2-3b-a-llm-deaths}{43.9}
+\@namedef{v@llama3.2-3b-a-llm vote}{58.2}
+\@namedef{v@llama3.2-3b-a-llm vote-deaths}{47.8}
+\@namedef{v@llama3.2-3b-a-switch}{56.7}
+\@namedef{v@llama3.2-3b-a-switch-deaths}{40.3}
+\@namedef{v@llama3.2-3b-a-hybrid}{72.0}
+\@namedef{v@llama3.2-3b-a-hybrid-deaths}{18.4}
+\@namedef{v@llama3.2-3b-a-hybrid all}{72.5}
+\@namedef{v@llama3.2-3b-a-hybrid all-deaths}{17.5}
+\@namedef{v@llama3.2-3b-a-oracle}{88.1}
+\@namedef{v@llama3.2-3b-a-oracle-deaths}{10.6}
+\@namedef{v@llama3.2-3b-wrong}{25}
+\@namedef{v@llama3.2-3b-missed}{31}
+\@namedef{v@llama3.2-3b-false}{24}
+\@namedef{v@llama3.2-3b-precision}{32}
+\@namedef{v@llama3.2-3b-always no}{14}
+\@namedef{v@llama3.2-3b-weight}{1.1}
+\@namedef{v@llama3.2-3b-h1}{$+0.3$ [$+0.0$, $+0.6$]}
+\@namedef{v@llama3.2-3b-h1p}{0.184}
+\@namedef{v@llama3.2-3b-h1raw}{0.092}
+\@namedef{v@llama3.2-3b-h2a}{$+17.0$ [$+15.8$, $+18.2$]}
+\@namedef{v@llama3.2-3b-h2ap}{0.014}
+\@namedef{v@llama3.2-3b-h2araw}{0.002}
+\@namedef{v@llama3.2-3b-h2b}{$+15.9$ [$+14.3$, $+17.3$]}
+\@namedef{v@llama3.2-3b-h2bp}{0.014}
+\@namedef{v@llama3.2-3b-h2braw}{0.002}
+\@namedef{v@llama3.2-3b-h3}{$+16.9$ [$+15.5$, $+18.3$]}
+\@namedef{v@llama3.2-3b-h3p}{0.014}
+\@namedef{v@llama3.2-3b-h3raw}{0.002}
+\@namedef{v@llama3.2-3b-h6}{$+0.5$ [$-0.2$, $+1.1$]}
+\@namedef{v@llama3.2-3b-h6p}{0.207}
+\@namedef{v@llama3.2-3b-h6raw}{0.207}
+\@namedef{v@llama3.2-3b-h7}{$+0.7$ [$+0.3$, $+1.1$]}
+\@namedef{v@llama3.2-3b-h7p}{0.070}
+\@namedef{v@llama3.2-3b-h7raw}{0.023}
+\@namedef{v@llama3.2-3b-h8}{$-15.8$ [$-17.6$, $-14.0$]}
+\@namedef{v@llama3.2-3b-h8p}{0.014}
+\@namedef{v@llama3.2-3b-h8raw}{0.002}
+\@namedef{v@llama3.2-3b-dead}{$+0.2$ [$-0.2$, $+0.5$]}
+\@namedef{v@llama3.2-3b-dead2}{$+1.1$ [$+0.4$, $+1.7$]}
 \@namedef{v@real-h2ap}{0.004}
 \@namedef{v@real-h1p}{0.018}
+\@namedef{v@r8-A-memory}{69.0}
+\@namedef{v@r8-A-memory-deaths}{15.6}
+\@namedef{v@r8-A-llm+trust}{55.6}
+\@namedef{v@r8-A-llm+trust-deaths}{46.2}
+\@namedef{v@r8-A-llm strikes}{56.6}
+\@namedef{v@r8-A-llm strikes-deaths}{35.6}
+\@namedef{v@r8-A-switch}{56.8}
+\@namedef{v@r8-A-switch-deaths}{39.1}
+\@namedef{v@r8-A-hybrid}{69.8}
+\@namedef{v@r8-A-hybrid-deaths}{16.7}
+\@namedef{v@r8-A-hybrid all}{70.7}
+\@namedef{v@r8-A-hybrid all-deaths}{16.0}
+\@namedef{v@r8-r5A}{$+1.7$ [$+1.2$, $+2.1$]}
+\@namedef{v@r8-r5Ap}{$<$0.001}
+\@namedef{v@r8-r6A}{$+14.1$ [$+13.2$, $+14.9$]}
+\@namedef{v@r8-r6Ap}{$<$0.001}
+\@namedef{v@r8-r7A}{$+13.9$ [$+13.1$, $+14.7$]}
+\@namedef{v@r8-r7Ap}{$<$0.001}
+\@namedef{v@r8-deadA}{$+0.4$ [$+0.2$, $+0.6$]}
+\@namedef{v@r8-B-memory}{53.9}
+\@namedef{v@r8-B-memory-deaths}{17.8}
+\@namedef{v@r8-B-llm+trust}{40.6}
+\@namedef{v@r8-B-llm+trust-deaths}{52.5}
+\@namedef{v@r8-B-llm strikes}{41.7}
+\@namedef{v@r8-B-llm strikes-deaths}{40.4}
+\@namedef{v@r8-B-switch}{41.8}
+\@namedef{v@r8-B-switch-deaths}{44.7}
+\@namedef{v@r8-B-hybrid}{54.6}
+\@namedef{v@r8-B-hybrid-deaths}{18.9}
+\@namedef{v@r8-B-hybrid all}{54.9}
+\@namedef{v@r8-B-hybrid all-deaths}{18.1}
+\@namedef{v@r8-r5B}{$+1.0$ [$+0.5$, $+1.5$]}
+\@namedef{v@r8-r5Bp}{0.003}
+\@namedef{v@r8-r6B}{$+13.2$ [$+11.4$, $+14.7$]}
+\@namedef{v@r8-r6Bp}{$<$0.001}
+\@namedef{v@r8-r7B}{$+13.1$ [$+11.5$, $+14.6$]}
+\@namedef{v@r8-r7Bp}{$<$0.001}
+\@namedef{v@r8-deadB}{$+0.4$ [$+0.1$, $+0.6$]}
 \@namedef{v@llm}{Claude (answers written by hand)}
 \makeatother

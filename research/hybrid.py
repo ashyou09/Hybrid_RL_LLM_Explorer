@@ -81,6 +81,19 @@ class Reader:
             false.append(got[~same].mean())
         return {"wrong": float(np.mean(wrong)), "missed": float(np.mean(missed)), "false": float(np.mean(false))}
 
+    def precision(self) -> dict:
+        """Of all rule-tile matches the LLM claims, the share that is right; and the share of matches a
+        reader gets wrong that always answers "no"."""
+        names = sorted(self.index, key=self.index.get)
+        right, claimed, always_no = 0, 0, []
+        for (tile, _), cond in self.conditions.items():
+            cat = tiles.get(tile).category
+            if cat != "none":
+                same = np.array([tiles.get(n).category == cat for n in names])
+                right, claimed = right + int((self.covers[cond] & same).sum()), claimed + int(self.covers[cond].sum())
+                always_no.append(same.mean())
+        return {"precision": right / max(claimed, 1), "always no": float(np.mean(always_no))}
+
     def misreading(self, rate: float, seed: int) -> "Reader":
         """The same LLM, but each "does this rule cover this tile?" is wrong with probability ``rate``."""
         if not rate:
