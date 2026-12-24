@@ -323,3 +323,17 @@ numbers were not looked at).*
 | N5 | With 30% systematic mistakes the hybrid is at most 3 points below memory only (interval above −3) | exam success |
 
 N1, N3 and N4 are Holm-corrected together. N1 and N2 count as holding only if they hold in both rooms.
+
+## Is it worth learning the weight of the LLM? (added 2026-12-24, before the first run)
+
+The hybrid learns the weight of the rules together with the LLM it will use. The alternative is a fixed weight. We take the attention
+weights learned with the ideal reader and give them to NPCs that use a real, weaker LLM. This is also the case of an LLM that gets worse
+after training. Village of Level 12, runs 0–9, LLM reads everything, trust in single rules stays on in both conditions.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| W1 | Llama 3.1 8B: learned weight beats the fixed weight | exam success |
+| W2 | Qwen 2.5 7B: the same | same |
+| W3 | Llama 3.2 3B: the same | same |
+
+Holm-corrected together.
