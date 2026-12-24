@@ -280,3 +280,20 @@ complete. All three are reported, whatever comes out.
 | G-H5 | gpt-oss-120b, Level 13 (20 other runs, both rooms): hybrid beats memory only | exam success |
 
 G-H1 to G-H3 are Holm-corrected together, the two rooms of G-H5 as well. G-H4 fails if one of the three models misses.
+
+## A fourth large model, through OpenRouter (added 2026-12-24)
+
+*Written before this model was shown any prompt, and before any result of the three Groq models was computed.*
+
+Llama 3.3 70B is not offered for free by OpenRouter either. We take **Nemotron 3 Ultra** (550 billion parameters, 55 billion active,
+`nvidia/nemotron-3-ultra-550b-a55b:free`): the largest free model there whose weights we could confirm to be open. Only free models are
+used. The free plan allows 50 requests per day, so the answers take about four or five days. Same prompts, worlds and exams, default
+reasoning, temperature 0. No result is computed before its answers are complete, and it is reported whatever comes out.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| O-H1 | Hybrid beats memory only (Level 12 village) | exam success |
+| O-H2 | Hybrid beats LLM only (newest trusted rule) | same |
+| O-H3 | Its gain is within 2 points of the error curve, read as in G-H4 | absolute difference |
+
+O-H1 and O-H2 are Holm-corrected together.

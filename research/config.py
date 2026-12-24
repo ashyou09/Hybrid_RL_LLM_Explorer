@@ -50,7 +50,7 @@ class Config:
     experience_budget: int = 5         # learner deaths given to the LLM
     shield: str = "none"
     llm_provider: str = "groq"
-    llm_model: str = ""                # blank = provider default (Groq: llama-3.3-70b-versatile)
+    llm_model: str = ""                # blank = provider default (Groq: openai/gpt-oss-120b)
     embed_threshold: float = 0.65
 
     # ------------------------------------------------------------------

@@ -134,3 +134,22 @@ def test_rate_limits_are_retried_but_long_waits_and_bad_requests_are_not():
     assert _retry_wait(err(503), 3) == 8
     assert _retry_wait(err(429, "86000"), 0) is None      # daily limit: stop, the cache resumes later
     assert _retry_wait(err(401), 0) is None
+
+
+def test_openrouter_never_uses_a_paid_model(tmp_path, monkeypatch):
+    from research.llm import LLM, LLMUnavailable, pick_model
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: pytest.fail("a request was sent"))
+    assert pick_model("openrouter", ["meta-llama/llama-9-90b"]) is None
+    with pytest.raises(LLMUnavailable, match="free"):
+        LLM("openrouter", "meta-llama/llama-9-90b", cache_dir=tmp_path).complete("hi")
+
+
+def test_an_error_inside_a_200_reply_is_not_cached(tmp_path, monkeypatch):
+    from research.llm import LLM, LLMUnavailable
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    llm = LLM("openrouter", "some/model:free", cache_dir=tmp_path)
+    monkeypatch.setattr(llm, "_post", lambda *a: {"error": {"code": 502, "message": "upstream"}})
+    with pytest.raises(LLMUnavailable, match="upstream"):
+        llm.complete("hi")
+    assert not list(tmp_path.iterdir())

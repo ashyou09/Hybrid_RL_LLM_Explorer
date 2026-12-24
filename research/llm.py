@@ -37,8 +37,8 @@ CACHE_DIR = Path("results/llm_cache")
 
 PROVIDERS = {
     # name: (default model, env var with the key)
-    "groq": ("llama-3.3-70b-versatile", "GROQ_API_KEY"),
-    "openrouter": ("meta-llama/llama-3.3-70b-instruct:free", "OPENROUTER_API_KEY"),
+    "groq": ("openai/gpt-oss-120b", "GROQ_API_KEY"),
+    "openrouter": ("nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
     "claude": ("claude-haiku-5-5", "ANTHROPIC_API_KEY"),   # cheapest Claude model (needs API credits)
     "ollama": ("llama3.2:3b", None),
     "local": ("llama3.1-8b", None),               # a GGUF file, run with llama.cpp
@@ -61,11 +61,8 @@ MODELS_URLS = {
 # chat model in the list (Llama family first). The model actually used is always
 # recorded in llm.label and in the cache file name.
 PREFERRED_MODELS = {
-    "groq": ["llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct",
-             "meta-llama/llama-4-scout-17b-16e-instruct", "openai/gpt-oss-120b",
-             "qwen/qwen3-32b", "llama-3.1-8b-instant"],
-    "openrouter": ["meta-llama/llama-3.3-70b-instruct:free",
-                   "meta-llama/llama-4-maverick:free", "meta-llama/llama-4-scout:free"],
+    "groq": ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
+    "openrouter": ["nvidia/nemotron-3-ultra-550b-a55b:free", "meta-llama/llama-3.3-70b-instruct:free"],
 }
 _NOT_CHAT = ("whisper", "tts", "guard", "embed", "playai", "compound", "orpheus", "distil")
 
@@ -77,7 +74,7 @@ def pick_model(provider: str, available: list[str]) -> str | None:
             return name
     chat = [m for m in available if not any(w in m.lower() for w in _NOT_CHAT)]
     if provider == "openrouter":
-        chat = [m for m in chat if m.endswith(":free")] or chat
+        chat = [m for m in chat if m.endswith(":free")]        # never a paid model
     if not chat:
         return None
 
@@ -236,12 +233,14 @@ class LLM:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     return json.loads(resp.read())
             except urllib.error.HTTPError as e:
-                wait = _retry_wait(e, attempt)
-                if wait is None or attempt == MAX_RETRIES:
-                    raise LLMUnavailable(f"{self.label}: HTTP {e.code} {e.read()[:300]!r}") from e
+                wait, why = _retry_wait(e, attempt), e.read()[:300]
+                if wait is None or attempt == MAX_RETRIES or b"per-day" in why:      # daily limit: do not insist
+                    raise LLMUnavailable(f"{self.label}: HTTP {e.code} {why!r}") from e
                 time.sleep(wait)
             except urllib.error.URLError as e:
                 raise LLMUnavailable(f"{self.label}: cannot reach {url} ({e.reason})") from e
+            except TimeoutError as e:
+                raise LLMUnavailable(f"{self.label}: no answer within {self.timeout:.0f} s") from e
         raise AssertionError("unreachable")
 
     def _messages(self, prompt: str, system: str) -> list[dict]:
@@ -249,12 +248,20 @@ class LLM:
                [{"role": "user", "content": prompt}]
 
     def _call_openai_compatible(self, prompt: str, system: str) -> str:
+        if self.provider == "openrouter" and not self.model.endswith(":free"):
+            raise LLMUnavailable(f"{self.label}: only free models (names ending in :free) are used here")
         env = PROVIDERS[self.provider][1]
         data = self._post(OPENAI_COMPATIBLE_URLS[self.provider],
                           {"model": self.model, "temperature": 0,
                            "messages": self._messages(prompt, system)},
                           {"Authorization": f"Bearer {os.environ[env]}"})
-        return data["choices"][0]["message"]["content"]
+        try:                                         # OpenRouter reports some failures with HTTP 200
+            text = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            text = None
+        if not text:                                 # never cache a failure as an answer
+            raise LLMUnavailable(f"{self.label}: no text in the reply: {json.dumps(data)[:300]}")
+        return text
 
     _call_groq = _call_openai_compatible
     _call_openrouter = _call_openai_compatible
