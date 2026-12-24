@@ -8,6 +8,7 @@ Everything goes to paper/generated/. No number in main.tex is typed by hand: the
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -54,7 +55,7 @@ def table(name: str, cols: str, head: list[str], rows: list) -> None:
     (OUT / f"{name}.tex").write_text("\n".join(lines + ["\\bottomrule", "\\end{tabular}"]) + "\n")
 
 
-def gains(twelve: dict, real: dict) -> None:
+def gains(twelve: dict, real: dict, lit: dict) -> None:
     """How much the hybrid gains over memory alone: the simulated error curve, and where real models fall."""
     from research.levels.common import axes, finish
     memory = [s for s in twelve["data"]["village | memory | 0.0"]["success"]["per_seed"]]
@@ -67,7 +68,11 @@ def gains(twelve: dict, real: dict) -> None:
             ts.append(stats.paired_test(d["success"]["per_seed"], memory))
     ax.plot(xs, [t["diff"] * 100 for t in ts], color="#257de0", linewidth=2)
     ax.fill_between(xs, [t["ci95"][0] * 100 for t in ts], [t["ci95"][1] * 100 for t in ts], color="#257de0", alpha=0.15, linewidth=0)
-    ax.text(5.5, 8.4, "simulated reader", fontsize=9, color="#333333")
+    ax.text(5.5, 8.4, "simulated, random mistakes", fontsize=9, color="#333333")
+    sys_x = [10, 20, 30]
+    sys_t = [next(t for k, t in lit["exploratory"].items() if k == f"{x}% systematic: hybrid − memory only") for x in sys_x]
+    ax.errorbar(sys_x, [t["diff"] * 100 for t in sys_t], yerr=[[(t["diff"] - t["ci95"][0]) * 100 for t in sys_t], [(t["ci95"][1] - t["diff"]) * 100 for t in sys_t]],
+                fmt="^--", color="#6b7280", linewidth=1.2, markersize=6, label="simulated, systematic mistakes")
     for (name, r), marker in zip(real.items(), "osD"):
         t = next(t for k, t in r["registered"].items() if k.startswith("H1"))
         x = r["reading"]["wrong"] * 100
@@ -299,7 +304,7 @@ def main() -> None:
     if real:
         table("real", "lcccccccll", ["Reader", "wrong", "missed", "precision", "$w_{\\text{mean}}$", "Memory", "LLM only", "\\textbf{Hybrid}",
                                      "Hybrid $-$ memory", "Hybrid $-$ LLM only"], rows + [None] + sim)
-        gains(twelve, {REAL[m]: r for m, r in real.items()})
+        gains(twelve, {REAL[m]: r for m, r in real.items()}, get(14, "literature")["data"])
         both_p = {k: next(t for n, t in real["llama3.1-8b"]["registered"].items() if n.startswith(k))["p"] for k in ("H1", "H2a")}
         lo, hi = sorted(both_p, key=both_p.get)
         V[f"real-{lo.lower()}p"] = p(2 * both_p[lo])
@@ -325,12 +330,45 @@ def main() -> None:
             V[f"r8-gain{w}"] = f"{next(t for k, t in r13['registered'].items() if k.startswith('R5') and f'world {w}' in k)['diff'] * 100:.1f}"
             V[f"r8-dead{w}"] = diff(next(t for k, t in r13["exploratory"].items() if k == f"world {w}, deaths per life: hybrid − memory only"), 1)
 
+    # ── rivals and objections from the literature (Level 14) ──
+    lit = get(14, "literature")["data"]
+    for k, d in lit["data"].items():
+        if k.startswith("village"):
+            _, kind, rate = k.split(" | ")
+            for mind in ("llm+trust", "hybrid all"):
+                if mind in d:
+                    V[f"{kind[:3]}-{float(rate) * 100:.0f}-{mind}"] = pct(d[mind]["success"])
+        else:
+            w, m = k.split(" | ")
+            V[f"n-{w}-{m}"], V[f"n-{w}-{m}-deaths"], V[f"n-{w}-{m}-after"] = pct(d["success"]), num(d["life_deaths"]), pct(d["after"])
+    for k, t in lit["registered"].items():
+        key = k.split(" · ")[0].lower() + (re.search(r"world ([AB])", k)[1] if "world" in k else "")
+        V[key], V[key + "p"] = diff(t, 1 if "deaths" in k else 100), p(t["p_holm"])
+    for k, t in lit["exploratory"].items():
+        if k.endswith("hybrid − memory only"):
+            V[f"g-{k.split('%')[0]}-{k.split()[1][:3]}"] = diff(t)
+    rival = get(14, "rival_gate", llm=False)["data"]
+    for k, d in rival["data"].items():
+        w, m = k.split(" | ")
+        V[f"n-{w}-{m}"], V[f"n-{w}-{m}-deaths"], V[f"n-{w}-{m}-after"] = pct(d["success"]), num(d["life_deaths"]), pct(d["after"])
+    for k, t in rival["registered"].items():
+        w = re.search(r"world ([AB])", k)[1]
+        V["p1" + w], V["p1" + w + "p"] = diff(t, 1), p(t["p_holm"])
+    fixed = json.loads((HERE.parent / "results/level_14/tables/fixed_weight.local.json").read_text())["data"]
+    V["fixed-weight"] = num(fixed["data"]["fixed weight"])
+    for i, m in enumerate(REAL, 1):
+        t = next(t for k, t in fixed["registered"].items() if k.startswith(f"W{i} "))
+        V[f"w{i}"], V[f"w{i}p"] = diff(t), p(t["p_holm"])
+        V[f"w{i}d"] = diff(next(t for k, t in fixed["exploratory"].items() if k.startswith(REAL[m] + ",")), 1)
+        V[f"{m}-learned"], V[f"{m}-fixed"] = pct(fixed["data"][m]["learned"]["success"]), pct(fixed["data"][m]["fixed"]["success"])
+
     # ── compact tables for the workshop version (paper/short) ──
     short = {"oldest": "Oldest", "random": "Random", "unused": "Least recently used", "unsurprising": "Least surprising",
              "unattended": "\\textbf{Least attended}", "safe": "Safe events first (hand-made)", "unlimited": "None (unlimited)"}
     ci = lambda x, k=1: f"{x['mean'] * k:.1f} {{\\tiny[{x['ci95'][0] * k:.0f}, {x['ci95'][1] * k:.0f}]}}"                 # noqa: E731
     table("short_forget", "lcccc", ["", "\\multicolumn{2}{c}{$7{\\times}7$ room}", "\\multicolumn{2}{c}{$8{\\times}8$ room} \\\\ Forget & deaths & after & deaths & after"],
-          [[label] + [x for w in "AB" for x in (ci(R[f"{w} | forget | {m}"]["life_deaths"]), pct(R[f"{w} | forget | {m}"]["after"]))] for m, label in short.items()])
+          [[label] + [x for w in "AB" for x in (ci(R[f"{w} | forget | {m}"]["life_deaths"]), pct(R[f"{w} | forget | {m}"]["after"]))] for m, label in short.items()] +
+          [["TokenWorth, rebuilt"] + [x for w in "AB" for x in (ci(rival["data"][f"{w} | gate"]["life_deaths"]), pct(rival["data"][f"{w} | gate"]["after"]))]])
     if real:
         table("short_real", "lcccccc", ["Reader", "wrong", "$w_{\\text{mean}}$", "rules only", "\\textbf{hybrid}", "\\multicolumn{2}{c}{hybrid $-$ memory}"],
               [[REAL[m], share(r["reading"]["wrong"]), num(r["llm_weight"]["0.0"]), pct(r["data"]["village | llm+trust | 0.0"]["success"]),

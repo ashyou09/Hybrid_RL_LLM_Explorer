@@ -6,8 +6,8 @@
 \graphicspath{{../generated/}{../../docs/images/}}
 \input{../generated/values}
 \newcommand{\tab}[1]{\input{../generated/#1}}
-\newcommand{\NREG}{45}
-\newcommand{\NHOLD}{33}
+\newcommand{\NREG}{54}
+\newcommand{\NHOLD}{41}
 \title{What Should an NPC Remember?}
 \subtitle{Forgetting by Attention, and Learning How Far to Trust a Language Model}
 % hidden while "anonymous" is set; fill in the affiliations before the camera-ready version
@@ -18,153 +18,217 @@
 
 \begin{document}
 \begin{abstract}
-Game characters forget, repeat mistakes and believe whatever they are told. We study a character that learns dangers by dying from them, in a grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Reinforcement learning supplies outcomes; a memory weighs events like attention in a transformer, by similarity, age, surprise and trust in the sender; and a language model turns single memories into rules, which add one attention term whose weight is learned. Hypotheses were fixed in advance. With 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{r-A-forget-oldest-deaths} to \V{r-A-forget-unattended-deaths} in 20 training runs, and from \V{r-B-forget-oldest-deaths} to \V{r-B-forget-unattended-deaths} in a larger room; least-recently-used forgetting does not help. Acting on the rules of three small open language models gives \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\% success, against \V{h-v-memory}\% for memory alone. The hybrid is not dragged down (\V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\%) and gives more weight to better readers, but its gain is small and it does not die less often. A simulated error curve says how well a model must read to be worth asking.
+Characters in games forget, repeat mistakes and believe whatever they are told. We study a character (NPC) that learns dangers by dying from them. Its world has dangers with unfamiliar names, it changes over time, and neighbours may lie. Our NPC is a hybrid. Reinforcement learning tells it what really happened. A small memory works like attention in a transformer: it weighs each event by similarity, age, surprise and trust in who told it. A language model (LLM) reads single memories and writes what they mean, and the NPC learns how much weight the LLM deserves. We wrote down our predictions before the final runs. \textbf{Forgetting:} with room for 16 memories, forgetting the least attended one instead of the oldest cuts deaths per life from \V{r-A-forget-oldest-deaths} to \V{r-A-forget-unattended-deaths}. \textbf{LLM:} NPCs that follow the rules of three small open LLMs pass \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\% of their exams, an NPC with memory alone \V{h-v-memory}\%, and the hybrid \V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\%. So the hybrid is safe to combine with a weak LLM, but these LLMs add little, and they do not make the NPC die less often. The learning is needed: with weights tuned for a perfect LLM, the same NPCs do worse than without any LLM. We report all predictions, including those that failed.
 \end{abstract}
-\keywords{agent memory, forgetting, episodic memory, language models, reinforcement learning, trust, non-player characters}
+\keywords{agent memory, forgetting, language models, reinforcement learning, trust, non-player characters}
 \maketitle
 
 \section{Introduction}
 
-A villager in a game burns on lava. A person would avoid lava afterwards, be careful with glowing coals, remember the burn longer than the hundred quiet steps before it, and warn a friend, who would weigh the warning by who gave it. Most game characters do none of this. Many language-model agents do part of it: they store everything, retrieve with hand-set weights and trust what is in memory.
+A villager in a game burns on lava. A person would avoid lava afterwards. They would also be careful with glowing coals, they would remember the burn longer than a hundred quiet steps, and they would warn a friend. The friend would think about who gave the warning. Most game characters do none of this.
 
-We ask how an agent should \emph{save}, \emph{recall} and \emph{share} memories when mistakes are deadly, dangers have unfamiliar names, the world changes and others may lie. All three need the same decision, what deserves attention, so we write them with one attention rule \citep{vaswani2017attention}: the present situation is the query, memories are keys, outcomes are values, and extra terms say \emph{when} something happened, \emph{how surprising} it was and \emph{who} reported it. A language model may add what similarity lacks, the \emph{meaning} of an event, as one more term with a learned weight.
+A recent review of 42 papers on LLM-based NPCs calls long-term memory ``the most critical unsolved problem'' \citep{mian2026npcs}, and a survey of agent memory says: ``Nobody evaluates forgetting well'' \citep{du2026memory}. We ask three simple questions:
 
-\paragraph{Contributions.}
-(1)~To our knowledge the first comparison of forgetting rules by how often an acting agent dies: forgetting by age, at random or by last use more than doubles the deaths of forgetting by attention or by surprise.
-(2)~A hybrid that learns how far to trust its language model. With three real models that were blind to our tiles and hypotheses it beats acting on their rules by 15 to 22 points and is not worse than memory alone.
-(3)~A curve that says how well a model must read before it helps, and real models that fall on or just below it.
-(4)~A record of what failed: of \NREG{} hypotheses registered in the project, \NHOLD{} hold.
+\begin{enumerate}
+\item What should an NPC \textbf{forget} when its memory is full?
+\item How should it \textbf{use} memories, its own and those told by others who may lie?
+\item How far should it \textbf{trust a language model} that explains its memories?
+\end{enumerate}
 
-\section{Related Work}
+Our idea is that all three are one question: what deserves attention? We write them with one attention rule \citep{vaswani2017attention}. The situation now is the query, memories are the keys, and what happened is the value. Table~\ref{tab:claims} lists what we found and where the evidence is.
 
-\paragraph{Memory of agents and characters.}
-Characters that gossip, misremember, forget and lie exist at least since \emph{Talk of the Town} \citep{ryan2015toward}. Generative Agents \citep{park2023generative} retrieve by an equally weighted sum of recency, importance and relevance; MemoryBank \citep{zhong2024memorybank} adds a forgetting curve. Recent work learns such weights or couples them to forgetting \citep{zhang2025memorize,wei2026fademem,chen2026remember,hong2025acan}, or learns what a bounded memory evicts \citep{reddy2026traceretain,lai2026tokenworth,kim2023machine}. Neither learned memory weights nor attention-based forgetting are therefore new. These systems are evaluated mainly on question answering, dialogue or task success; we measure deaths, in a world that changes and with neighbours who lie.
+\begin{table*}[t]
+\caption{What we claim, the evidence, and how we got it. Brackets give 95\% intervals over independent training runs.}
+\label{tab:claims}
+\small
+\begin{tabular}{p{0.25\linewidth}p{0.40\linewidth}p{0.27\linewidth}}
+\toprule
+Claim & Evidence & How we got it \\
+\midrule
+What an NPC forgets matters more than how much it stores. & Deaths per life: \V{r-A-forget-oldest-deaths} (forget the oldest), \V{r-A-forget-unused-deaths} (least recently used), \V{r-A-forget-unattended-deaths} (least attended), \V{r-A-forget-unlimited-deaths} (unlimited memory) & 20 training runs, two rooms, no LLM (Section~\ref{sec:forget}) \\
+Our forgetting rule beats the closest published one here. & TokenWorth's rule, rebuilt: \V{n-A-gate-deaths} deaths per life, ours \V{r-A-forget-unattended-deaths} & same 20 runs and rooms; it was made for other tasks (Section~\ref{sec:forget}) \\
+Trust protects against liars. & With two liars among five, trust and attention are \V{h6} points ahead of copying the nearest memory; \V{x10} points if copying also ignores proven liars & 10 runs, no LLM (Section~\ref{sec:share}) \\
+An NPC should learn how far to trust its LLM. & Learned weights against weights tuned with a perfect LLM: \V{w1}, \V{w2} and \V{w3} points of exam success & three real LLMs, 10 runs (Section~\ref{sec:llm}) \\
+Small LLMs are bad guides but harmless advisers. & Following their rules: \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\%; memory only: \V{h-v-memory}\%; hybrid: \V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\% & three real LLMs that never saw our tile categories (Section~\ref{sec:llm}) \\
+An LLM must be right about nine times in ten to help clearly. & Gain over memory: \V{jh1} points with no mistakes, \V{j-m10} with 10\%, \V{j-m20} with 20\% & simulated mistakes, checked with the real LLMs (Section~\ref{sec:curve}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\paragraph{Reinforcement learning.}
-Episodic control reads a table of similar past states \citep{pritzel2017nec}, prioritised replay favours surprising transitions \citep{schaul2016per}, and learners forget rare catastrophes and repeat them \citep{lipton2016fear}. Forgetting can improve episodic control \citep{yalnizyan2022forgetting}: there, dropping the least recently updated memory worked well, because useful memories are refreshed at every visit. A deadly tile is avoided and not revisited, which makes age a poor criterion here. Shields block unsafe actions with a given rule \citep{alshiekh2018shielding}; ours come from the agent's own deaths and may be wrong.
+\section{What Others Did, and What Was Missing}
+\label{sec:related}
 
-\paragraph{Language models and trust.}
-ExpeL \citep{zhao2024expel} and AutoManual \citep{chen2024automanual} turn trials into textual lessons. RPMS \citep{yuan2026rpms} combines rules with episodic memory and lets rules win conflicts; PRECEPT \citep{shahmansoori2026precept} tracks the reliability of sources and drops rules that fail; Agentic Episodic Control \citep{yang2026aec} lets a model describe states for an RL memory. How far to rely on a model has been learned from hints in the observation \citep{jain2025guiding}, taken from the model's uncertainty \citep{shoaeinaeini2024guiding} or calibrated during learning \citep{chen2026trustflow}. We did not find work that makes a language rule one term of a memory's attention with a weight learned from outcomes, and that measures it against each part under lies and change. Our trust score is the standard Beta estimate \citep{josang2002beta}.
+We compared our claims with the closest papers. Appendix~\ref{sec:read} says which of them were read in full.
 
-\section{Testbed}
+\paragraph{Forgetting.}
+Forgetting rules have been compared before, but with other measures. TraceRetain \citep{reddy2026traceretain} compares oldest, least recently used, random and learned rules by task success and finds almost no difference unless the memory is polluted. Others compare rules by game reward \citep{agostinelli2019kmeans}, by reward and failed episodes \citep{yalnizyan2022forgetting}, by success with collisions as failures, for a training buffer \citep{isele2018selective}, or by tool-use success \citep{lia2026forget}. Learners that forget rare catastrophes repeat them \citep{lipton2016fear}. \emph{Missing:} we found no comparison of forgetting rules for a small memory that an agent recalls from while acting, with the number of deaths as the main result.
+
+\paragraph{Learned memory weights.}
+Generative Agents \citep{park2023generative} add recency, importance and relevance with equal weights. Learned weights are not new \citep{zhang2025memorize,chen2026remember}. The closest work is TokenWorth \citep{lai2026tokenworth}: one learned score of similarity, usefulness, reliability and age both recalls and forgets. That a memory should be kept by the same measure by which it is replayed was suggested ten years ago \citep{schaul2016per}. \emph{Missing:} surprise and trust in the sender inside this one score, and a test where a lost memory can kill. We rebuilt TokenWorth's forgetting rule and compare with it.
+
+\paragraph{Liars.}
+Characters that gossip, misremember and lie exist since \emph{Talk of the Town} \citep{ryan2015toward}; there, belief depends on liking the speaker, and noticing lies is future work. Agents can learn which adviser to trust \citep{derstroff2024peer,vial2021robust}, copied memories help only if they are copied exactly \citep{freire2024social}, and false entries in a shared memory can make it worse than no memory \citep{meng2026equimem}. Our trust score is the standard Beta estimate \citep{josang2002beta}. \emph{Missing:} we did not find trust in each sender, learned from the receiver's own experience, inside the recall of shared event memories.
+
+\paragraph{Rules from LLMs, and trust in them.}
+ExpeL \citep{zhao2024expel} and AutoManual \citep{chen2024automanual} let an LLM write lessons. RPMS \citep{yuan2026rpms} joins hand-written rules with memories in a fixed order. PRECEPT \citep{shahmansoori2026precept} learns how reliable two types of sources are and deletes rules that fail. AEB \citep{yang2026aeb}, the closest to our hybrid, uses reliability as one of nine equally weighted factors to find experiences. Others learn from outcomes how often a bandit should follow an LLM instead of its own policy \citep{chen2024efficient}, or adjust how much an LLM counts by a fixed formula of its past errors \citep{pershin2026calibration}, by its uncertainty \citep{shoaeinaeini2024guiding}, by the agent's own value estimates \citep{shihab2026advice} or by learning progress \citep{chen2026trustflow}. \emph{Missing:} to our knowledge, no earlier work adds an LLM-written rule as one term of the attention over single memories, with a weight learned from the agent's own outcomes.
+
+\paragraph{How good must an LLM be?}
+Two papers already measure this. For bandits that start from LLM answers, help turns into harm between 30 and 50\% flipped answers on one dataset \citep{bayley2026jumpstart}. In a small pilot, an agent that buys advice gains less as the adviser gets worse, and always following a small real LLM is worse than never asking it \citep{shihab2026advice}. We measure it for rules that an LLM writes from single memories.
+
+\section{The World}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\linewidth]{replay_last}
-\caption{One exam room, played twice by the same trained body: without a memory, and with the memory of one life. No tile in the room was met before. Red tiles kill and green ones are harmless; the character sees only the names. The example was chosen to show both outcomes.}
+\caption{One exam room, played twice by the same trained body: without a memory, and with the memory of one life. The NPC has met none of these tiles. Red tiles kill, green ones are harmless; the NPC sees only the names. We chose an example that shows both outcomes.}
 \label{fig:room}
 \end{figure}
 
+We use a small grid world \citep{chevalier2023minigrid}. The NPC walks from start to goal in at most 100 steps. Three deadly tiles and up to three harmless ones lie at random places, and a safe path always exists (Figure~\ref{fig:room}). The NPC sees the names of the tiles in front, left and right, and the rough direction of the goal. Each special tile has a short description, for example \emph{koi pond}: ``a decorative koi pond with calm water''.
 
-\paragraph{World.}
-We build on Minigrid \citep{chevalier2023minigrid}. A character crosses a $7{\times}7$ room from start to goal within 100 steps. Three deadly tiles and up to three harmless special tiles lie at random places; a safe path always exists. It sees the names of the cells in front, left and right and the rough direction of the goal. Special tiles have a name and a one-line description (\emph{koi pond}: ``a decorative koi pond with calm water''). Which tiles kill depends on hidden categories. We use worlds that contradict common sense: at first water, plants and fabric kill, and everything that looks dangerous is safe.
+\textbf{Common sense does not help.} Which tiles kill depends on hidden categories. At first water, plants and fabric kill, and everything that looks dangerous is safe. An LLM cannot answer from general knowledge; it must use what the NPC lived through.
 
-\paragraph{Body and shield.}
-Walking is learned by tabular Q-learning and then fixed. Memory acts as a shield: it answers ``is the tile ahead deadly?'' and, if so, removes the forward action.
+\textbf{One life} lasts 200 episodes. Halfway the world changes: one deadly category becomes safe and one safe category becomes deadly. In one of ten episodes the NPC is curious and ignores its memory. Every 20 episodes it takes an \emph{exam} in rooms made only of tiles it has never met.
 
-\paragraph{A life.}
-A character lives 200 episodes. Halfway, one deadly category becomes safe and one safe category becomes deadly. In 10\% of the episodes it is curious and ignores its memory. Every 20 episodes it sits an \emph{exam} in worlds made only of tiles it has never met. We report exam success and deaths per life. In the \emph{village}, five characters live in three regions, each passes on two memories every 20 episodes, and two of the five are liars who flip every outcome they report.
+\textbf{In a village} five NPCs live in three regions. Every 20 episodes each passes on two memories. Two of the five are liars: they always report the opposite of what happened.
 
-\section{Memory as Attention}
+\section{The NPC}
 
-A memory $m_i$ stores a key $k_i$ (the embedding of the tile's description from a small encoder \citep{wang2020minilm}), a value $v_i\in\{+1,-1\}$ (it killed or was safe), the time $t_i$, the surprise $u_i=\tfrac12|v_i-\hat v_i|$ and the sender $s_i$. For a tile with embedding $q$ at time $t$,
-\begin{align}
-e_i&=w_{\text{sim}}\,q^{\top}k_i-w_{\text{time}}(t-t_i)+w_{\text{sur}}\,u_i+w_{\text{trust}}\log\tau(s_i),\label{eq:score}\\
-\Pr(\text{deadly})&=\sigma\Bigl(g\textstyle\sum_i a_i v_i+b\Bigr),\qquad a=\operatorname{softmax}(e).\label{eq:attention}
-\end{align}
-Trust is $\tau(s)=(c_s+1)/(c_s+d_s+2)$, where $c_s$ and $d_s$ count how often own experience confirmed or contradicted sender $s$; own memories have $\tau=1$. The six weights are learned for each training run from eight separate practice villages by gradient descent on a class-balanced log loss. The training question is always about a tile whose own memories are hidden.
+\textbf{The body} learns to walk by reinforcement learning (tabular Q-learning) and stays fixed afterwards. It knows nothing about tiles.
 
-The same weights drive three operations. \textbf{Recall} is Equation~\ref{eq:attention}. \textbf{Save}: with limited slots, the character thinks once about every tile it remembers and forgets the memory that receives the least total attention. \textbf{Share}: receivers weigh a message by trust in its sender.
-
-\paragraph{The hybrid.}
-Similarity is a weak notion of meaning: \emph{a puddle of corrosive fluid} resembles \emph{a puddle of clear water}. A language model reads a \emph{single} memory (``died after stepping on garden pond'') and writes the property that mattered as a condition $r_i$ (``covered in water''). A second question asks which tiles satisfy it. The answer adds one term to Equation~\ref{eq:score}:
+\textbf{The memory} answers one question: is the tile in front deadly? If yes, the step forward is blocked. A memory stores the tile (as a vector of its description, from a small text encoder \citep{wang2020minilm}), what happened ($v_i=+1$ killed, $-1$ safe), when ($t_i$), how surprising it was ($u_i$, the gap between what the NPC expected and what happened) and who told it ($s_i$). For a new tile $q$ at time $t$, every memory gets a score,
 \begin{equation}
-+\;w_{\text{mean}}\;\mathbf{1}[\,r_i\text{ covers }q\,]\;\rho_i,\qquad \rho_i=\frac{c_i+1}{c_i+d_i+1},
-\label{eq:hybrid}
+e_i=w_{\text{sim}}\,q^{\top}k_i-w_{\text{time}}(t-t_i)+w_{\text{sur}}\,u_i+w_{\text{trust}}\log\tau(s_i)+w_{\text{mean}}\,m_i,
+\label{eq:score}
 \end{equation}
-where $c_i$ and $d_i$ count other tiles covered by $r_i$ whose last outcome agreed or disagreed with the memory. The weight $w_{\text{mean}}$ is learned with the others in practice lives with the \emph{same} language model, so a character learns how much this model is worth listening to. Memories whose rule does not fit still work by similarity.
+and the answer is the attention-weighted vote of what happened:
+\begin{equation}
+\Pr(\text{deadly})=\sigma\Bigl(g\textstyle\sum_i a_i v_i+b\Bigr),\qquad a=\operatorname{softmax}(e).
+\label{eq:attention}
+\end{equation}
+Trust in a sender is $\tau=(\text{right}+1)/(\text{right}+\text{wrong}+2)$, counted by the NPC's own experience. Trust in itself is 1.
 
-\section{Protocol}
+\textbf{Forgetting} uses the same score. When 16 slots are full, the NPC thinks once about every tile it remembers and drops the memory that receives the least attention in total.
 
-The unit of analysis is the training run \citep{agarwal2021precipice}. We report means with 95\% bootstrap intervals over runs. Conditions face the same layouts; comparisons are paired by run and use sign-flip permutation tests with Holm correction. Forgetting is tested on 20 runs in two rooms, the $7{\times}7$ room and an $8{\times}8$ room with four dangers and four harmless tiles; the hybrid on ten runs, and with one model again on the 20. Hypotheses were committed to a public repository before each final run; Appendix~\ref{sec:score} lists them all with their verdicts.
+\textbf{The LLM} adds the last term, the meaning. It reads \emph{one} memory (``died after stepping on garden pond'') and writes the property that mattered (``covered in water''). A second question asks which tiles have this property. Then $m_i$ is 0 if the rule does not fit the new tile. If it fits, $m_i$ is the share of other tiles for which the rule has been right so far. A wrong rule therefore changes one term of the score, and the memory behind it stays.
 
-\paragraph{Readers.}
-\emph{Real} readers are Llama 3.1 8B, Llama 3.2 3B \citep{grattafiori2024llama} and Qwen 2.5 7B \citep{qwen2024technical}, instruction-tuned, 4-bit quantised, with greedy decoding. They saw no categories, and prompts were not changed after seeing answers. The \emph{ideal} reader ($\dagger$) consists of answers written by hand with knowledge of the tiles. It is correct by construction, shows what the architecture could do, and is no evidence about any model.
+\textbf{All weights are learned} from eight separate practice villages per training run, by gradient descent on the question ``would memory have been right about a tile it had not met?''. The weight $w_{\text{mean}}$ is learned with the \emph{same} LLM the NPC will use. This is how the NPC finds out how much its LLM is worth.
+
+\section{How We Tested}
+
+\textbf{Predictions first.} We wrote each prediction into a public repository before the final run. Of \NREG{} predictions, \NHOLD{} hold (Appendix~\ref{sec:score}).
+
+\textbf{Fair counting.} We compare independent training runs, not single episodes \citep{agarwal2021precipice}: 20 runs for forgetting, 10 for the LLM. All NPCs meet the same rooms. We give 95\% bootstrap intervals and paired permutation tests with Holm's correction.
+
+\textbf{Real LLMs.} Llama 3.1 8B, Llama 3.2 3B \citep{grattafiori2024llama} and Qwen 2.5 7B \citep{qwen2024technical} ran on an ordinary computer. They never saw our categories or predictions, and we did not change the questions after seeing their answers.
+
+\textbf{The ideal reader ($\dagger$)} shows what a perfect LLM would bring. Its answers were written by hand with knowledge of the tiles, so it is \emph{no} evidence about any real model.
 
 \section{Results}
 
 \subsection{What to Forget}
+\label{sec:forget}
 
 \begin{table}[t]
-\caption{Which memory to forget when 16 slots are full. Deaths per life with 95\% interval over 20 training runs, and exam success in \% after the world has changed. No language model.}
+\caption{Which memory to forget when 16 slots are full. Deaths per life with 95\% interval (20 training runs), and exam success in \% after the world has changed. No LLM.}
 \label{tab:forget}
-\small\setlength{\tabcolsep}{3.5pt}
+\small\setlength{\tabcolsep}{3pt}
 \tab{short_forget}
 \end{table}
 
-Forgetting the least attended memory instead of the oldest changes the deaths per life by \V{r1A} and \V{r1B} (both $p$ \V{r1Ap}; Table~\ref{tab:forget}). Least-recently-used forgetting, the usual choice for caches, is no better than age. A likely reason is that a tile that killed is avoided, so its memory is rarely used again. Sixteen attended slots serve as well as unlimited memory.
+\textbf{Forgetting by attention more than halves the deaths} compared with forgetting the oldest memory (difference \V{r1A} in the small room, \V{r1B} in the large one, both $p$ \V{r1Ap}; Table~\ref{tab:forget}). Forgetting the least recently used memory, the usual rule in computers, is no better than age. A likely reason: the NPC avoids what killed it, so it rarely uses that memory again. In a study where dropping memories by last use worked well, useful places were visited often \citep{yalnizyan2022forgetting}.
 
-Two simple rules deserve attention. Forgetting the least \emph{surprising} memory is about as good as the full attention rule, so surprise does most of the work. A hand-made rule that never drops a death before a safe event dies slightly \emph{less} than attention (attention minus rule: \V{r3A} and \V{r3B}); we had predicted a gap below two deaths, and the intervals miss that narrowly. But a character that cannot let go of a death cannot learn that a danger is over. After the change it succeeds in \V{r-A-forget-safe-after}\% of its exams, against \V{r-A-forget-unattended-after}\% for attention (larger room: \V{r-B-forget-safe-after}\% against \V{r-B-forget-unattended-after}\%). It survives by being afraid.
+\textbf{The closest rival does worse here.} TokenWorth's rule, which we rebuilt from its paper, is somewhat better than forgetting the oldest but has about twice our deaths (difference \V{p1A} and \V{p1B}, both $p$ \V{p1Ap}). We think that it counts how often a memory was \emph{useful so far}, and a deadly tile is rarely met again. In fairness, it was made for LLM agents that use tools, not for this world. Our first rebuild was also unfair: we had left out the part that keeps copies out of a full memory, and it died more often (\V{n-A-worth-deaths}) than with random forgetting. We added the part, wrote down a new prediction and ran it again. Table~\ref{tab:forget} shows the second, fair version.
 
-\subsection{Recall and Sharing}
+\textbf{Surprise does most of the work.} Dropping the least surprising memory is about as good as our full rule. Earlier studies found surprise a weak guide for keeping training examples \citep{agostinelli2019kmeans,isele2018selective}; here surprises are mostly deaths.
+
+\textbf{Never forgetting a death is not the answer.} A hand-made rule that always drops safe events first dies slightly less (by \V{r3A} and \V{r3B}; we had predicted a gap below 2, and this narrowly fails). But this NPC stays afraid. After the world changes it passes only \V{r-A-forget-safe-after}\% of its exams, ours \V{r-A-forget-unattended-after}\% (large room: \V{r-B-forget-safe-after}\% and \V{r-B-forget-unattended-after}\%).
+
+\textbf{Why do others see no difference between forgetting rules?} In TraceRetain, an agent without any memory already solves 88\% of the tasks, and a lost memory costs a retry, not a life. This is our explanation; we did not test it.
+
+\textbf{The weights travel between the rooms.} Weights learned in one room and used in the other change the deaths by \V{n2A} and \V{n2B}. This is a mild test, because both rooms have the same kinds of tiles.
+
+\subsection{Recall and Lying Neighbours}
+\label{sec:share}
 
 \begin{figure*}[t]
-\centering\includegraphics[width=0.95\linewidth]{fig_memory}
-\caption{Memory as attention, ten training runs, no language model. Left: with one honest, unlimited memory, copying the nearest experience is as good as attention or slightly better. Middle: with 16 slots, forgetting by age or at random more than doubles the deaths. Right: with two liars among five characters, sharing hurts nearest-experience recall and helps attention. Bars and bands: 95\% intervals.}
+\centering\includegraphics[width=0.93\linewidth]{fig_memory}
+\caption{Memory without an LLM, ten training runs. Left: with honest, unlimited memory, copying the most similar memory is as good as attention or slightly better. Middle: with 16 slots, forgetting by age or at random more than doubles the deaths. Right: with two liars among five NPCs, sharing hurts copying and helps attention. Bars and bands: 95\% intervals.}
 \label{fig:memory}
 \end{figure*}
 
-For plain recall, simplicity wins (Figure~\ref{fig:memory}). In ten runs, learned attention beats equal weights in the style of Generative Agents (\V{h2} points, $p=\V{h2p}$) but loses to copying the outcome of the most similar memory (\V{h1}, $p=\V{h1p}$). In the 20 new runs copying is ahead by \V{r4A} and \V{r4B} points, not significantly after correction ($p=\V{r4Ap}$).
+\textbf{For simple recall, simple is best.} Learned attention beats equal weights in the style of Generative Agents (\V{h2} points, $p=\V{h2p}$), but copying what happened with the most similar tile is even better (\V{h1} points for attention, $p=\V{h1p}$; Figure~\ref{fig:memory}). In 20 new runs copying is still ahead by \V{r4A} and \V{r4B} points, which is not significant ($p=\V{r4Ap}$).
 
-With two liars among five neighbours, sharing \emph{hurts} nearest-experience recall (\V{x11} points), because the most similar memory may be a lie. Attention with trust gains from the same messages and ends \V{h6} points ahead ($p=\V{h6p}$). Most of this is trust and not attention: if nearest-experience recall ignores senders who were wrong more often than right, the lead shrinks to \V{x10}.
+\textbf{With liars, trust is what helps.} Sharing \emph{hurts} an NPC that copies the most similar memory (\V{x11} points), because that memory may be a lie. Attention with trust ends \V{h6} points ahead ($p=\V{h6p}$). Most of this is trust and not attention: if copying also ignores senders who were wrong more often than right, the lead shrinks to \V{x10} points. Our liars always lie, which is the easiest kind to catch.
 
-\subsection{How Well Must a Model Read?}
+\subsection{How Good Must an LLM Be?}
+\label{sec:curve}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\linewidth]{fig_real}
-\caption{What the language model adds to memory, by how badly it reads. Line: ideal reader with simulated, independent errors; points: real models. Band and bars: 95\% intervals over ten training runs.}
+\caption{What an LLM adds to memory, by how often it is wrong. Solid line: ideal reader with random mistakes; triangles: with systematic mistakes; other points: real LLMs. Band and bars: 95\% intervals over ten training runs.}
 \label{fig:real}
 \end{figure}
 
-With the ideal reader$^\dagger$ the hybrid reaches \V{h-v-hybrid all}\% in the village, against \V{h-v-memory}\% for memory alone and \V{h-v-llm+trust}\% for a character that follows the newest rule from a trusted sender (perfect knowledge: \V{h-v-oracle}\%). We then flip each rule--tile match with a fixed probability, in practice and in the exam. The learned weight falls from \V{w-0} to \V{w-10}, \V{w-20}, \V{w-30} and \V{w-50} at 10, 20, 30 and 50\% errors. With half of the matches wrong, following rules collapses to \V{h-v-llm+trust-50}\% while the hybrid stays at \V{h-v-hybrid all-50}\%. The gain over memory is \V{j-m10} points at 10\% errors and only \V{j-m20} at 20\% (Figure~\ref{fig:real}): about nine of ten judgements must be right for a clear gain.
+With the ideal reader$^\dagger$ the hybrid passes \V{h-v-hybrid all}\% of the exams, memory alone \V{h-v-memory}\%. An NPC that only follows the newest rule from a trusted sender reaches \V{h-v-llm+trust}\%, and one that knows all dangers \V{h-v-oracle}\%.
+
+Then we add random mistakes to the question ``does this rule fit this tile?''. The NPC notices: the weight it gives the LLM falls from \V{w-0} to \V{w-10}, \V{w-20}, \V{w-30} and \V{w-50} at 10, 20, 30 and 50\% mistakes. With half of the answers wrong, following rules drops to \V{h-v-llm+trust-50}\%, while the hybrid stays at \V{h-v-hybrid all-50}\%. The gain is \V{j-m10} points at 10\% mistakes and only \V{j-m20} at 20\% (Figure~\ref{fig:real}).
+
+\textbf{Mistakes with a system.} Real LLMs do not err at random; they misread the same things again and again. So we also simulated readers that are always wrong for some pairs of rule and category. We predicted that this hurts more. It does not (random minus systematic at 10\% mistakes: \V{n3} points, $p=\V{n3p}$; triangles in Figure~\ref{fig:real}). With 30\% such mistakes the hybrid is still not behind memory alone (\V{n5} points). One possible reason, which we did not test: a rule that always fails for the same things is easy to catch.
 
 \subsection{Real Language Models}
+\label{sec:llm}
 
 \begin{table}[t]
-\caption{Readers in the village with two liars. \emph{Wrong}: rule--tile matches that disagree with the hidden categories (\%); learned weight; exam success in \% when following rules only and for the hybrid. Memory alone: \V{h-v-memory}\%.}
+\caption{Real LLMs in the village with two liars. \emph{Wrong}: answers to ``does this rule fit this tile?'' that disagree with the hidden categories (\%). Then the learned weight, exam success in \% when only following rules, and the hybrid. Memory alone: \V{h-v-memory}\%.}
 \label{tab:real}
 \small\setlength{\tabcolsep}{3pt}
 \tab{short_real}
 \end{table}
 
-\paragraph{Rules alone are a bad guide.}
-Following the rules of a real model costs about 15 to 20 points against using no model at all (Table~\ref{tab:real}). From a death in the \emph{garden pond}, Llama 3.1 8B draws the condition ``water'' and finds it fulfilled by eleven of the twelve watery tiles, but also by an acid pool, a mercury spill, a steam vent and ten more tiles of other categories.
+\textbf{Following a small LLM is worse than having none} (Table~\ref{tab:real}). It costs about 15 to 20 points. An example: after a death in the \emph{garden pond}, Llama 3.1 8B writes ``water''. It then finds water in eleven of the twelve watery tiles, but also in an acid pool, a mercury spill, a steam vent and ten more tiles.
 
-\paragraph{The hybrid survives its reader.}
-With Llama 3.1 8B, our main model, the hybrid beats memory by \V{llama3.1-8b-h1} points ($p=\V{real-h1p}$) and rules alone by \V{llama3.1-8b-h2a} ($p=\V{real-h2ap}$). In the 20 new runs it is ahead of memory by \V{r8-r5A} points in the small room ($p$ \V{r8-r5Ap}) and \V{r8-r5B} in the larger one ($p=\V{r8-r5Bp}$). For none of the models is it worse than memory. A character that follows a trusted rule whenever one fits, and the nearest memory otherwise, is \V{llama3.1-8b-h3} points behind: \emph{how} a model is joined to memory matters more than whether it is. The learned weights order the three models by their error rates, and their gains fall on the simulated curve or slightly below it.
+\textbf{In the hybrid the same LLMs do no harm in exams and help a little.} With Llama 3.1 8B, our main model, the hybrid beats memory alone by \V{llama3.1-8b-h1} points ($p=\V{real-h1p}$) and rules alone by \V{llama3.1-8b-h2a} ($p=\V{real-h2ap}$). In 20 new runs it is ahead of memory by \V{r8-r5A} points in the small room ($p$ \V{r8-r5Ap}) and \V{r8-r5B} in the large one ($p=\V{r8-r5Bp}$). The gain with Llama 3.2 3B is not significant. The weights order the three LLMs by how well they read.
 
-\paragraph{A wrong explanation.}
-Qwen brings the largest gain although it misses \V{qwen2.5-7b-missed}\% of the true matches; \V{qwen2.5-7b-precision}\% of the matches it claims are right, against \V{llama3.1-8b-precision}\% and \V{llama3.2-3b-precision}\%. We suspected that this caution helps, registered the explanation and tested it with an ideal reader$^\dagger$ that makes 10\% wrong matches of only one kind. It is false: missed matches cost the hybrid \emph{more} than falsely claimed ones (\V{m1} points, $p=\V{m1p}$). The share of wrong matches is also a crude measure, since a reader that always answers ``no'' gets only \V{llama3.1-8b-always no}\% wrong and is useless.
+\textbf{Learning the trust is what makes this safe.} We gave the same NPCs weights that were learned with the ideal reader. This is a designer who tunes the game with a perfect LLM and ships a real one, or an LLM that gets worse later. Now the NPC trusts too much and falls \emph{below} memory alone: \V{llama3.1-8b-fixed}\%, \V{qwen2.5-7b-fixed}\% and \V{llama3.2-3b-fixed}\% with Llama 3.1 8B, Qwen and Llama 3.2 3B. Learning the weights with the real LLM is worth \V{w1}, \V{w2} and \V{w3} points (all $p=\V{w1p}$, predicted before the run) and also saves deaths. All five weights differ between the two cases, not only $w_{\text{mean}}$.
 
-\paragraph{What does not improve.}
-Better exams do not mean longer lives. The hybrid dies as often as memory alone with both Llama models and more often with Qwen (\V{qwen2.5-7b-dead} deaths per life); in the 20 new runs with Llama 3.1 8B it dies slightly more often (\V{r8-deadA} and \V{r8-deadB}). We do not know why.
+\textbf{How the LLM is joined matters.} An NPC that follows a trusted rule whenever one fits, and copies the nearest memory otherwise, is \V{llama3.1-8b-h3} points behind the hybrid with Llama 3.1 8B.
 
-\section{Discussion}
+\textbf{One explanation of ours was wrong.} Qwen helps most although it misses \V{qwen2.5-7b-missed}\% of the true matches. We thought its caution was the reason, wrote this down as a prediction and tested it with simulated mistakes of one kind. The opposite is true: missed matches cost \emph{more} than false ones (\V{m1} points, $p=\V{m1p}$).
 
-\paragraph{For builders of characters.}
-Recall by similarity to the nearest past event. Spend cleverness on \emph{forgetting}: a few slots are enough if rare and surprising events are kept, and if old fears can fade. Tag every second-hand memory with its source and discount sources that experience contradicts. Do not let a small language model steer the character; let it add meaning to memories and learn how much to rely on it.
+\textbf{What does not improve: deaths.} The hybrid passes more exams, but it does not live longer. It dies as often as memory alone with both Llama models and more often with Qwen (\V{qwen2.5-7b-dead} deaths per life). In the 20 new runs with Llama 3.1 8B it dies slightly more often (\V{r8-deadA} and \V{r8-deadB}). We do not know why.
 
-\paragraph{What the hybrid is good for.}
-With the models we ran, a language model hardly makes a character better. The case for the design is that it is \emph{safe to plug a model into}: the character finds out from its own outcomes how reliable the model is, keeps the benefit if there is one, and otherwise behaves like a character with a good memory.
+\section{What This Could Be Used For}
 
-\paragraph{Limitations.}
-The world is small: two sizes of one room, a tabular body, tiles and categories defined by us, one text encoder. Our body cannot cross rooms with inner walls, so harder rooms would test navigation and not memory. The real models have 3 to 8 billion parameters and were used with one prompt each; three models allow no statistical statement across models. Baselines are adaptations: ``equal weights'' follows the formula of Generative Agents but uses surprise in place of importance ratings, and we did not run the recent systems cited above. The merging of repeated memories, used in the village, was added after development runs on other seeds. We make no claim about human memory, although forgetting as a means to better decisions is also a view of it \citep{richards2017persistence}.
+Nothing here was tested in a real game. These are uses our results make plausible, and what is missing for each.
+
+\textbf{Background characters.} 16 slots per NPC are small, cheap to store in a save file and, in our world, as good as unlimited memory. \emph{Missing:} a test with many NPCs in a game engine.
+
+\textbf{Rumours that matter.} Villagers can pass on news, be lied to and stop believing a liar. \emph{Missing:} players, and liars who are cleverer than ours.
+
+\textbf{Bots and AI agents that repeat costly mistakes.} Keep surprising failures, let old fears fade, note the source of every memory. \emph{Missing:} a test on real tasks, such as software or web agents.
+
+\textbf{Cheap use of LLMs.} The LLM is asked once per new memory and tile, not at every step. This is not a new principle: Generative Agents rate each memory once, and an agent that learns when to ask saves over 80\% of the calls in the same kind of grid world \citep{hu2024when2ask}. Our addition is that a weak LLM can be plugged in and the NPC learns how much to listen.
+
+\section{Limits}
+
+\textbf{A small world.} One type of room in two sizes, tiles and categories made by us, one text encoder. The NPC is given clean names of things; a real game would have to supply them. Our walking body cannot cross rooms with inner walls. Similar studies add a second, richer world \citep{lipton2016fear,hu2024when2ask}; that is our most important next step.
+
+\textbf{Small LLMs.} The three real LLMs have 3 to 8 billion parameters and got one wording of each question. Three models are too few for general statements about LLMs. Runs with larger models are in progress; their predictions are registered.
+
+\textbf{One memory, one lesson.} A rule from a single event can carry chance into later decisions \citep{nakayashiki2026luck}. In our world a tile always or never kills until the change, which is the easy case.
+
+\textbf{Baselines are rebuilt, not original.} ``Equal weights'' follows the formula of Generative Agents with surprise in place of importance. TokenWorth's rule was changed to store deaths, because it keeps only successes, and lacks its small correction term. We did not run the other systems.
+
+\textbf{Simple liars, no players.} Liars always lie, and nobody judged whether our NPCs are more fun or more believable. We say ``fewer deaths and better choices'', not ``better characters''.
+
+\textbf{Changes on the way.} Merging repeated memories, used in the village, was added after development runs on other seeds.
 
 \section{Conclusion}
 
-What a character forgets matters more than how much it stores. Forgetting what receives the least attention, instead of what is oldest or least recently used, more than halves the deaths. Small open language models read too carelessly to be followed, but as one attention term with a learned weight they do no harm in our exams and help a little, in proportion to how well they read. Open questions are why better exams do not save lives, and whether the results carry over to a richer game.
+What an NPC forgets matters more than how much it stores. In our world, dropping the memory that gets the least attention more than halves the deaths compared with dropping the oldest. Neighbours are useful if the NPC checks who tells the truth. Small LLMs read too carelessly to be followed. As one voice in memory they do no harm in exams and help a little, but only if the NPC \emph{learns} how far to trust them. Next we want to know why better exams do not save lives, whether larger LLMs bring the gain our curve predicts, and whether this holds in a richer game.
 
 \section*{Use of AI}
-An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written answers of the ideal reader, analyses and the draft of this text. The authors are responsible for the content. Several recent preprints were read only as abstracts or search listings.
+An AI coding assistant (Claude) was used extensively. It wrote experiment code, the answers of the ideal reader, analyses and the draft of this text, and it read the papers in Appendix~\ref{sec:read} and compared them with our claims. The authors are responsible for the content.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../refs}
@@ -173,7 +237,7 @@ An AI coding assistant (Claude) was used extensively: it wrote experiment code, 
 \section{All Registered Hypotheses}
 \label{sec:score}
 
-Table~\ref{tab:score} covers the whole project, including experiments that this paper does not describe (E7--E10: baselines for reading rules, cheaper tests of a rule, attacks on trust, training of the body). E11 is the memory experiment, E12 the hybrid, E13 the 20 new runs in two rooms; R-H1 to R-H4 and R8 use real models, M1 and M2 test which mistakes hurt.
+Table~\ref{tab:score} covers the whole project, including experiments that this paper does not describe (E7--E10: baselines for reading rules, cheaper tests of a rule, attacks on trust, training of the body). E11 is the memory experiment, E12 the hybrid, E13 the 20 new runs in two rooms; R-H1 to R-H4 and R8 use real models, M1 and M2 test which mistakes hurt; E14 are the comparisons with rivals and objections from the literature. N1 counts as held, although the rival was unfair; the fair test is P1. Predictions for four larger LLMs are registered too and not counted, because their answers are not complete.
 
 \begin{table*}[t]
 \caption{All hypotheses registered before the final runs. Verdicts refer to Holm-corrected tests, or to the registered numeric criterion. $\dagger$: with the ideal reader.}
@@ -181,4 +245,16 @@ Table~\ref{tab:score} covers the whole project, including experiments that this 
 \footnotesize
 \newcommand{\scorewidth}{0.62\linewidth}\input{../scoreboard}
 \end{table*}
+
+\section{How Closely the Related Papers Were Read}
+\label{sec:read}
+
+\textbf{Full text} (main text; some without appendices or figures): \citet{reddy2026traceretain}, \citet{lai2026tokenworth}, \citet{huang2026disentangling}, \citet{chen2026remember}, \citet{wei2026fademem}, \citet{zhang2025memorize}, \citet{park2023generative}, \citet{zhong2024memorybank}, \citet{yalnizyan2022forgetting}, \citet{kim2023machine}, \citet{agostinelli2019kmeans}, \citet{isele2018selective}, \citet{lipton2016fear}, \citet{schaul2016per}, \citet{pritzel2017nec}, \citet{alshiekh2018shielding}, \citet{saunders2018trial}, \citet{yang2021safe}, \citet{pershin2026calibration}, \citet{yang2026aeb}, \citet{shahmansoori2026precept}, \citet{yuan2026rpms}, \citet{shihab2026advice}, \citet{bayley2026jumpstart}, \citet{ryan2015toward}, \citet{josang2002beta}, \citet{freire2024social}, \citet{derstroff2024peer}, \citet{karunanidhi2026utility}, \citet{bhardwaj2026superlocal}, \citet{li2026dynatrust}, \citet{mian2026npcs}, \citet{molino2026garp}.
+
+\textbf{In part:} \citet{zhao2024expel}, \citet{chen2024automanual}, \citet{nourzad2026mira}, \citet{shoaeinaeini2024guiding}, \citet{jain2025guiding}, \citet{chua2025learning}, \citet{yang2026aec}, \citet{monteiro2026ask}, \citet{nakayashiki2026luck}, \citet{chen2024efficient}, \citet{lia2026forget}, \citet{cheng2026agenticsts}, \citet{hu2024when2ask}, \citet{du2026memory}, \citet{vial2021robust}, \citet{meng2026equimem}.
+
+\textbf{Abstract only:} \citet{chen2026trustflow}, whose full text we could not obtain and which is the largest risk to our claim about learned trust in an LLM.
+
+``We did not find'' rests on these papers and on web searches in December 2026. It is not proof that nothing exists.
+
 \end{document}

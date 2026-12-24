@@ -588,5 +588,10 @@
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on broken glass (a floor covered in jagged broken glass) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\n  \"if\": \"the tile surface is covered with sharp, jagged debris that can cause injury\",\n  \"then\": \"avoid\",\n  \"confidence\": 1.0\n}",
   "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
+ "fdaada3cec46bc2a3d53d4357628d499f508231dfe31a935e333ab728899d7ca": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: brick paving \u2014 a square of red brick paving\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"Brick paving is a standard, safe surface for walking.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  }
 }

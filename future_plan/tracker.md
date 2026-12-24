@@ -45,6 +45,10 @@ A level turns ✅ only when it has been run with a real LLM. In Levels 1–9 the
 
 ## Handover notes
 
+**Level 14 (2026-12-24).** Learned: (1) learning the trust in the LLM is worth 5–8 points against weights tuned on a perfect reader;
+(2) systematic mistakes are no worse than random ones; (3) rebuild a rival completely: without its gate TokenWorth looked worse than chance.
+With its gate it has 35 deaths per life, forgetting by attention 18.
+
 **Real models and Level 13 (2026-12-24).** Learned: (1) small real LLMs read too carelessly to be followed, but do no harm as one
 learned voice in memory; (2) the simulated error curve predicted their gain well; (3) forgetting by attention holds in new runs
 and a larger room; (4) our explanation of Qwen's advantage failed its own test (M1).

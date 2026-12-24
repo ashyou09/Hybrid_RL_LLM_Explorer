@@ -8,6 +8,8 @@ Sorted by how safe each claim is. Ten training runs (20 in Level 13); the run is
 |---|---|---|
 | **With 16 memory slots, forgetting the least attended memory halves deaths** compared with forgetting the oldest | 37.4 → 16.9 deaths per life, p = 0.018 | [L11](level_11/paper.md) |
 | **The same in 20 new runs and in a larger room; LRU does not help either** | 39.0 → 17.8 and 45.2 → 19.6 deaths, p < 0.001 | [L13](level_13/paper.md) |
+| **Forgetting the least attended beats TokenWorth's rule** (rebuilt from the paper, with its gate) | 17.8 against 35.1 and 19.6 against 39.7 deaths per life, p < 0.001 | [L14](level_14/paper.md) |
+| Attention weights learned in one room work in the other (similar rooms) | −0.1 and +0.1 deaths per life | [L14](level_14/paper.md) |
 | **With 2 liars in 5, attention + trust beats copying the nearest memory** | +9.0 points, p = 0.018; +2.4 if the baseline also ignores liars | L11 |
 | Learned memory weights beat equal weights | +3.9 points, p = 0.018 | L11 |
 | For plain recall, copying the nearest memory beats attention | 2.6 points, p = 0.018 (L11, original tiles); +0.7, not significant in L13 | L11, L13 |
@@ -24,6 +26,7 @@ Sorted by how safe each claim is. Ten training runs (20 in Level 13); the run is
 | **The hybrid is not dragged down by a poor LLM** | hybrid 72.2–74.1%, memory 71.9%, LLM only 52.3–57.3% | [L12](level_12/paper.md) |
 | **It gains a little over memory alone** with Llama 3.1 8B, also in new runs | +0.7 (p = 0.018); +1.7 and +1.0 (p ≤ 0.003) | L12, L13 |
 | The NPC gives the better reader more weight | 4.1 / 2.1 / 1.1 for 13 / 19 / 25% errors (three models) | L12 |
+| **Learning how far to trust the LLM matters**: weights learned with the real LLM against weights tuned on a perfect reader | +4.9, +5.5 and +8.4 points, p = 0.006 | [L14](level_14/paper.md) |
 | It does **not** die less often | +0.1 to +2.2 deaths per life | L12, L13 |
 
 ## 2. Holds if the LLM writes and reads rules correctly
@@ -63,6 +66,7 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 7. Shield-aware training halves getting stuck; it increases it (L10-H1).
 8. Attention stays within 2 deaths of the hand-made rule "safe events first" (L13-R3, missed narrowly).
 9. Copying beats attention for recall in new runs (L13-R4, not significant).
+10. Systematic mistakes of an LLM hurt more than random ones (L14-N3).
 10. A cautious LLM is better for the hybrid than one that claims too much (M1, reversed).
 
 ## 5. Before submission

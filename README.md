@@ -20,9 +20,9 @@ pinned: false
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Environment](https://img.shields.io/badge/env-MiniGrid-green)
 ![Experiments](https://img.shields.io/badge/experiments-13%20of%2013%20run-brightgreen)
-![Hypotheses](https://img.shields.io/badge/predictions-33%20of%2045%20held-orange)
+![Hypotheses](https://img.shields.io/badge/predictions-41%20of%2054%20held-orange)
 
-📄 [**Full paper**](paper/main.pdf) · 📄 [**Short paper, 6 pages**](paper/short/main.pdf) · 🧪 [**Try it in the browser**](https://huggingface.co/spaces/ashyou09/hybrid-rl-llm-explorer)
+📄 [**Full paper**](paper/main.pdf) · 📄 [**Short paper, simple English, 7 pages**](paper/short/main.pdf) · 🧪 [**Try it in the browser**](https://huggingface.co/spaces/ashyou09/hybrid-rl-llm-explorer)
 
 [In 30 seconds](#-in-30-seconds) · [Gaps we fill](#-which-gaps-we-fill) · [How it works](#%EF%B8%8F-how-it-works) · [Results](#-results) · [What we learned](#-what-we-learned) · [What is left](#-what-is-left) · [Run it](#%EF%B8%8F-run-it-yourself)
 
@@ -76,20 +76,22 @@ supplies outcomes; a memory weighs events by similarity, age, surprise and trust
 with a learned weight. With 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from
 39.0 to 17.8 in 20 training runs, and from 45.2 to 19.6 in a larger room. Acting on the rules of three small open LLMs gives
 52–57% success, memory alone 71.9%, the hybrid 72–74%. The hybrid is not dragged down by a poor LLM and listens more to a
-better one, but its gain is small and it does not die less often.
+better one. This learning matters: with weights tuned for a perfect LLM, the same NPCs fall to 64–69%, below having no LLM. But the gain over
+memory alone is small, and the hybrid does not die less often.
 
 ## 🧩 Which gaps we fill
 
 | What earlier work does | What was missing | What we do about it |
 |---|---|---|
-| Learns memory weights and forgetting, and tests them on **questions and chats** ([Learn to Memorize](https://arxiv.org/abs/2508.16629), [FadeMem](https://arxiv.org/abs/2601.18642)) | What does forgetting cost an agent that can **die**? We found no comparison | Compare seven ways to forget, in **deaths per life**, over 20 training runs and two rooms |
-| Combines rules and memories, with a **fixed** order or exact matching ([RPMS](https://arxiv.org/abs/2603.17831), [PRECEPT](https://arxiv.org/abs/2603.09641)) | How far should an NPC trust **its own** LLM? | The LLM is one voice in memory, with a weight **learned from what really happened** |
-| Shows that LLMs help, using one good model | How well must an LLM read before it helps? | A **curve** from simulated mistakes, checked with three real models that had never seen our tiles |
-| Stores what others say **without checks** ([Generative Agents](https://doi.org/10.1145/3586183.3606763)) | What if neighbours lie? | Liars in every village; compare trusting the **sender** with testing the **claim** |
-| Judges game characters by how **believable** they look | What is each part of a memory worth? | Switch parts off one by one, against simple baselines, with predictions written down first |
+| Compares ways to forget by **task success**, game reward or answers to questions ([TraceRetain](https://arxiv.org/abs/2606.29178), [Yalnizyan-Carson & Richards](https://doi.org/10.3389/fncom.2022.757244), [FadeMem](https://arxiv.org/abs/2601.18642)) | What does forgetting cost an agent that can **die**? We found no such comparison for a small memory used while acting | Compare seven ways to forget, and never forgetting, in **deaths per life**, over 20 training runs and two rooms |
+| Learns one score for recall **and** forgetting ([TokenWorth](https://arxiv.org/abs/2610.26453)) | Surprise, and trust in who told it, inside that score | We add both, and compare with TokenWorth's forgetting rule |
+| Joins rules and memories in a **fixed** order or with **equal** weights ([RPMS](https://arxiv.org/abs/2603.17831), [AEB](https://arxiv.org/abs/2612.33228)), or trusts an LLM by a set formula ([Pershin et al.](https://arxiv.org/abs/2604.14961)) | A rule from the LLM as one voice **inside** the attention over single memories | The weight of that voice is **learned from what really happened** |
+| Measures how LLM mistakes hurt in bandits ([Bayley et al.](https://arxiv.org/abs/2604.02527)) and for bought advice ([Shihab et al.](https://arxiv.org/abs/2609.29548)) | The same for rules an LLM writes from single memories | A **curve** from simulated mistakes, checked with three real models that had never seen our tiles |
+| Lets agents learn **whom to ask** ([Peer Learning](https://arxiv.org/abs/2312.09950)), or shares memories without liars ([Freire & Verschure](https://arxiv.org/abs/2412.20271)) | Learned trust in each sender **inside** the recall of shared memories | Liars in every village; compare trusting the **sender** with testing the **claim** |
 
-**Not new, and we do not claim it:** learned memory weights, forgetting by attention, NPCs that forget or lie. Full list:
-[docs/references.md](docs/references.md). We read several of the 2026 papers only as abstracts so far.
+**Not new, and we do not claim it:** learned memory weights, one score for recall and forgetting, forgetting by attention, trust from
+experience, NPCs that forget or lie. "We found no" rests on the papers we read and on web searches in December 2026; the
+[paper](paper/short/main.pdf) lists which papers were read in full. All references: [docs/references.md](docs/references.md).
 
 ## ⚙️ How it works
 
@@ -150,7 +152,8 @@ All weights are learned in separate practice lives. The same score decides what 
 <img src="docs/images/forgetting.png" width="720" alt="Deaths per life by forgetting rule: least recently used 41.4, random 39.7, oldest 39.0, unlimited 19.1, least attended 17.8, least surprising 17.5, safe events first 16.0">
 
 Forgetting by age, at random or by last use more than doubles the deaths. The hand-made rule "safe events first" dies a little less than
-ours, but it stays afraid: after the world changes it passes 62% of the exams, ours 71%.
+ours, but it stays afraid: after the world changes it passes 62% of the exams, ours 71%. The closest published method, TokenWorth, rebuilt
+from its paper, has 35 deaths per life in the same runs ([Level 14](conclusion/level_14/)). It was made for other tasks.
 
 <details>
 <summary><b>Full numbers, both rooms</b></summary>
@@ -165,6 +168,7 @@ ours, but it stays afraid: after the world changes it passes 62% of the exams, o
 | the least surprising | 17.5 [16.8, 18.2] | 19.4 [18.2, 20.4] | 70.0% |
 | **the least attended (ours)** | **17.8 [17.0, 18.6]** | **19.6 [18.3, 20.7]** | **71.2%** |
 | safe events first (hand-made rule) | 16.0 [15.4, 16.7] | 17.7 [16.6, 18.7] | 62.1% |
+| the lowest learned worth (rival [TokenWorth](https://arxiv.org/abs/2610.26453), rebuilt) | 35.1 [32.7, 37.6] | 39.7 [36.3, 42.7] | 65.2% |
 | nothing (unlimited memory) | 19.1 [18.2, 20.0] | 21.9 [20.1, 23.7] | 67.3% |
 
 20 new training runs, 95% confidence intervals. [Level 13](conclusion/level_13/) ·
@@ -177,6 +181,16 @@ ours, but it stays afraid: after the world changes it passes 62% of the exams, o
 <img src="docs/images/language_models.png" width="720" alt="Exam success: memory only 71.9%; Qwen rules 52.3%, hybrid 74.1%; Llama 3.1 8B rules 57.3%, hybrid 72.6%; Llama 3.2 3B rules 55.2%, hybrid 72.2%">
 
 Following a small LLM is worse than using none. As one voice in memory it does no harm in the exams and helps a little.
+
+**The NPC must learn how far to trust its LLM.** With weights tuned for a perfect LLM it trusts a real one too much:
+
+| LLM | Weights learned with this LLM | Weights tuned for a perfect LLM | Difference |
+|---|---|---|---|
+| Llama 3.1 8B | **72.6%** | 67.8% | **+4.9 points** (p = 0.006) |
+| Qwen 2.5 7B | **74.1%** | 68.6% | **+5.5 points** (p = 0.006) |
+| Llama 3.2 3B | **72.2%** | 63.8% | **+8.4 points** (p = 0.006) |
+
+[Level 14](conclusion/level_14/) · [all numbers](results/level_14/tables/fixed_weight.local.md)
 
 <details>
 <summary><b>Full numbers, and the repeat in 20 new runs</b></summary>
@@ -198,7 +212,7 @@ Following a small LLM is worse than using none. As one voice in memory it does n
 
 ### 3. How good must an LLM be?
 
-<img src="paper/generated/fig_real.png" width="620" alt="Gain of the hybrid over memory against the share of matches the reader gets wrong; three real models lie on or just below the simulated curve">
+<img src="paper/generated/fig_real.png" width="620" alt="Gain of the hybrid over memory against the share of matches the reader gets wrong; three real models lie on or just below the simulated curve; repeated mistakes are no worse than random ones">
 
 The line is a simulated reader whose mistakes we control. The three real models fall on it or just below it. **An LLM needs about 9 of 10
 matches right to help clearly**; ours get 75–87%. An ideal reader would bring the hybrid to 82.8%, but its answers were written by
@@ -224,7 +238,7 @@ of copying was only 0.7 points and not significant. [Level 11](conclusion/level_
 
 </details>
 
-### 5. All thirteen experiments
+### 5. All fourteen experiments
 
 <details>
 <summary><b>Open the table</b></summary>
@@ -246,6 +260,7 @@ of copying was only 0.7 points and not significant. [Level 11](conclusion/level_
 | [11](conclusion/level_11/) | Memory as attention | See 3 | ✅ no LLM |
 | [12](conclusion/level_12/) | The full hybrid | See 2 | ✅ three real LLMs |
 | [13](conclusion/level_13/) | Does it hold up in new runs and a larger room? | See 1 and 2 | ✅ no LLM, and one real LLM |
+| [14](conclusion/level_14/) | Is it better than the closest rival? Must trust be learned? | See 1 and 2 | ✅ no LLM, and three real LLMs; ✍️ simulated repeated mistakes |
 
 ✅ = final. ✍️ = the trials and statistics are real, but the LLM's answers were **written by hand** by Claude
 ([research/standin.py](research/standin.py)). They show what an LLM that understands every tile would achieve, not what a model
@@ -265,40 +280,39 @@ does.
 5. **With liars around, trust is what helps.** Most of the +9 points come from ignoring senders who were wrong before.
 6. **Small LLMs are bad guides but harmless advisers.** Following their rules costs 15–20 points. As one weighted voice in memory
    they cost nothing in the exams and add 0.3–2.2 points.
-7. **The NPC finds out how good its LLM is.** The better the model reads, the more weight it learns.
+7. **The NPC finds out how good its LLM is, and this is needed.** The better the model reads, the more weight it learns. Weights tuned
+   for a perfect LLM cost 5–8 points with a real one.
 8. **An LLM must get about 9 of 10 matches right** to help clearly. Our three models get 75–87%.
 9. **Better exams do not mean fewer deaths.** With a real LLM the hybrid dies as often as memory alone, or slightly more
    (+0.4 per life; with Qwen +2.2). We do not know why yet.
 10. **Our own explanations can be wrong.** We thought Qwen wins because it is cautious, tested it, and it was the other way round:
     at the same number of mistakes, missing a match costs more than claiming a false one (4.3 points).
 
-**Predictions:** we wrote down 45 hypotheses before the final runs. **33 held, 12 did not**, and all are in the
+**Predictions:** we wrote down 54 hypotheses before the final runs. **41 held, 13 did not**, and all are in the
 [paper](paper/main.pdf).
 
 ## 🚧 What is left
 
 | | Done | Left |
 |---|---|---|
-| **Experiments** | 13 of 13 levels built and run | — |
-| **Real LLM answers** | 2 of the 11 levels that depend on an LLM (12 and 13, the main result) | Levels 1–9 |
+| **Experiments** | 14 of 14 levels built and run | — |
+| **Real LLM answers** | 3 of the 12 levels that depend on an LLM (12, 13 and part of 14: the main result) | Levels 1–9 |
 | **Models** | three small ones (3–8 billion parameters) | four larger ones, such as gpt-oss-120b and GLM-5.3: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
-| **Paper** | full version (23 pages) and [short version](paper/short/main.pdf) (6 pages, anonymous) | read the closest papers in full, submit |
+| **Paper** | full version (25 pages) and [short version in simple English](paper/short/main.pdf) (7 pages, anonymous) | add the larger LLMs, submit |
 
 **Needed before submitting**
 
 1. **Finish the larger LLMs.** This is the most important open question: does a better reader give the clear gain our curve
    predicts? The free plan allows about 100 questions per model and day, and each model needs up to about 200; a fourth model, GLM-5.3 through OpenRouter, gets 50 per day.
-2. **Read the closest papers in full** (PRECEPT, RPMS, Chen & Cheng 2026, Zhang et al. 2025, Chua et al. 2025). So far most were
-   checked only through abstracts and search listings.
-3. **Submit.** First choice: the [ALA workshop](https://ala2027.github.io/) at AAMAS 2027 in Hanoi (papers due 24 January 2027), then
+2. **Submit.** First choice: the [ALA workshop](https://ala2027.github.io/) at AAMAS 2027 in Hanoi (papers due 24 January 2027), then
    [IEEE CoG 2027](https://cog2027.u-aizu.ac.jp/) (full papers due 1 March 2027).
 
 **Would make it stronger**
 
-4. Levels 1–9 with a real LLM (roughly 4 000 questions, about a day on a 4-core CPU).
-5. Find out why the hybrid does not die less often.
-6. A tile list written by someone who does not know our method.
-7. A richer game than one room. This needs a better walker: ours cannot cross rooms with inner walls.
+3. Levels 1–9 with a real LLM (roughly 4 000 questions, about a day on a 4-core CPU).
+4. Find out why the hybrid does not die less often.
+5. A tile list written by someone who does not know our method.
+6. A richer game than one room. This needs a better walker: ours cannot cross rooms with inner walls.
 
 Details: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 
@@ -352,7 +366,7 @@ streamlit run lab.py
 
 ```
 ├── future_plan/        The plan: 13 levels, tracker, hypotheses, decisions
-├── paper/              The paper: main.pdf (full), short/main.pdf (6 pages), script that fills in the numbers
+├── paper/              The paper: main.pdf (full), short/main.pdf (7 pages), script that fills in the numbers
 ├── conclusion/         Write-ups per level: paper.md (paper style) + explained.md (plain language)
 ├── docs/               Research idea, glossary, references, setup guide, pictures, v0 notes
 ├── research/           research code (python -m research --help)
@@ -372,7 +386,7 @@ The first version of this project (v0) is described in [docs/legacy_demo.md](doc
 | I want to… | Go to |
 |---|---|
 | read the paper | [full](paper/main.pdf) · [short](paper/short/main.pdf) |
-| read one experiment in simple words | `explained.md` in [conclusion/level_1 … level_13](conclusion/) |
+| read one experiment in simple words | `explained.md` in [conclusion/level_1 … level_14](conclusion/) |
 | know what is proven and what is not | [conclusion/evidence_map.md](conclusion/evidence_map.md) |
 | see the plan and the status | [future_plan/future.md](future_plan/future.md) · [tracker](future_plan/tracker.md) |
 
@@ -380,7 +394,7 @@ The first version of this project (v0) is described in [docs/legacy_demo.md](doc
 
 1. **Every number comes from a script in this repo**, with fixed seeds.
 2. **Predictions first**, results second.
-3. **Failures are reported too**: 12 of our 45 predictions failed.
+3. **Failures are reported too**: 13 of our 54 predictions failed.
 
 ## 📚 Cite
 

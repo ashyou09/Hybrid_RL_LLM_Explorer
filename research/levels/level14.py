@@ -118,17 +118,18 @@ def run(plan: Plan) -> dict:
               "### Registered predictions\n\n" + tt(tests | margins), "### Exploratory comparisons\n\n" + tt(extra)],
              title="Level 14 — rivals and objections from the literature")
 
-    fig, axs = axes(1, width=5.6, height=3.6)
-    base = float(np.mean(memory))
-    for i, k in enumerate(KINDS):
-        ss = [data[f"village | {k} | {r}"]["hybrid all"]["success"] for r in RATES]
-        x = [100 * r + (0.4 if i else -0.4) for r in RATES]
-        color = ("#257de0", "#c2410c")[i]
-        axs[0].plot(x, [100 * (s["mean"] - base) for s in ss], "os"[i] + "-", color=color, label=KINDS[k])
-        for a, s in zip(x, ss):
-            axs[0].plot([a, a], [100 * (c - base) for c in s["ci95"]], color=color, linewidth=1.5)
-    axs[0].axhline(0, color="#888888", linewidth=1, linestyle="--")
-    axs[0].set(xlabel="rule-tile matches the reader gets wrong (%)", ylabel="hybrid − memory only (points)", xticks=[10, 20, 30])
-    axs[0].legend(frameon=False, fontsize=9)
-    finish(fig, rep.figure("systematic"))
+    draw(extra, rep.figure("systematic"))
     return {"data": data, "tests": tests | margins}
+
+
+def draw(extra: dict, path) -> None:
+    """The paired gain over memory alone, for both kinds of mistakes."""
+    fig, axs = axes(1, width=5.6, height=3.6)
+    for (kind, label), color, mark, shift in zip(KINDS.items(), ("#257de0", "#c2410c"), "os", (-0.4, 0.4)):
+        ts = [extra[f"{r:.0%} {kind}: hybrid − memory only"] for r in RATES]
+        x, y = [r * 100 + shift for r in RATES], [t["diff"] * 100 for t in ts]
+        axs[0].errorbar(x, y, yerr=np.abs(np.array([t["ci95"] for t in ts]).T * 100 - y), fmt=mark + "-", color=color, label=label)
+    axs[0].axhline(0, color="#888888", linewidth=1, linestyle="--")
+    axs[0].set(xlabel="rule\u2013tile matches the reader gets wrong (%)", ylabel="hybrid \u2212 memory only (points)", xticks=[r * 100 for r in RATES])
+    axs[0].legend(frameon=False, fontsize=9)
+    finish(fig, path)

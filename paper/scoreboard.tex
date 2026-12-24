@@ -52,5 +52,15 @@ R-H4 & The model with fewer wrong matches gets the larger learned weight & holds
 R8 & Llama 3.1 8B, new runs, both worlds: hybrid at most 3 points behind memory alone & holds \\
 M1$^\dagger$ & 10\% wrong matches: a reader that misses hurts the hybrid less than one that claims false matches & \textbf{fails} (reversed) \\
 M2$^\dagger$ & \ldots and hurts an LLM-only NPC more & holds \\
+\midrule
+E14-N1 & Forget the least attended, not TokenWorth's lowest worth, rebuilt \emph{without} its gate (deaths) & holds, unfair \\
+E14-P1 & \ldots rebuilt \emph{with} its gate; prediction made after N1 & holds \\
+E14-N2 & Weights from the other room cost at most 2 deaths & holds \\
+E14-N3$^\dagger$ & Systematic mistakes hurt more than random ones & \textbf{fails} \\
+E14-N4$^\dagger$ & 20\% systematic mistakes: hybrid beats LLM only & holds \\
+E14-N5$^\dagger$ & 30\% systematic mistakes: hybrid at most 3 points behind memory alone & holds \\
+E14-W1 & Llama 3.1 8B: learned weight beats a fixed weight & holds \\
+E14-W2 & Qwen 2.5 7B: the same & holds \\
+E14-W3 & Llama 3.2 3B: the same & holds \\
 \bottomrule
 \end{tabular}
