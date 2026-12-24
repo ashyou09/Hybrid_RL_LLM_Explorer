@@ -68,6 +68,7 @@ class Store:
     rng: np.random.Generator = field(default_factory=np.random.default_rng)
     items: list[Memory] = field(default_factory=list)
     record: dict = field(default_factory=dict)       # sender -> [claims confirmed, claims contradicted]
+    gate: bool = False              # Level 14: a full memory only takes what TokenWorth's admission rule lets in
     worth: "Worth | None" = None                     # Level 14: the learned worth of TokenWorth, made on first use
 
     # ── trust ──────────────────────────────────────────────────
@@ -149,9 +150,23 @@ class Store:
                     m = replace(old, time=max(m.time, old.time), surprise=max(m.surprise, old.surprise), rule=old.rule or m.rule)
                     del self.items[i]
                     break
+        if self.gate and self.slots is not None and len(self.items) >= self.slots and not self._admit(m, now):
+            return
         self.items.append(m)
         if self.slots is not None and len(self.items) > self.slots:
             self.items.pop(self._least_worth(now))
+
+    def _admit(self, m: Memory, now: int) -> bool:
+        """TokenWorth's gate for a full memory (Appendix B.1): new enough, or worth more than everything stored.
+        Otherwise the event may only replace its nearest memory, if that one has proved useless."""
+        near = int(np.argmax([self.key[m.tile] @ self.key[x.tile] for x in self.items]))
+        v = (self.worth or Worth()).of(self.key, [*self.items, m], now)
+        positive = (self.worth or Worth()).positive(self.key, m, now)
+        if 1 - self.key[m.tile] @ self.key[self.items[near].tile] > 0.35 or (v[-1] > v[:-1].max() + 0.02 and positive >= 0.45):
+            return True
+        if self.items[near].utility < 0.5 and v[-1] > v[near] + 0.10:
+            self.items[near] = m
+        return False
 
     def end_round(self, now: int) -> None:
         """Called every ``EXAM_EVERY`` episodes, after sharing. The hybrid NPC reflects here (Level 12)."""
@@ -204,8 +219,9 @@ class Worth:
     worth = w · (similarity, utility, reliability, recency), averaged over the last nine situations; the memory
     with the lowest worth is forgotten. w starts at the paper's prior and is refitted during life, every 50 feedbacks:
     was the memory that decided right? All constants are the paper's. Different from the paper: deaths are stored too
-    (it stores only successes, which would leave an NPC without dangers), every event may enter a full memory, and the
-    small correction by kernel regression is left out (it added 0.8 points in the paper)."""
+    (it stores only successes, which would leave an NPC without dangers), and the
+    small correction by kernel regression is left out (it added 0.8 points in the paper).
+    The paper's rule for what may enter a full memory is ``Store.gate``."""
     PRIOR, TOP = np.array([1.0, 0.10, 0.10, 0.02]), np.array([2.0, 1.0, 1.0, 1.0])
 
     def __init__(self):
@@ -219,6 +235,10 @@ class Worth:
     def of(self, key: dict, items: list[Memory], now: int) -> np.ndarray:
         asked = np.stack([key[t] for t in self.asked or [items[-1].tile]])
         return self.traits((asked @ np.stack([key[m.tile] for m in items]).T).mean(axis=0), items, now) @ self.w
+
+    def positive(self, key: dict, m: Memory, now: int) -> float:
+        """Share of the recent situations in which ``m`` has a worth above zero."""
+        return float(np.mean([self.traits([key[t] @ key[m.tile]], [m], now)[0] @ self.w > 0 for t in self.asked or [m.tile]]))
 
     def learn(self, key: dict, tile: str, m: Memory, value: int, now: int) -> None:
         """``m`` decided about ``tile``; was it right?"""

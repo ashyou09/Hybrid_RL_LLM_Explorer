@@ -42,6 +42,7 @@ class Mind:
     episodes: int = 200
     exam: int = 30
     exam_tiles: str = TILE_SET        # catalog the exam worlds are made of
+    gate: bool = False                # Level 14: TokenWorth's rule for what may enter a full memory
 
 
 def history(rng: np.random.Generator) -> tuple[tuple, tuple]:
@@ -83,6 +84,8 @@ def live(cfg: Config, body, key: dict, weights: Weights, mind: Mind, life: int, 
     stores = [make(key, w, mind.recall, mind.slots, mind.forget, mind.merge,
                     np.random.default_rng([cfg.seed, life, i]))
               for i in range(mind.npcs)]
+    for store in stores:
+        store.gate = mind.gate
     honest = range(mind.npcs - mind.liars)
     draws = rng.random((mind.npcs, mind.episodes, 2))            # curiosity and place, equal in all conditions
     known = [t.name for t in tiles.tiles("train", tile_set=TILE_SET)]

@@ -97,6 +97,7 @@ NO_EFFORT_MODELS = ("claude-haiku-4-5", "claude-sonnet-4-5")
 # limit is reached; stop then, the disk cache lets the next run continue).
 MAX_RETRIES = 6
 MAX_WAIT_S = 90.0
+LONG_ANSWER = 6000          # tokens, for the second try after an answer was cut off
 
 
 def _retry_wait(err: "urllib.error.HTTPError", attempt: int) -> float | None:
@@ -252,10 +253,12 @@ class LLM:
         if self.provider == "openrouter" and not self.model.endswith(":free"):
             raise LLMUnavailable(f"{self.label}: only free models (names ending in :free) are used here")
         env = PROVIDERS[self.provider][1]
-        data = self._post(OPENAI_COMPATIBLE_URLS[self.provider],
-                          {"model": self.model, "temperature": 0,
-                           "messages": self._messages(prompt, system)},
-                          {"Authorization": f"Bearer {os.environ[env]}"})
+        body = {"model": self.model, "temperature": 0, "messages": self._messages(prompt, system)}
+        retry = {"max_completion_tokens": LONG_ANSWER} | ({"reasoning_effort": "low"} if "gpt-oss" in self.model else {})
+        for more in ({}, retry):
+            data = self._post(OPENAI_COMPATIBLE_URLS[self.provider], body | more, {"Authorization": f"Bearer {os.environ[env]}"})
+            if (data.get("choices") or [{}])[0].get("finish_reason") != "length":
+                break                                # otherwise cut off, often while still "thinking": ask once more
         try:                                         # OpenRouter reports some failures with HTTP 200
             text = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError):

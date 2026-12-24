@@ -237,3 +237,8 @@ Three ways: an LLM edits or deletes the rule (ExpeL, AutoManual), a counter lowe
 1. Find TrustFlow's full text (NeurIPS 2026). Then read MemRL, CoEvo-Mem and Chen et al. (EMNLP 2024).
 2. Cite 2604.14961, 2612.33228, 2603.09641, 2609.29548, 2604.02527, 2610.33029 and 2604.02226.
 3. Experiments a reviewer will ask for: systematic rule errors; fixed against learned weight; an LLM that turns bad after the weight is learned; real small LLMs writing the rules, with their error rate measured.
+
+## Added later: Chen, Zhang & Zhu 2024 (2406.12125v2) - PARTLY READ (abstract, Sections 1-3.2)
+- *Efficient Sequential Decision Making with Large Language Models*. Online model selection balances contextual-bandit algorithms and policies built from an LLM. Two ways to set the share of the LLM: fixed decay, or learned from the losses (log-barrier OMD / CORRAL update, Sec. 3.2.2) - [arXiv](https://arxiv.org/abs/2406.12125)
+- AmazonCat-13K: 0.336 against 0.054 average reward for the baselines; the LLM is called in 1.5% of the steps (Sec. 1) - [arXiv](https://arxiv.org/abs/2406.12125)
+- For us: "learning from outcomes how much to rely on an LLM" exists since 2024, as a choice between policies. No memories, no rules, no liars.

@@ -281,6 +281,11 @@ complete. All three are reported, whatever comes out.
 
 G-H1 to G-H3 are Holm-corrected together, the two rooms of G-H5 as well. G-H4 fails if one of the three models misses.
 
+**Technical change, 2026-12-24, no result computed.** gpt-oss-20b used up Groq's default limit of 2 048 tokens while still reasoning and
+returned empty answers (18 of its first 105; none of the other models'). An answer that was cut off is now requested once more with a
+limit of 6 000 tokens and, for the two gpt-oss models, which can repeat themselves without end, with their setting "low reasoning". The
+empty answers were deleted and are asked again.
+
 ## A fourth large model, through OpenRouter (added 2026-12-24)
 
 *Written before this model was shown any prompt, and before any result of the three Groq models was computed.*
@@ -337,3 +342,17 @@ after training. Village of Level 12, runs 0–9, LLM reads everything, trust in 
 | W3 | Llama 3.2 3B: the same | same |
 
 Holm-corrected together.
+
+## A fairer rival (added 2026-12-24, after the Level 14 results, before the first run)
+
+**What we saw.** In Level 14 our rebuilt TokenWorth rule had 55.6 (A) and 66.1 (B) deaths per life, more than random forgetting (39.7 and
+46.4). **Likely reason.** We had left out the paper's admission gate (Appendix B.1). It keeps near-copies out of a full memory. Without it,
+repeats of harmless tiles look useful, fill the slots and push the deaths out. So N1 beat a rival that we had weakened ourselves.
+We now add the gate with the paper's constants (novelty 0.35, write 0.02, positive share 0.45, replacement 0.10, utility 0.5) and run the
+same 20 training runs in both rooms. N1 stays reported as registered, but claims about TokenWorth will rest on this run.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| P1 | Forgetting the least attended kills less often than TokenWorth's rule with its gate (both rooms, Holm) | deaths per life |
+
+*This prediction was made knowing the result without the gate.*

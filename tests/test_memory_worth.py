@@ -60,3 +60,17 @@ def test_systematic_mistakes_hit_whole_categories_and_have_the_right_rate():
             wrong.append(flips.mean())
         assert (bad["same as heat"] == bad["rule heat"]).all()
     assert abs(np.mean(wrong) - 0.2) < 0.02
+
+
+def test_the_gate_keeps_copies_out_of_a_full_memory():
+    s = Store(KEY, Weights(), slots=2, forget="worth", gate=True)
+    s.experience("pond", 1, 0)
+    s.experience("pond", 1, 1)                                # not full yet: everything enters
+    assert len(s.items) == 2
+    s.experience("lake", 1, 2)                                # nearly the same as the pond: refused
+    assert {m.tile for m in s.items} == {"pond"}
+    s.items[int(np.argmax([KEY["lake"] @ KEY[m.tile] for m in s.items]))].utility = -2.0
+    s.experience("lake", 1, 3)                                # its nearest memory proved useless: replaced
+    assert "lake" in {m.tile for m in s.items} and len(s.items) == 2
+    s.experience("rock", 1, 4)                                # new: let in, something else is forgotten
+    assert len(s.items) == 2

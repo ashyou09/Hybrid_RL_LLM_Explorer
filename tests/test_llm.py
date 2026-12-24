@@ -153,3 +153,16 @@ def test_an_error_inside_a_200_reply_is_not_cached(tmp_path, monkeypatch):
     with pytest.raises(LLMUnavailable, match="upstream"):
         llm.complete("hi")
     assert not list(tmp_path.iterdir())
+
+
+def test_a_cut_off_answer_is_asked_again_with_more_room(tmp_path, monkeypatch):
+    from research.llm import LLM, LONG_ANSWER
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    llm, sent = LLM("groq", "m", cache_dir=tmp_path), []
+
+    def post(url, body, headers):
+        sent.append(body.get("max_completion_tokens"))
+        done = len(sent) > 1
+        return {"choices": [{"finish_reason": "stop" if done else "length", "message": {"content": "ok" if done else ""}}]}
+    monkeypatch.setattr(llm, "_post", post)
+    assert llm.complete("hi") == "ok" and sent == [None, LONG_ANSWER]

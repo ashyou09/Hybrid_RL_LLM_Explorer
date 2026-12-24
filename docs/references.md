@@ -1,8 +1,43 @@
 # References
 
 Every entry marked ✅ was looked up (title, authors, venue) on the venue's page, arXiv or DBLP on 2026-12-23.
-What was checked is the bibliographic entry and the abstract, **not** every page: read a paper before citing a
+What was checked is the bibliographic entry and the abstract, **not** every page (exceptions: next section). Read a paper before citing a
 detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
+
+## Closest papers, read closely (2026-12-24)
+
+Notes with numbers and page references: [research_notes/NPC memory closest papers](../research_notes/NPC%20memory%20closest%20papers/).
+*Full* = the whole main text, sometimes without appendices or figures.
+
+| Paper | Read | What it already shows | What we add or do differently |
+|---|---|---|---|
+| Lai et al., *Learning What to Remember* (TokenWorth), 2026 ([arXiv](https://arxiv.org/abs/2610.26453)) | full | One learned score of similarity, usefulness, reliability and age both recalls and forgets | Surprise and trust in the sender; deaths. We rebuilt its forgetting rule and compare (Level 14) |
+| Reddy, *TraceRetain*, 2026 ([arXiv](https://arxiv.org/abs/2606.29178)) | full | Compares forgetting rules by task success; almost no difference unless the memory is polluted | Deaths as the measure; an agent whose mistakes end its life |
+| Yalnizyan-Carson & Richards, 2022 ([doi](https://doi.org/10.3389/fncom.2022.757244)) | full | Forgetting improves episodic control; dropping by last use works well | In our world last use is a bad guide: dangers are avoided and not revisited |
+| Agostinelli et al., 2019 ([arXiv](https://arxiv.org/abs/1911.09560)) | full | Compares last use, reward, surprise and clusters by game reward; surprise is weak | Surprise works well when surprises are mostly deaths |
+| Isele & Cosgun, 2018 ([arXiv](https://arxiv.org/abs/1802.10269)) | full | Which experiences to keep for training; collisions count as failures | Memories recalled while acting, not a training buffer |
+| Lia & Mazumder, 2026 ([arXiv](https://arxiv.org/abs/2606.20954)) | part | Learned eviction for tool use | Deaths; own learned attention |
+| Yang et al., *AEB*, 2026 ([arXiv](https://arxiv.org/abs/2612.33228)) | full | Reliability is one of nine equal factors in finding experiences; fixed thresholds decide their influence | The weight of the LLM's rule is learned |
+| Pershin et al., 2026 ([arXiv](https://arxiv.org/abs/2604.14961)) | full | An LLM counts less the more it errs, by a set formula | Learned weight; memories instead of a bandit |
+| Chen, Zhang & Zhu, EMNLP 2024 ([arXiv](https://arxiv.org/abs/2406.12125)) | part | Learns from outcomes how often a bandit follows an LLM's policy instead of its own | We learn the weight of one rule inside the recall of memories, not which policy acts |
+| Bayley et al., 2026 ([arXiv](https://arxiv.org/abs/2604.02527)) | full | Benefit against LLM error in bandits; harm from bad advice | The same question for rules from single memories |
+| Shihab et al., 2026 ([arXiv](https://arxiv.org/abs/2609.29548)) | full | An agent that buys advice only when its own values favour it; always following a small LLM is worse than none | The LLM judges memories, not actions |
+| Monteiro et al., *When to ASK*, 2026 ([arXiv](https://arxiv.org/abs/2604.02226)) | part | Asks an LLM when the agent is unsure | Weight learned from outcomes |
+| Nakayashiki, *Lessons from Luck*, 2026 ([arXiv](https://arxiv.org/abs/2610.33029)) | part | Lessons from one lucky event mislead later decisions | A limit of our rules from single events |
+| Freire & Verschure, 2024 ([arXiv](https://arxiv.org/abs/2412.20271)) | full | Shared episodic memories help if copied exactly | Liars, and trust in each sender |
+| Derstroff et al., *Peer Learning*, 2024 ([arXiv](https://arxiv.org/abs/2312.09950)) | full | Agents learn whose advice to follow | Trust inside the recall of memories |
+| Vial et al., 2021 ([arXiv](https://arxiv.org/abs/2007.03812)) | part | Bandits block advisers whose tips fail | Same idea, for shared memories |
+| Karunanidhi, 2026 ([arXiv](https://arxiv.org/abs/2608.21230)) | full | Limits of screening poisoned agent memories | Receiver's own experience as the judge |
+| Meng et al., *EquiMem*, 2026 ([arXiv](https://arxiv.org/abs/2605.09278)) | part | Poisoned shared memory can be worse than none | We see the same for copying the nearest memory |
+| Hu et al., *When2Ask*, 2024 ([arXiv](https://arxiv.org/abs/2306.03604)) | part | Learns when to ask an LLM and saves most calls | We ask once per memory and tile |
+| Mian et al., 2026 ([doi](https://doi.org/10.1109/TG.2026.3733302)) | full | Review of 42 LLM-based NPC papers; long-term memory is the most critical open problem | We work on that problem, in a small world |
+| Du, 2026 ([arXiv](https://arxiv.org/abs/2603.07670)) | part | Survey; learned forgetting is open | The same |
+| Cheng et al., *AgenticSTS*, 2026 ([arXiv](https://arxiv.org/abs/2607.02255)) · Molino et al., *GARP*, 2026 ([arXiv](https://arxiv.org/abs/2611.11064)) | part · full | Bounded memory in a card game; generative agents inside a game engine | Real games, which we do not have yet |
+
+Also read: PRECEPT, FadeMem, Chen & Cheng, Zhang et al. 2025, Generative Agents, MemoryBank, Kim et al. 2023, Lipton et al., Schaul et al.,
+Pritzel et al., Alshiekh et al., Saunders et al., Yang et al. 2021, RPMS, Talk of the Town, SuperLocalMemory, DynaTrust (full); ExpeL,
+AutoManual, MIRA, Chua et al., Jain et al., Shoaeinaeini & Harrison, Agentic Episodic Control (part). **Abstract only: TrustFlow**, the largest open risk to
+our claim about learned trust in an LLM.
 
 ## Safe RL and shields
 
@@ -56,11 +91,11 @@ detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 
 ## Joining rules, memory and RL (Level 12)
 
-Checked through search listings of the arXiv and ACL pages, not read in full.
+First checked through search listings. The closest ones have been read since: see *Closest papers, read closely*.
 
 | Reference | What it does | Gap we address | |
 |---|---|---|---|
-| Shahmansoori, *PRECEPT*, 2026 ([arXiv](https://arxiv.org/abs/2603.09641)) | Rule retrieval, Bayesian source reliability, dropping rules that fail | **Closest work. Read in full before submitting.** Rules are matched exactly; no learned attention over episodes | ✅ |
+| Shahmansoori, *PRECEPT*, 2026 ([arXiv](https://arxiv.org/abs/2603.09641)) | Rule retrieval, Bayesian source reliability, dropping rules that fail | Read in full. Learns the reliability of two source types; the more reliable one wins. Rules are matched exactly; no learned attention over episodes | ✅ |
 | Yuan et al., *RPMS*, 2026 ([arXiv](https://arxiv.org/abs/2603.17831)) | Rules + episodic memory for LLM planners; rules win conflicts | Reliance on rules is fixed, not learned; no liars | ✅ |
 | Yang et al., *Agentic Episodic Control*, Findings of ACL 2026 ([page](https://aclanthology.org/2026.findings-acl.654/)) | LLM describes states for an episodic RL memory | No senders, no trust | ✅ |
 | Jain & Grossmann, 2025 ([arXiv](https://arxiv.org/abs/2510.08779)) | RL policy learns to use or ignore LLM hints | Same idea as our learned LLM weight, without memory or sharing | ✅ |
@@ -68,7 +103,7 @@ Checked through search listings of the arXiv and ACL pages, not read in full.
 
 ## Forgetting, characters and trust (added 2026-12-24)
 
-From the literature review ([report](../reports/NPC%20memory%20research%20gaps.md)). Checked through search listings, not read in full.
+From the literature review ([report](../reports/NPC%20memory%20research%20gaps.md)). First checked through search listings. The closest ones have been read since: see *Closest papers, read closely*.
 
 | Reference | Why it matters here |
 |---|---|
