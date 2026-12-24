@@ -1,7 +1,7 @@
 # Level 13 — Does It Hold Up?
 
 *Predictions committed before the first run: [follow_up_preregistration.md](../../future_plan/follow_up_preregistration.md).
-Tables: `results/level_13/tables/`. The village part uses hand-written Claude answers (a perfect reader by construction).*
+Tables: `results/level_13/tables/`. The village part (R5–R7) uses hand-written Claude answers, a perfect reader by construction; R8 uses a real model.*
 
 **Design.** 20 new training runs (10–29) per world, 5 lives each, exams on 42 fresh tiles. World A: the 7×7 room. World B: an 8×8
 room with 4 dangers and 4 harmless tiles. New competitors: LRU, "safe events first", majority of five, rules dropped after two failures.
@@ -17,15 +17,22 @@ room with 4 dangers and 4 harmless tiles. New competitors: LRU, "safe events fir
 | R5 hybrid − memory only | +12.1 [+11.5, +12.7] | +11.3 [+9.7, +12.8] | **holds** |
 | R6 hybrid − rules with two strikes | +6.5 [+5.9, +7.1] | +5.7 [+4.8, +6.5] | **holds** |
 | R7 hybrid − rules first, else nearest | +8.4 [+8.1, +8.8] | +7.9 [+6.9, +8.8] | **holds** |
+| R8 Llama 3.1 8B: hybrid − memory only, above −3 | +1.7 [+1.2, +2.1] | +1.0 [+0.5, +1.5], p = .003 | **holds** |
 
 p (Holm) < 0.001 where nothing else is given. The table in `results/` prints sampled p-values below 0.0005 as 0.000.
 
 **Reading.** "Safe events first" has the fewest deaths but cannot unlearn: after the change it reaches 62.1% (A) and 45.4% (B)
 success, attention 71.2% and 56.1%. Surprise alone is nearly as good as attention (0.5 and 0.7 points of success apart).
 
+**With the real model** the hybrid dies slightly more often than memory alone (+0.4 deaths per life in both worlds).
+
 **Limitations.** World B is a larger room, not a different game: the body cannot navigate harder rooms. Success in world B
 varies strongly between bodies (perfect knowledge: 70%, interval 60–78%); the comparisons are paired and unaffected.
 
 ```bash
 python -m research level 13 --provider claude-manual
+```
+
+```bash
+python -m research level 13 --provider local --model llama3.1-8b
 ```

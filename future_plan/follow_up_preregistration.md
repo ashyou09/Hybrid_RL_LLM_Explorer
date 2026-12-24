@@ -248,3 +248,9 @@ Paired sign-flip tests over 10 runs, Holm over the two.
 ```bash
 python -m research.levels.error_types
 ```
+
+# Outcome of the real-model plan (2026-12-24)
+
+Run: Level 12 with all three models, Level 13 with Llama 3.1 8B. **Not run with a real model: Levels 1–10** (Level 7 was
+started and stopped after six answers; it needs about 1 000 more, roughly five hours on this CPU). R-H1 to R-H4 and R8 hold,
+M1 fails (reversed), M2 holds. Write-up: [level_12/paper.md](../conclusion/level_12/paper.md), Section 5.

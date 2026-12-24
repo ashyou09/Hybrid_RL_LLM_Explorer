@@ -21,3 +21,6 @@ the goal in only 62% of the exams, against 71% with attention. It survives by be
 
 ## Limits
 World B is a larger room, not another game. The hybrid part uses hand-written answers.
+
+**With a real AI (Llama 3.1 8B):** the hybrid was again a little better than memory alone, by 1.7 and 1.0 points, and 13–15 points
+better than following the AI. It died slightly more often (+0.4 deaths per life).

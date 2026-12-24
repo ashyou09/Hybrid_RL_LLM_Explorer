@@ -13,13 +13,12 @@ python paper/build_tables.py --provider claude-manual
 cd paper && latexmk -pdf main.tex
 ```
 
-## After the run with a real LLM
+## Which numbers come from where
 
-1. Run Levels 1–10 and 12 with `--provider groq` ([docs/setup.md](../docs/setup.md)), then `build_tables.py --provider groq`.
-2. **Re-read every sentence marked †.** Numbers update by themselves; words such as "fails", "holds", "about ten
-   deaths", "13–16 deaths" and the scoreboard (Table 10) do not.
-3. Rewrite *The language model* (Section 3) and the first limitation: the "written by hand" warning no longer applies.
-4. Level 11 needs no LLM and does not change.
+- **Real models** (Section 8, Table 3): `results/level_12/tables/hybrid.local-*.json`, `results/level_13/tables/robustness.local-*.json`.
+- **Ideal reader**, marked †: the `*.claude-manual.json` files.
+- To add a model: run Level 12 with it, add its name to `REAL` in `build_tables.py`, and re-read Section 8. Numbers update by
+  themselves; words such as "holds" and the scoreboard (`\NREG`, `\NHOLD`) do not.
 
 ## Before submitting
 

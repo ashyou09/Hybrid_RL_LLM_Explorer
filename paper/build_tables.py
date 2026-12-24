@@ -304,6 +304,14 @@ def main() -> None:
         lo, hi = sorted(both_p, key=both_p.get)
         V[f"real-{lo.lower()}p"] = p(2 * both_p[lo])
         V[f"real-{hi.lower()}p"] = p(max(2 * both_p[lo], both_p[hi]))
+    et = get(12, "error_types")["data"]
+    for k, d in et["data"].items():
+        kind, wrong = k.split(" | ")
+        for mind in ("hybrid all", "llm+trust"):
+            V[f"e-{kind}-{float(wrong) * 100:.0f}-{mind}"] = pct(d[mind]["success"])
+    for h in ("M1", "M2"):
+        t = next(t for k, t in et["registered"].items() if k.startswith(h))
+        V[h.lower()], V[h.lower() + "p"] = diff(t), p(t["p_holm"])
     path = file(13, "robustness", "llama3.1-8b")
     if path.exists():
         r13 = json.loads(path.read_text())["data"]

@@ -1,20 +1,30 @@
 # Evidence Map: What the Paper Can Claim Today
 
-Sorted by how safe each claim is. Ten training runs everywhere; the run is the unit of analysis.
+Sorted by how safe each claim is. Ten training runs (20 in Level 13); the run is the unit of analysis.
 
 ## 1. Safe now: no LLM involved
 
 | Claim | Number | Source |
 |---|---|---|
 | **With 16 memory slots, forgetting the least attended memory halves deaths** compared with forgetting the oldest | 37.4 → 16.9 deaths per life, p = 0.018 | [L11](level_11/paper.md) |
+| **The same in 20 new runs and in a larger room; LRU does not help either** | 39.0 → 17.8 and 45.2 → 19.6 deaths, p < 0.001 | [L13](level_13/paper.md) |
 | **With 2 liars in 5, attention + trust beats copying the nearest memory** | +9.0 points, p = 0.018; +2.4 if the baseline also ignores liars | L11 |
 | Learned memory weights beat equal weights | +3.9 points, p = 0.018 | L11 |
-| For plain recall, copying the nearest memory beats attention | 2.6 points, p = 0.018 | L11 |
+| For plain recall, copying the nearest memory beats attention | 2.6 points, p = 0.018 (L11, original tiles); +0.7, not significant in L13 | L11, L13 |
 | Exact memory gives no protection on unseen hazards | 45.8% deaths, same as no shield | [L1](level_1/paper.md) |
 | Learning from deaths *and* safe crossings beats a similarity threshold on names | +24 to +28 points, p = 0.016 | [L7](level_7/paper.md) |
 | Similarity gets worse with more unrelated dangers | AUROC 0.91 → 0.82 | L7 |
 | Practising with a shield makes the body get stuck more | up to +15.9 points | [L10](level_10/paper.md) |
 | A judge with 10% wrong verdicts loses about 8 points | accuracy curve | [L4](level_4/paper.md) |
+
+## 1b. Safe now: real, blind models (Llama 3.1 8B, Qwen 2.5 7B, Llama 3.2 3B)
+
+| Claim | Number | Source |
+|---|---|---|
+| **The hybrid is not dragged down by a poor LLM** | hybrid 72.2–74.1%, memory 71.9%, LLM only 52.3–57.3% | [L12](level_12/paper.md) |
+| **It gains a little over memory alone** with Llama 3.1 8B, also in new runs | +0.7 (p = 0.018); +1.7 and +1.0 (p ≤ 0.003) | L12, L13 |
+| The NPC gives the better reader more weight | 4.1 / 2.1 / 1.1 for 13 / 19 / 25% errors (three models) | L12 |
+| It does **not** die less often | +0.1 to +2.2 deaths per life | L12, L13 |
 
 ## 2. Holds if the LLM writes and reads rules correctly
 
@@ -39,8 +49,8 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 |---|---|
 | An LLM shield avoids unseen hazards; experience overrides a wrong prior | The hand-written answers know the tiles and do this by design |
 | LLM + experience beats simple baselines in surprising worlds with ≥ 10 deaths | +6.9 and +10.7 points, exploratory, same reason |
-| Small models can replace large ones; latency | Not run |
-| A given LLM reads well enough for the hybrid to pay off | It needs about 9 of 10 rule–tile matches right (L12); not measured for any model |
+| Small models can replace large ones; latency | No large model was run |
+| A large LLM makes the hybrid clearly better | It needs about 9 of 10 rule–tile matches right; the three small models get 75–87% |
 
 ## 4. Predictions that failed (all are in the paper)
 
@@ -51,6 +61,9 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 5. Packets are 10× smaller than compressed logs (9.4×); a table of outcome counts is even smaller (L9-H4).
 6. Trust against open liars, and sleepers against trust: right direction, not significant (L9-H1, H2).
 7. Shield-aware training halves getting stuck; it increases it (L10-H1).
+8. Attention stays within 2 deaths of the hand-made rule "safe events first" (L13-R3, missed narrowly).
+9. Copying beats attention for recall in new runs (L13-R4, not significant).
+10. A cautious LLM is better for the hybrid than one that claims too much (M1, reversed).
 
 ## 5. Before submission
 

@@ -17,9 +17,10 @@ Legend: ⬜ not started · 💬 discussing · 🟨 building · ✅ done
 | 9 | Smarter Liars | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_9](../conclusion/level_9/) |
 | 10 | A Better Body | ✅ (its main hypothesis needs no LLM; it failed) | 2026-12-23 | 2026-12-23 | [conclusion/level_10](../conclusion/level_10/) |
 | 11 | **Memory as Attention** | ✅ no LLM, final | 2026-12-23 | 2026-12-23 | [conclusion/level_11](../conclusion/level_11/) |
-| 12 | **The Full Hybrid** | 🟨 built and run; real-LLM run pending | 2026-12-24 | — | [conclusion/level_12](../conclusion/level_12/) |
+| 12 | **The Full Hybrid** | ✅ run with three real models | 2026-12-24 | 2026-12-24 | [conclusion/level_12](../conclusion/level_12/) |
+| 13 | **Does It Hold Up?** | ✅ 20 new runs, two rooms, one real model | 2026-12-24 | 2026-12-24 | [conclusion/level_13](../conclusion/level_13/) |
 
-A level turns ✅ only when it has been run with a real LLM. Today's LLM answers were written by hand by Claude
+A level turns ✅ only when it has been run with a real LLM. In Levels 1–9 the LLM answers were written by hand by Claude
 (`research/standin.py`). What can be claimed already: [evidence_map.md](../conclusion/evidence_map.md).
 
 ## Level 1 steps
@@ -43,6 +44,10 @@ A level turns ✅ only when it has been run with a real LLM. Today's LLM answers
 | L1.15 | Handover to Level 2 | ✅ | Levels 2–6 built |
 
 ## Handover notes
+
+**Real models and Level 13 (2026-12-24).** Learned: (1) small real LLMs read too carelessly to be followed, but do no harm as one
+learned voice in memory; (2) the simulated error curve predicted their gain well; (3) forgetting by attention holds in new runs
+and a larger room; (4) our explanation of Qwen's advantage failed its own test (M1).
 
 **Level 12 (2026-12-24).** Learned: (1) rules work best as one weighted voice in memory, not as the boss; (2) the learned
 weight measures how good the LLM is; (3) open: why few LLM reads cost extra deaths in life although exams improve.

@@ -1,7 +1,6 @@
 # Level 12 — The Full Hybrid, Explained Simply
 
-> The AI here is Claude with answers written by hand, so it never misreads a tile. That is why we also tested what happens
-> when the AI makes mistakes.
+> Sections 1–4 use Claude with answers written by hand, so it never misreads a tile. Section 5 uses real AIs.
 
 ## 1. The question
 We had three pieces: an NPC that learns by dying (RL), a memory that knows what matters (attention), and an AI that
@@ -36,6 +35,21 @@ attention to. Two random ones do not help at all.
 - **Deaths while living:** only a little better than memory (14.2 against 15.6), and worse if the LLM reads only two
   memories per round (17.8).
 
-## 5. What is missing
-A run with a real LLM. The chart already tells us what it needs: about 9 of 10 matches right for a clear gain, 8 of 10 for
-almost none.
+## 5. And with real AIs?
+Three small open AIs that had never seen our game:
+
+| AI | Follow the AI blindly | **Hybrid** | Memory only |
+|---|---|---|---|
+| Qwen 2.5 7B | 52.3% | **74.1%** | 71.9% |
+| Llama 3.1 8B | 57.3% | **72.6%** | 71.9% |
+| Llama 3.2 3B | 55.2% | **72.2%** | 71.9% |
+
+Small AIs read carelessly: one learned "water is deadly" and then thought an acid pool was water too. An NPC that follows them does
+badly. The hybrid notices how good its AI is and takes only as much advice as it deserves. The gain is small, but it came back
+in 20 new training runs (Level 13). It does **not** make the NPC die less often.
+
+**A guess that was wrong:** we thought an AI that stays silent when unsure is better for the hybrid. We tested it: at the same
+number of mistakes, staying silent is worse.
+
+## 6. What is missing
+A bigger AI. About 9 of 10 matches right would give a clear gain.

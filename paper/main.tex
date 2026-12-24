@@ -8,8 +8,8 @@
 \captionsetup{font=small,labelfont=bf}
 \graphicspath{{generated/}}
 \input{generated/values}
-\newcommand{\NREG}{43}
-\newcommand{\NHOLD}{32}
+\newcommand{\NREG}{45}
+\newcommand{\NHOLD}{33}
 \newcommand{\tab}[1]{\input{generated/#1}}
 \title{\textbf{What Should an NPC Remember?}\\[2pt]\large A Hybrid of Reinforcement Learning, Attention Memory and Language Rules}
 \author{Ashutosh Singh}
@@ -33,7 +33,7 @@ We ask how an agent should \emph{save}, \emph{recall} and \emph{share} memories 
 \begin{enumerate}\itemsep0pt
 \item \textbf{Forgetting, measured in deaths.} To our knowledge the first comparison of forgetting rules by how often an acting agent dies. Forgetting by age, at random or by last use more than doubles the deaths of forgetting by attention or surprise, in two rooms and 30 training runs (Sections~\ref{sec:attention} and~\ref{sec:robust}).
 \item \textbf{A hybrid that learns how much to trust its language model.} A language rule is one attention term with a learned weight and a trust of its own (Section~\ref{sec:hybridmodel}). With three real, blind models the hybrid beats acting on the rules by 15 to 22 points of exam success and is not worse than memory alone with any of them (Section~\ref{sec:real}).
-\item \textbf{How good must the reader be?} A curve from simulated errors that real models follow closely, and the finding that false matches do more harm than missed ones (Sections~\ref{sec:hybrid} and~\ref{sec:real}).
+\item \textbf{How good must the reader be?} A curve from simulated errors that real models follow closely, with a test of which mistakes hurt: at the same number of errors, missed matches cost more than false ones (Sections~\ref{sec:hybrid} and~\ref{sec:real}).
 \item \textbf{A reproducible testbed} with unseen hazards, worlds that contradict common sense, a changing world and four kinds of liars (Section~\ref{sec:testbed}), with studies of verifying rules and of judging senders against judging claims (Appendices~\ref{sec:verify} and~\ref{sec:share}).
 \item \textbf{An honest scoreboard:} of \NREG{} registered hypotheses, \NHOLD{} hold (Table~\ref{tab:score}).
 \end{enumerate}
@@ -124,8 +124,8 @@ With the main model, Llama 3.1 8B, the hybrid beats memory alone by \V{llama3.1-
 \paragraph{The learned weight ranks the readers.}
 The NPC gives Qwen a weight of \V{qwen2.5-7b-weight}, Llama 3.1 8B \V{llama3.1-8b-weight} and the 3B model \V{llama3.2-3b-weight}, the order of their error rates (R-H4). With three models this is an illustration and not a statistical result. The gains fall on the simulated curve or slightly below it (Figure~\ref{fig:real}).
 
-\paragraph{Better to say too little than too much.}
-The share of wrong matches is a crude measure, because most tiles do not match most rules: a reader that always says ``no'' gets only \V{llama3.1-8b-always no}\% wrong, about as many as Qwen, and is useless. What distinguishes Qwen is that it is \emph{cautious}. It misses \V{qwen2.5-7b-missed}\% of the true matches, more than twice as many as Llama 3.1 8B (\V{llama3.1-8b-missed}\%), but \V{qwen2.5-7b-precision}\% of the matches it claims are right, against \V{llama3.1-8b-precision}\% and \V{llama3.2-3b-precision}\%. In the hybrid a missed match costs little, since the memory still works by similarity, while a false match pulls attention to the wrong event. For an NPC that acts on rules alone the same caution is harmful: Qwen is the best reader for the hybrid and the worst one without it. This analysis was made after seeing the results.
+\paragraph{Which mistakes hurt?}
+The share of wrong matches is a crude measure, because most tiles do not match most rules: a reader that always says ``no'' gets only \V{llama3.1-8b-always no}\% wrong, about as many as Qwen, and is useless. Qwen is cautious: it misses \V{qwen2.5-7b-missed}\% of the true matches (Llama 3.1 8B: \V{llama3.1-8b-missed}\%), but \V{qwen2.5-7b-precision}\% of the matches it claims are right, against \V{llama3.1-8b-precision}\% and \V{llama3.2-3b-precision}\% for the other two. It is the best reader for the hybrid and the worst for an NPC that follows rules alone. We suspected that caution is what helps the hybrid, registered this explanation and tested it: the ideal reader$^\dagger$ makes 10\% wrong matches, either only by missing true ones or only by claiming false ones (M1, M2). The explanation is \emph{wrong}. Missed matches cost the hybrid more than false ones (missed minus false: \V{m1} points, $p=\V{m1p}$): \V{e-missed-10-hybrid all}\% against \V{e-false-10-hybrid all}\% success, with \V{h-v-memory}\% for memory alone. For rules alone missing hurts more too, as predicted (\V{m2}, $p=\V{m2p}$). So Qwen's advantage in the hybrid is not explained by its caution; it may simply come from making the fewest mistakes, or from mistakes that are systematic rather than random as in our simulation.
 
 \paragraph{What does not improve.}
 The gain in the exams does not carry over to survival. Over its life the hybrid dies as often as memory alone with both Llama models (\V{llama3.1-8b-dead} and \V{llama3.2-3b-dead} deaths) and \emph{more} often with Qwen (\V{qwen2.5-7b-dead}). If the model reads only two memories per round, extra deaths appear with all three (\V{llama3.1-8b-dead2}, \V{qwen2.5-7b-dead2} and \V{llama3.2-3b-dead2}), as they did with the ideal reader. One result of the previous section reverses: a lone NPC with honest memories is no longer better off with rules alone (rules minus hybrid with Llama 3.1 8B: \V{llama3.1-8b-h8} points). That advantage needs a flawless reader.
@@ -162,7 +162,7 @@ The same runs with Llama 3.1 8B confirm Section~\ref{sec:real}. The hybrid reach
 The case for the hybrid is not that a language model makes an NPC much better. With the models we could run it hardly does. The case is that the design is \emph{safe to plug a language model into}: the NPC finds out from its own outcomes how reliable the model is, keeps the benefit if there is one, and otherwise behaves like an NPC with a good memory. Following the same rules directly costs about 15 to 20 points of success against memory alone. A better reader can be swapped in without touching the rest, and the error curve predicts roughly what it will bring.
 
 \paragraph{For builders of NPCs.}
-Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Do not let a small language model steer the character. Let it add meaning to memories, \emph{learn} how much to rely on it, and prefer a model or prompt that claims few matches but right ones. With today's 3--8B models we measured a gain of two points at best, so it is fair to ask whether the model is worth its cost; it pays off clearly once about nine of ten judgements are right.
+Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Do not let a small language model steer the character. Let it add meaning to memories, and \emph{learn} how much to rely on it. With today's 3--8B models we measured a gain of two points at best, so it is fair to ask whether the model is worth its cost; it pays off clearly once about nine of ten judgements are right.
 
 \paragraph{How human is this?}
 The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. Forgetting as a means to better decisions is also a view of human memory \citep{richards2017persistence}. In other respects people differ: they keep following false instructions against their own experience \citep{doll2009instructional}, while our NPC stops believing a liar. The design is inspired by human memory, no more; we make no claim about human cognition and did not compare with human data.
@@ -182,7 +182,7 @@ The mechanism resembles everyday memory in some respects: surprise makes events 
 
 \section{Conclusion}
 
-We asked how a character should save, recall and share memories when mistakes are deadly. The clearest answer concerns saving: \emph{what} is forgotten matters more than how much is stored, and forgetting what receives the least attention, instead of what is oldest or least recently used, more than halves the deaths. For recall, similarity to the nearest past event is hard to beat. For sharing, trust in the sender carries most of the benefit. Language can add meaning that similarity lacks, but small open models read too carelessly to be followed. Joined to memory as one attention term with a learned weight, they do no harm in our exams and help a little, in proportion to how well they read. Next steps are larger readers, prompts that favour precision, an explanation for the extra deaths, and a richer game.
+We asked how a character should save, recall and share memories when mistakes are deadly. The clearest answer concerns saving: \emph{what} is forgotten matters more than how much is stored, and forgetting what receives the least attention, instead of what is oldest or least recently used, more than halves the deaths. For recall, similarity to the nearest past event is hard to beat. For sharing, trust in the sender carries most of the benefit. Language can add meaning that similarity lacks, but small open models read too carelessly to be followed. Joined to memory as one attention term with a learned weight, they do no harm in our exams and help a little, in proportion to how well they read. Next steps are larger readers, an explanation for the extra deaths, and a richer game.
 
 \section*{Reproducibility and Use of AI}
 
@@ -251,6 +251,8 @@ R-H2 & Llama 3.1 8B: hybrid beats LLM only: newest trusted rule & holds \\
 R-H3 & With each of three real models, hybrid at most 3 points behind memory alone & holds \\
 R-H4 & The model with fewer wrong matches gets the larger learned weight & holds (3 models) \\
 R8 & Llama 3.1 8B, new runs, both worlds: hybrid at most 3 points behind memory alone & holds \\
+M1$^\dagger$ & 10\% wrong matches: a reader that misses hurts the hybrid less than one that claims false matches & \textbf{fails} (reversed) \\
+M2$^\dagger$ & \ldots and hurts an LLM-only NPC more & holds \\
 \bottomrule
 \end{tabular}
 \end{table}

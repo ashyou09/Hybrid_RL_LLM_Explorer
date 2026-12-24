@@ -5,8 +5,8 @@ complete, working mini-project with its own question, code, results and write-up
 Only when a level is finished (and written up in `conclusion/`) do we **hand over**
 to the next one.
 
-Level 1 is written in full detail below. All twelve levels are **built and run** with
-hand-written Claude answers in place of a real LLM (2026-12-23). What remains is the run with a real model; see
+Level 1 is written in full detail below. All thirteen levels are **built and run**. Levels 12 and 13 were run with real
+models; in Levels 1–9 the LLM answers are hand-written; see
 [../conclusion/evidence_map.md](../conclusion/evidence_map.md).
 
 Progress is tracked in [tracker.md](tracker.md).
@@ -300,7 +300,7 @@ Worlds are sampled per seed; results are split by family.
   **Left out:** roles beyond the home region, 3-tier memory.
 - **Code:** `research/levels/level6.py` · **Write-up:** `conclusion/level_6/`
 
-## Levels 7–12 — Follow-ups (built and run)
+## Levels 7–13 — Follow-ups (built and run)
 
 Hypotheses, written before running: [follow_up_preregistration.md](follow_up_preregistration.md).
 
@@ -311,15 +311,16 @@ Hypotheses, written before running: [follow_up_preregistration.md](follow_up_pre
 | 9 | Smarter liars, fairer baselines | Trust is fooled by part-time liars; testing is not; our packets are not the smallest message |
 | 10 | Can the body get better? | Not by practising with a shield: it gets stuck more |
 | 11 | **Memory as attention** (no LLM) | Forgetting by attention halves deaths; trust makes gossip useful; plain recall is best left simple |
-| 12 | **The full hybrid** | Beats memory alone and rules alone with liars and change; ignores a bad LLM; not better for a lone honest NPC |
+| 12 | **The full hybrid** | Clearly better with an ideal reader; with real 3–8B models +0.3 to +2.2 points over memory, +15 to +22 over the LLM alone |
+| 13 | **Does it hold up?** | Yes for forgetting and the hybrid, in 20 new runs and two rooms |
 
 ## Next: from draft to submission
 
 | # | What | Done when |
 |---|---|---|
-| N1 | Run Levels 1–10 and 12 with Groq (Llama 3.3 70B) | `*.groq.md` tables exist; `paper/build_tables.py --provider groq`; text re-read |
-| N2 | A second, smaller model (H7) | model comparison table in Level 4 |
+| N1 | Run Level 12 with a larger model, e.g. Llama 3.3 70B (needs a key or a GPU) | a fourth row in the paper's Table 3 |
+| N2 | ~~Real, smaller models~~ | ✅ done 2026-12-24: three models |
 | N3 | Read the closest papers in full: PRECEPT 2026, RPMS 2026, Chua et al. 2025, Chen & Cheng 2026, Zhang et al. 2025 | related work confirmed or corrected |
 | N4 | Someone else writes a tile catalog blind | main results repeated on it |
-| N5 | A richer world than one room | Levels 11 and 12 repeated there |
+| N5 | A richer world than one room (a larger room is done, Level 13) | Levels 11 and 12 repeated there |
 | N6 | Choose a venue; check its rules on AI assistance; confirm the author list | submission |

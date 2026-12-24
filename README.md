@@ -166,7 +166,7 @@ Each level is a complete mini-project: a question, code, results, and two write-
 | [**12**](conclusion/level_12/) | **The full hybrid: are the parts better together?** | Yes; a little with real 3–8B models, clearly with an ideal reader |
 | [**13**](conclusion/level_13/) | **Does it hold up?** 20 new runs, a larger room, more baselines | Forgetting: yes. Attention for recall: no better than copying |
 
-Of 43 hypotheses written down before the final runs, **32 held and 11 did not**. All are in the paper.
+Of 45 hypotheses written down before the final runs, **33 held and 12 did not**. All are in the paper.
 
 ➡️ Plan: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 

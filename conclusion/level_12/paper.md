@@ -1,6 +1,6 @@
 # Level 12 — The Full Hybrid
 
-*Hypotheses were committed before the final run:
+*Sections 1–4 use an ideal reader; **Section 5 uses real, blind models**. Hypotheses were committed before the final run:
 [follow_up_preregistration.md](../../future_plan/follow_up_preregistration.md). The LLM is Claude, with answers written by
 hand and not blind (`research/standin.py`): at 0% error it reads every tile correctly **by construction**. The error curve
 simulates a worse reader.*
@@ -66,16 +66,43 @@ Memory only: 71.9%.
   per round it dies 17.8 times, *more* than memory alone. We do not know why. Perfect knowledge dies 9.3 times, all in the
   10% curious episodes.
 
-## 5. Limitations
+## 5. Real, blind models
 
-- 0% error is an ideal, not a finding about an LLM. Simulated errors are independent; a real model may err systematically.
+Three open models (4-bit, on the CPU) that had never seen the tiles or the hypotheses. Same village, bodies and exams.
+Memory only: 71.9%.
+
+| Model | Matches wrong | Learned weight | LLM only (trusted) | Hybrid | Hybrid − memory | Deaths per life, hybrid − memory |
+|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 12.6% | 4.1 | 52.3% | **74.1%** | +2.2 [+1.1, +3.2], p = 0.004 | +2.2 |
+| Llama 3.1 8B | 19.0% | 2.1 | 57.3% | **72.6%** | +0.7 [+0.3, +1.1], p = 0.018 | +0.1 (n.s.) |
+| Llama 3.2 3B | 25.0% | 1.1 | 55.2% | **72.2%** | +0.3 [+0.0, +0.6], n.s. | +0.2 (n.s.) |
+
+| Hypothesis | Verdict |
+|---|---|
+| R-H1 Llama 3.1 8B: hybrid beats memory only | **holds**, small |
+| R-H2 Llama 3.1 8B: hybrid beats LLM only (+15.3) | **holds** |
+| R-H3 every model: hybrid at most 3 points behind memory only | **holds** |
+| R-H4 better reader, larger learned weight | **holds** (three models only) |
+| M1 same number of errors: missing matches hurts the hybrid less than false ones | **fails**, reversed: −4.3 [−5.5, −3.2] |
+| M2 rules alone: missing hurts more | **holds**: +7.5 [+5.2, +9.9] |
+
+- Llama 3.1 8B turns a death in the *garden pond* into "water" and then finds water in the acid pool and the steam vent.
+- "Matches wrong" needs care: a reader that always says no gets 14% wrong.
+- H8 reverses: with a real model a lone, honest NPC is *worse* off with rules alone (−13.5 points for Llama 3.1 8B).
+
+Tables: `results/level_12/tables/hybrid.local-*.md`, `error_types.claude-manual.md`.
+
+## 6. Limitations
+
+- 0% error is an ideal, not a finding about an LLM. Simulated errors are independent; real errors are systematic.
+- Only small, compressed models with one prompt each.
 - All nine predictions held because development (other seeds, other exam tiles) had already shown the pattern.
 - Similar systems exist (PRECEPT, RPMS, Agentic Episodic Control, see [references](../../docs/references.md)); none was run here.
 
-## 6. Conclusion
+## 7. Conclusion
 
-The hybrid is worth it when sources are unreliable and the world moves. When everything is honest and the reader is
-perfect, rules alone are enough.
+With the small models we could run, the hybrid gains 0–2 points over memory alone and 15–22 over following the LLM. Its strength
+is safety: it learns how good its LLM is. A clear gain needs a reader that gets about 9 of 10 matches right.
 
 ## Reproducibility
 
@@ -83,4 +110,10 @@ About 17 minutes on 4 cores, at most 142 LLM requests:
 
 ```bash
 python -m research level 12 --provider claude-manual
+```
+
+Real models (all answers are saved in the repository, no model needed):
+
+```bash
+python -m research level 12 --provider local --model llama3.1-8b
 ```
