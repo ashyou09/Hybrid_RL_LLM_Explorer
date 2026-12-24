@@ -1,7 +1,7 @@
 """Collect the Level 12 answers of an LLM, as far as its daily limit allows.
 
     python -m research.collect groq openai/gpt-oss-120b
-    python -m research.collect openrouter z-ai/glm-5.3:free
+    python -m research.collect openrouter nvidia/nemotron-3.5-super-vl:free
 
 Answers are cached, so the same command continues the next day. It prints no result, only
 whether the answers are complete: results are computed afterwards, by ``python -m research level 12``.

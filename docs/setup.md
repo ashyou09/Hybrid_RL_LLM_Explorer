@@ -17,7 +17,7 @@ them from environment variables.
 | Variable | Provider | Needed from |
 |---|---|---|
 | `GROQ_API_KEY` | **Groq** (free, about 100 questions per model and day): gpt-oss-120b, gpt-oss-20b, Qwen 3.8 27B. Llama 3.3 70B is no longer offered | Level 1 |
-| `OPENROUTER_API_KEY` | **OpenRouter** (50 free questions per day in total): GLM-5.3. The code refuses every model that is not free | Level 12 |
+| `OPENROUTER_API_KEY` | **OpenRouter** (50 free questions per day in total): Nemotron 3.5 Super. The code refuses every model that is not free | Level 12 |
 | `ANTHROPIC_API_KEY` | Claude Haiku 5.5 — optional; needs **API credits** (a Claude Pro subscription does not include them) | Level 4 comparison |
 
 A free daily limit is no problem: answers are saved, so the same command continues the next day until it says COMPLETE.

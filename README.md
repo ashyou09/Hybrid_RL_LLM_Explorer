@@ -297,13 +297,13 @@ does.
 |---|---|---|
 | **Experiments** | 14 of 14 levels built and run | — |
 | **Real LLM answers** | 3 of the 12 levels that depend on an LLM (12, 13 and part of 14: the main result) | Levels 1–9 |
-| **Models** | three small ones (3–8 billion parameters) | four larger ones, such as gpt-oss-120b and GLM-5.3: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
+| **Models** | three small ones (3–8 billion parameters) | four larger ones, such as gpt-oss-120b and Nemotron 3.5 Super: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
 | **Paper** | full version (25 pages) and [short version in simple English](paper/short/main.pdf) (7 pages, anonymous) | add the larger LLMs, submit |
 
 **Needed before submitting**
 
 1. **Finish the larger LLMs.** This is the most important open question: does a better reader give the clear gain our curve
-   predicts? The free plan allows about 100 questions per model and day, and each model needs up to about 200; a fourth model, GLM-5.3 through OpenRouter, gets 50 per day.
+   predicts? The free plan allows about 100 questions per model and day, and each model needs up to about 200; a fourth model, Nemotron 3.5 Super through OpenRouter, gets 50 per day.
 2. **Submit.** First choice: the [ALA workshop](https://ala2027.github.io/) at AAMAS 2027 in Hanoi (papers due 24 January 2027), then
    [IEEE CoG 2027](https://cog2027.u-aizu.ac.jp/) (full papers due 1 March 2027).
 

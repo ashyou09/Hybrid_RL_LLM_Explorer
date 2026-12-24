@@ -307,6 +307,13 @@ O-H1 and O-H2 are Holm-corrected together.
 of the last day), so it gave no answer at all. We take **GLM-5.3** (`z-ai/glm-5.3:free`, open weights: zai-org/GLM-5.3) instead: a large
 reasoning model that was up for 99.9% of the day. O-H1 to O-H3 stay as they are.
 
+**Second change of model, 2026-12-24, before any result.** The free server of GLM-5.3 refused nearly every request as "rate-limited
+upstream": about 120 tries gave 3 answers. No result was computed from them; they stay in the cache and are not used. We take **Nemotron
+3.5 Super VL** (`nvidia/nemotron-3.5-super-vl:free`, 120 billion parameters, 12 billion active, open weights:
+nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16) instead. It was chosen because it is the largest free model with open weights that
+answered a neutral test question ("What is 7 times 8?"); it had seen no prompt of the experiment when this was written. We use text only.
+O-H1 to O-H3 stay as they are.
+
 # Level 14: rivals and objections from the literature (added 2026-12-24)
 
 *Written after reading the closest papers in full and before the first run of this level (only a two-run smoke test of the code, whose
