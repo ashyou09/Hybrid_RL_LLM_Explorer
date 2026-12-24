@@ -278,3 +278,42 @@ def test_fit_learns_to_listen_only_to_a_good_reader():
         return out
     good, bad = (fit(cases(n), HybridWeights())[0].meaning for n in (0.0, 0.5))
     assert good > 3 > 1.5 > bad
+
+
+def memory_with(forget, slots=2):
+    key = {"a": np.array([1.0, 0.0]), "b": np.array([0.0, 1.0]), "c": np.array([0.7, 0.7])}
+    return Store(key, Weights(), slots=slots, forget=forget)
+
+
+def test_forgetting_safe_events_first_keeps_the_deaths():
+    s = memory_with("safe")
+    for t, (tile, v) in enumerate([("a", 1), ("b", -1), ("c", -1)]):
+        s.experience(tile, v, t)
+    assert [(m.tile, m.value) for m in s.items] == [("a", 1), ("c", -1)]
+
+
+def test_least_recently_used_keeps_a_memory_that_was_recalled():
+    s = memory_with("unused")
+    s.add(Memory("a", 1, 0, 1.0), 0)
+    s.add(Memory("b", -1, 1, 1.0), 1)
+    s.experience("a", 1, 5)                       # recalls the first memory, so the second one goes
+    assert [m.tile for m in s.items] == ["a", "a"]
+
+
+def test_majority_of_nearest():
+    key = {t: np.array([np.cos(x), np.sin(x)]) for t, x in dict(q=0, a=.1, b=.2, c=.3, d=2, e=2.1, f=3).items()}
+    s = Store(key, Weights(), "knn")
+    for t, v in dict(a=1, b=1, c=1, d=-1, e=-1, f=-1).items():
+        s.items.append(Memory(t, v, 0, 1.0))
+    assert s.danger(["q", "f"], 1).tolist() == [1, 0]
+
+
+def test_two_strikes_drop_a_rule():
+    s = hybrid("rules, strikes", reads="all")
+    s.experience("lava", 1, 0)
+    assert s.danger(["embers"], 1)[0] == 1
+    s.items[0].checks = {"embers": False}
+    assert s.danger(["pond"], 1)[0] == 0 and s.danger(["embers"], 1)[0] == 1
+    s.items[0].checks = {"embers": False, "x": False}
+    s.reader.fears["embers"] = False
+    assert s.danger(["embers"], 1)[0] == 0

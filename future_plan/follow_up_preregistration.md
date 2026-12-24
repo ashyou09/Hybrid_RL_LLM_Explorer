@@ -202,3 +202,30 @@ order 7, 1, 2, 3, 8, 5, 6, 9, 4, 10; levels not reached are listed as not run.
 
 R-H1 and R-H2 are Holm-corrected together. The error curve of Level 12 gives a prediction: a clear gain needs about 90%
 correct matches, and none is left at 80%.
+
+# Level 13 — Does it hold up? (added 2026-12-24)
+
+*Written before Level 13 was run on any seed (only a two-run pipeline check with 40-episode lives and 2 exam episodes,
+which says nothing about the outcome). Two world sizes were looked at with perfect knowledge only, to find a room the body
+can cross: a room with an inner wall, 9×9 and 11×11 rooms were rejected because even perfect knowledge reached 1–53%.*
+
+**Why.** A literature review found three weak points: the same ten training runs were used for every result of Levels 11 and
+12, there is only one room, and simple baselines are missing. Level 13 uses **20 new training runs (10–29)**, the old 7×7
+room (world A) and a larger 8×8 room (world B), and adds LRU forgetting, a hand-made "safe events first" rule, a majority of
+the five nearest memories, and rules that are dropped after two failures (as in PRECEPT). Exams on the fresh tiles.
+The reader is the ideal one (Claude, by hand) for the main table; the same level is also run with Llama 3.1 8B.
+
+| ID | Prediction, for world A and for world B | Metric |
+|---|---|---|
+| R1 | Forgetting the least attended beats forgetting the oldest | deaths per life |
+| R2 | Forgetting the least attended beats LRU | deaths per life |
+| R3 | Forgetting the least attended is at most 2 deaths worse than the hand-made rule "safe events first" | interval below +2 |
+| R4 | Copying the nearest experience beats learned attention for recall | exam success |
+| R5 | Hybrid beats memory only | exam success |
+| R6 | Hybrid beats rules that are dropped after two failures | exam success |
+| R7 | Hybrid beats "rules first, else nearest" | exam success |
+
+R1, R2 and R4–R7 in both worlds form one Holm family (12 tests, sign-flip test with 20 000 random sign patterns because
+20 runs have too many to list); R3 is judged by its interval.
+
+With Llama 3.1 8B: **R8** — hybrid is at most 3 points worse than memory only in both worlds.

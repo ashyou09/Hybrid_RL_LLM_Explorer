@@ -97,7 +97,8 @@ class HybridStore(Store):
     recall: "attention" (hybrid), "rules" (LLM only: the newest rule that covers the tile, else common
     sense), "rules+trust" (same, distrusted senders ignored), "rules, vote" (trust-weighted
     vote of all rules that cover the tile, else common sense), "rules, nearest" (the newest trusted rule
-    that covers the tile, else the nearest trusted experience)."""
+    that covers the tile, else the nearest trusted experience), "rules, strikes" (as "rules+trust", but a
+    rule is dropped once it has been wrong about two tiles)."""
     reader: Reader | None = None
     reads: str = "attended"           # which memories the LLM reads: attended, random, all
     rule_trust: bool = True
@@ -157,6 +158,8 @@ class HybridStore(Store):
         if not self.recall.startswith("rules"):
             return super().danger(names, now)
         believed = [m for m in self.items if self.recall == "rules" or self.trust(m.source) >= 0.5]
+        if self.recall == "rules, strikes":
+            believed = [m for m in believed if list(m.checks.values()).count(False) < 2]
         out = np.array([float(self.reader.fears[t]) for t in names])
         if self.recall == "rules, nearest":
             if not believed:

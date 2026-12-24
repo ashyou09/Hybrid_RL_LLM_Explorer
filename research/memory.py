@@ -50,6 +50,7 @@ class Memory:
     source: int = -1      # -1 = own experience, otherwise the sender
     rule: str | None = None                       # Level 12: the condition an LLM wrote about this event
     checks: dict = field(default_factory=dict)    # Level 12: tile -> did the rule predict its last outcome?
+    used: int = -1                                # Level 13: last episode in which it was the most attended memory
 
 
 @dataclass
@@ -57,9 +58,9 @@ class Store:
     """The memory of one NPC. ``key`` maps a tile name to its unit embedding."""
     key: dict
     weights: Weights
-    recall: str = "attention"         # none, lookup, nearest, nearest+trust, equal, attention
+    recall: str = "attention"         # none, lookup, nearest, nearest+trust, knn, equal, attention
     slots: int | None = None          # None = unlimited
-    forget: str = "oldest"            # oldest, random, unsurprising, unattended
+    forget: str = "oldest"            # oldest, random, unsurprising, unattended, unused, safe
     merge: bool = False               # a repeated experience refreshes the old memory instead of adding a copy
     rng: np.random.Generator = field(default_factory=np.random.default_rng)
     items: list[Memory] = field(default_factory=list)
@@ -111,6 +112,10 @@ class Store:
                 sims[:, np.exp(F[0, :, 3]) < 0.5] = -2.0
             best = sims.shape[1] - 1 - sims[:, ::-1].argmax(axis=1)
             return (v[best] > 0).astype(float)
+        if self.recall == "knn":                              # majority of the most similar memories; the nearest breaks ties
+            top = np.argsort(-np.round(F[..., 0], 6)[:, ::-1], axis=1, kind="stable")[:, :TOP_K]
+            near = v[::-1][top]
+            return (near.sum(axis=1) + 0.5 * near[:, 0] > 0).astype(float)
         if self.recall == "equal":            # relevance + recency + importance, each scaled to 0..1
             def unit(x):
                 lo, hi = x.min(axis=-1, keepdims=True), x.max(axis=-1, keepdims=True)
@@ -125,6 +130,8 @@ class Store:
     def experience(self, tile: str, value: int, now: int) -> None:
         expected = 2 * float(self.danger([tile], now)[0]) - 1 if self.items and self.recall != "oracle" else 0.0
         self.check_senders(tile, value)
+        if self.forget == "unused" and self.items:
+            self.items[int(self.attention([tile], now)[0].argmax())].used = now
         self.add(Memory(tile, value, now, abs(value - expected) / 2), now)
 
     def add(self, m: Memory, now: int) -> None:
@@ -153,6 +160,10 @@ class Store:
             return int(self.rng.integers(len(self.items)))
         if self.forget == "unsurprising":
             return min(range(len(self.items)), key=lambda i: (self.items[i].surprise, self.items[i].time))
+        if self.forget == "unused":                           # least recently used (LRU)
+            return min(range(len(self.items)), key=lambda i: max(self.items[i].used, self.items[i].time))
+        if self.forget == "safe":                             # hand-made rule: safe memories go first, oldest first
+            return min(range(len(self.items)), key=lambda i: (self.items[i].value > 0, self.items[i].time))
         if self.forget == "unattended":
             return int(self.usefulness(now).argmin())
         raise ValueError(self.forget)
