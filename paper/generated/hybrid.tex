@@ -1,0 +1,20 @@
+\begin{tabular}{lcccccc}
+\toprule
+NPC & Success & Before & After & Deaths/life & Read & Success, alone \\
+\midrule
+Memory only: attention + trust & 71.9 {\tiny[68, 75]} & 72.2 & 71.6 & 15.6 & 0 & 72.2 \\
+Memory only: nearest trusted experience & 70.6 {\tiny[67, 74]} & 69.5 & 71.7 & 16.3 & 0 & 73.6 \\
+\midrule
+LLM only: newest rule$^\dagger$ & 57.6 {\tiny[54, 61]} & 57.4 & 57.7 & 18.8 & 183 & 86.0 \\
+LLM only: newest trusted rule$^\dagger$ & 77.0 {\tiny[73, 80]} & 75.7 & 78.3 & 14.2 & 254 & -- \\
+LLM only: trust-weighted vote$^\dagger$ & 75.8 {\tiny[72, 79]} & 84.4 & 67.2 & 26.0 & 259 & 79.9 \\
+\midrule
+Simple hybrid: rule, else nearest$^\dagger$ & 74.1 {\tiny[71, 77]} & 71.7 & 76.5 & 14.6 & 245 & 82.8 \\
+Hybrid, LLM reads 2 random memories$^\dagger$ & 72.4 {\tiny[69, 76]} & 72.2 & 72.5 & 18.5 & 20 & -- \\
+Hybrid, LLM reads the 2 most attended$^\dagger$ & 79.5 {\tiny[76, 82]} & 79.4 & 79.7 & 17.8 & 20 & 79.9 \\
+\quad without trust in rules$^\dagger$ & 78.2 {\tiny[75, 81]} & 79.3 & 77.1 & 22.7 & 20 & -- \\
+\textbf{Hybrid, LLM reads everything}$^\dagger$ & 82.8 {\tiny[79, 86]} & 82.7 & 83.0 & 14.2 & 259 & 83.4 \\
+\midrule
+Perfect knowledge & 87.8 {\tiny[84, 91]} & 88.0 & 87.6 & 9.3 & 0 & 88.1 \\
+\bottomrule
+\end{tabular}

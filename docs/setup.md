@@ -105,7 +105,7 @@ that are not in Git LFS. The v0 Gradio demo (`app.py`) is no longer deployed; it
 Set `GROQ_API_KEY` (above), then run the levels that use an LLM (one or several at a time):
 
 ```bash
-python -m research level 1 2 3 4 5 6 7 8 9 10 --provider groq
+python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
 ```
 
 Then rebuild the paper's tables and numbers from the new files, and re-read the sentences around them:
@@ -125,6 +125,7 @@ python paper/build_tables.py --provider groq
 | 8 | about 15 |
 | 9 and 10 | 0 (same questions, cached) |
 | 11 | 0 (no LLM at all) |
+| 12 | at most 142 |
 
 - Counts were measured with Claude's hand-written answers; a real model that words its rules differently needs somewhat more.
 - Every answer is cached in `results/llm_cache/`. If a free tier's daily limit stops a run, start the same command

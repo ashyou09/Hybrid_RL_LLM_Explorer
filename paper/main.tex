@@ -9,7 +9,7 @@
 \graphicspath{{generated/}}
 \input{generated/values}
 \newcommand{\tab}[1]{\input{generated/#1}}
-\title{\textbf{What Should an NPC Remember?}\\[2pt]\large Attention-Weighted Memory for Saving, Recalling and Sharing Lessons from Failure}
+\title{\textbf{What Should an NPC Remember?}\\[2pt]\large A Hybrid of Reinforcement Learning, Attention Memory and Language Rules}
 \author{Ashutosh Singh}
 \date{Working draft, December 2026}
 \begin{document}
@@ -17,7 +17,7 @@
 
 \begin{abstract}
 \noindent
-Characters in games, and artificial agents in general, forget, repeat mistakes and believe whatever they are told. We study memory for a non-player character (NPC) that learns dangers by dying from them, and treat memory as attention: a stored event is weighted by its similarity to the present, its age, its surprise and the trust in whoever reported it, and the same learned weights decide what to recall, what to forget and what to pass on. In a grid world where dangers have names, change over time and are reported by neighbours who may lie, we test nine hypotheses fixed before the final run; seven hold. With only 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{m-save-oldest-deaths} to \V{m-save-unattended-deaths} and matches unlimited memory. When two of five NPCs lie, attention with trust beats copying the most similar memory by 9 points, and sharing helps instead of hurting. But attention is \emph{not} better at plain recall: with a single, honest memory, copying the most similar experience wins. These results use no language model. Ten further experiments examine lessons written as language rules: testing one rule by its outcome costs 13--16 deaths, which pooled and guarded tests cut to 1--2.4; a trust score is fooled by liars who are honest most of the time, while testing the claim is not; and a language model's common sense is harmful in worlds that contradict it. We report all failed hypotheses, and mark every result that still depends on hand-written language-model answers.
+Characters in games, and artificial agents in general, forget, repeat mistakes and believe whatever they are told. We study a non-player character (NPC) that learns dangers by dying from them, in a grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Our NPC is a hybrid. Reinforcement learning supplies outcomes; a memory weighs each event like attention in a transformer, by similarity, age, surprise and trust in the sender; and a language model turns single memories into rules, which add one more attention term whose weight is learned. We report two main experiments with hypotheses fixed in advance. \textbf{Without a language model}, forgetting the least attended memory instead of the oldest cuts deaths per life from \V{m-save-oldest-deaths} to \V{m-save-unattended-deaths} with 16 memory slots, and trust turns gossip from harmful to useful; but for plain recall, copying the most similar memory beats attention. \textbf{With a language model that reads tiles correctly}, the hybrid reaches \V{h-v-hybrid all}\% success, against \V{h-v-memory}\% for memory alone and \V{h-v-llm+trust}\% for language rules alone (perfect knowledge: \V{h-v-oracle}\%). When we corrupt the model's reading, rules alone collapse to \V{h-v-llm+trust-50}\%, while the hybrid learns to ignore the model and falls back to memory (\V{h-v-hybrid all-50}\%). A lone NPC with honest memories and a perfect reader is better off with the rules alone. Ten further experiments study the parts. The language-model answers in this draft were written by hand and show what the architecture does with a competent reader, not what a given model can do; we mark every result that depends on them.
 \end{abstract}
 
 \section{Introduction}
@@ -30,10 +30,10 @@ We ask how an agent should \emph{save}, \emph{recall} and \emph{share} memories 
 \paragraph{Contributions.}
 \begin{enumerate}\itemsep0pt
 \item A small, fully reproducible testbed in which memory quality is measured in deaths, with unseen hazards, worlds that contradict common sense, world changes and four kinds of liars (Section~\ref{sec:testbed}).
-\item A six-parameter attention memory used for recall, forgetting and sharing (Section~\ref{sec:model}), and evidence of where it helps (forgetting, unreliable senders) and where it does not (plain recall) (Section~\ref{sec:attention}).
-\item Measurements of the cost of \emph{verifying} a lesson, and a testing scheme that cuts it by a factor of five or more (Section~\ref{sec:verify}).
-\item A comparison of judging senders with judging claims under four attacks, a trust-score ablation and a fair bandwidth comparison (Section~\ref{sec:share}).
-\item An honest scoreboard: of 22 registered hypotheses, 13 hold (Table~\ref{tab:score}).
+\item A small attention memory used for recall, forgetting and sharing (Section~\ref{sec:model}), and evidence of where it helps (forgetting, unreliable senders) and where it does not (plain recall) (Section~\ref{sec:attention}).
+\item A full hybrid in which language rules are one attention term with a learned weight and a trust of their own (Section~\ref{sec:hybridmodel}). With liars and a changing world it beats each of its parts, and it degrades to plain memory when the language model reads badly (Section~\ref{sec:hybrid}).
+\item Studies of the parts: rules against simple baselines (Section~\ref{sec:recall}), the price of \emph{verifying} a rule and how to cut it (Section~\ref{sec:verify}), and judging senders against judging claims under four attacks (Section~\ref{sec:share}).
+\item An honest scoreboard: of 31 registered hypotheses, 22 hold (Table~\ref{tab:score}).
 \end{enumerate}
 
 \input{body_method}
@@ -65,10 +65,40 @@ With 16 slots, forgetting the oldest memory lets the NPC forget why it was afrai
 \paragraph{Share: whom to believe.}
 With two liars in five, sharing \emph{hurts} nearest-experience recall (\V{x11} points), because the most similar memory may be a lie. Attention with trust and merging gains from the same messages (\V{x12}) and beats nearest experience (\V{h6} points, $p=\V{h6p}$). Most of this advantage comes from trust and not from attention as such: if nearest-experience recall ignores senders who were wrong more often than right, the difference shrinks (\V{x10} points). And listening remains a modest advantage: compared with a nearest-experience NPC that never listens to anyone, the gain is only \V{listen} points ($p=\V{listenp}$, uncorrected, computed after seeing the results). Within attention, the trust term is worth \V{h5a} points and passing on the most attended memories instead of random ones \V{h5b}. Sharing the most \emph{surprising} memories works equally well. With merging, however, the choice of what to share no longer matters (\V{m-share-merged attended}\% for the most attended, \V{m-share-merged random}\% for random memories), so the benefit of selective sharing may only compensate for the clutter of repeated memories.
 
+\section{Results: The Full Hybrid}
+\label{sec:hybrid}
+
+E12 repeats the village of the previous section, with two liars among five NPCs, a world that changes and exams on fresh tiles, and adds the language model of Section~\ref{sec:hybridmodel}. The LLM-only NPCs receive the same messages and read all of them. They follow the newest fitting rule, the newest fitting rule from a trusted sender, or a trust-weighted vote, and use common sense if no rule fits.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{fig_hybrid}
+\caption{The full hybrid$^\dagger$. Left: success over a life with liars and a changing world. Middle: a simulated reader that gets a share of all rule--tile matches wrong; the hybrid falls back to the level of memory alone, rules alone collapse. Right: with two reads per round, reading the most attended memories brings most of the benefit, reading random ones none. Bars and bands: 95\% intervals over ten training runs.}
+\label{fig:hybrid}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{The full hybrid (E12): exam success in \% over the whole life and before and after the change, deaths per life, memories read by the language model per NPC, and success of a single NPC with an honest memory.}
+\label{tab:hybrid}
+\resizebox{\linewidth}{!}{\tab{hybrid}}
+\end{table}
+
+\paragraph{The whole beats its parts.$^\dagger$}
+The hybrid beats memory alone by \V{jh1} points, the best simple LLM-only NPC by \V{jh2a} and the trust-weighted vote by \V{jh2b} (all $p=\V{jh1p}$; Table~\ref{tab:hybrid}). It also beats a simple hybrid that uses a trusted rule if one fits and the nearest experience otherwise (\V{jh3}). The vote shows why several terms are needed. Before the change it is even slightly ahead of the hybrid (\V{h-v-llm vote-before}\% against \V{h-v-hybrid all-before}\%), but it cannot let go of old rules and drops to \V{h-v-llm vote-after}\% afterwards.
+
+\paragraph{Reading badly.}
+A real model will make mistakes. We flip each rule--tile match with a fixed probability, in practice and in the exam (Figure~\ref{fig:hybrid}, middle). The learned weight $w_{\text{mean}}$ falls from \V{w-0} at 0\% errors to \V{w-10}, \V{w-20}, \V{w-30} and \V{w-50} at 10, 20, 30 and 50\%. At 20\% errors the hybrid beats the LLM-only NPC by \V{jh4} points ($p=\V{jh4p}$). With a useless reader (50\%) it stays within the registered margin of three points of memory alone (\V{jh5}). The same curve states what a language model must deliver to be worth its price: the gain over memory alone is \V{j-m10} points at 10\% errors and only \V{j-m20} at 20\%.
+
+\paragraph{What to read, and when to doubt.$^\dagger$}
+If the model may read only two memories per round, reading the most attended ones beats reading random ones by \V{jh6} points ($p=\V{jh6p}$). Random reading is no better than not reading at all. With \V{h-v-hybrid-reads} instead of \V{h-v-hybrid all-reads} reads per life, this NPC keeps about 70\% of the benefit. Trust in rules helps after the change (\V{jh7}, $p=\V{jh7p}$). The benefit of the hybrid is the same with 16 memory slots (\V{j-slots}).
+
+\paragraph{Where the hybrid is not the best choice.$^\dagger$}
+As registered, a lone NPC whose memories are all its own does better with rules alone (\V{h-a-llm}\%) than with the hybrid (\V{h-a-hybrid all}\%; difference \V{jh8}, $p=\V{jh8p}$). If nobody lies and the reader is perfect, there is nothing to weigh. The hybrid also does not save lives in proportion to its exam scores: it dies \V{h-v-hybrid all-deaths} times per life against \V{h-v-memory-deaths} for memory alone, as often as the LLM-only NPC, and with only two reads per round it dies \emph{more} often than memory alone (\V{h-v-hybrid-deaths}). Most deaths of the full hybrid come from the 10\% curious episodes, in which no memory is consulted: even perfect knowledge dies \V{h-v-oracle-deaths} times per life. Why few reads cost extra deaths is open.
+
 \section{Results: Lessons in Language}
 \label{sec:recall}
 
-Attention over raw events cannot state a lesson. We now let a language model write and apply rules such as ``if the tile is covered in water, avoid it''. Results marked $\dagger$ use \V{llm}; see Section~\ref{sec:testbed} for what this means.
+This and the next three sections study the parts of the hybrid in simpler settings. Here a language model writes and applies rules such as ``if the tile is covered in water, avoid it''. Results marked $\dagger$ use \V{llm}; see Section~\ref{sec:testbed} for what this means.
 
 \begin{table}[t]
 \centering\small
@@ -195,16 +225,26 @@ E11-H5b & Share the most attended memories, not random ones & holds \\
 E11-H6 & With liars, merged attention with trust beats nearest experience & holds \\
 E11-H7 & 16 slots: forget the least attended, not the oldest (deaths) & holds \\
 E11-H8 & Merging repeated memories helps attention & holds \\
+\midrule
+E12-H1$^\dagger$ & Hybrid beats memory alone & holds \\
+E12-H2a$^\dagger$ & Hybrid beats LLM only: newest trusted rule & holds \\
+E12-H2b$^\dagger$ & Hybrid beats LLM only: trust-weighted vote & holds \\
+E12-H3$^\dagger$ & Attention hybrid beats a simple hybrid & holds \\
+E12-H4 & LLM misreads 20\%: hybrid beats LLM only & holds \\
+E12-H5 & LLM misreads 50\%: hybrid within 3 points of memory alone & holds \\
+E12-H6$^\dagger$ & With two reads per round, read the most attended memories, not random ones & holds \\
+E12-H7$^\dagger$ & Trust in rules helps after the change & holds \\
+E12-H8$^\dagger$ & A lone NPC with honest memories does better with rules alone & holds \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:score} lists every registered hypothesis. The failures share a pattern: we overestimated sophisticated components (language understanding with little evidence, trust scores, richer training) and underestimated simple ones (copying the nearest experience, counting outcomes).
+Table~\ref{tab:score} lists every registered hypothesis. The failures of E7--E11 share a pattern: we overestimated sophisticated components (language understanding with little evidence, trust scores, richer training) and underestimated simple ones (copying the nearest experience, counting outcomes). All predictions of E12 hold, which is less impressive than it looks: they were written after a development run had shown the same pattern on other seeds and tiles.
 
 \section{Discussion}
 
 \paragraph{For builders of NPCs.}
-Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Bring in a language model when the world contradicts appearances in several ways \emph{and} there is enough experience to notice.
+Our results suggest a simple recipe. (i) Recall by similarity to the nearest past event; it is hard to beat. (ii) Spend cleverness on \emph{forgetting}: in our world 16 slots are enough if rare, surprising and often-needed events are kept. (iii) Tag every second-hand memory with its source, and discount sources that experience contradicts. (iv) When a wrong belief is expensive, test the belief rather than rate the messenger. (v) Let a language model add meaning to the memories that receive the most attention, and \emph{learn} how much to rely on it; below roughly 80\% correct matches it adds nothing.
 
 \paragraph{How human is this?}
 The mechanism resembles everyday memory in some respects: surprise makes events stick, repetition merges into a gist, unused memories fade and gossip is weighed by its source. We make no claim about human cognition and did not compare with human data.
@@ -212,21 +252,21 @@ The mechanism resembles everyday memory in some respects: surprise makes events 
 \section{Limitations}
 
 \begin{itemize}\itemsep0pt
-\item \textbf{The language-model results are not evidence about any model.} Claude's answers were written in advance with knowledge of the tiles and hypotheses. All $\dagger$ results must be repeated with a blind model before they can be claimed. The code does this with one command per experiment.
+\item \textbf{The language-model results are not evidence about any model.} Claude's answers were written in advance with knowledge of the tiles and hypotheses. In E12 they classify every tile exactly as the hidden categories do, so 0\% error is an ideal. The error curve replaces this assumption by a range, but it simulates independent mistakes, and a real model may err systematically. All $\dagger$ results must be repeated with a blind model before they can be claimed. The code does this with one command per experiment.
 \item \textbf{A small world.} One room, a tabular body, at most 44 tiles per catalog, categories defined by us. A tile either always or never kills until the world changes once.
 \item \textbf{One encoder.} A stronger embedding model may change the balance between nearest experience and attention.
-\item \textbf{Baselines are adaptations.} ``Equal weights'' follows the retrieval formula of Generative Agents but replaces importance ratings by surprise and is not a reproduction of that system. We did not run the recent learned-memory systems cited in Section~\ref{sec:related}.
+\item \textbf{Baselines are adaptations.} ``Equal weights'' follows the retrieval formula of Generative Agents but replaces importance ratings by surprise and is not a reproduction of that system. We did not run the recent learned-memory and rule-memory systems cited in Section~\ref{sec:related}.
 \item \textbf{Development.} The merging option and three hypotheses of E11 were added after looking at development runs. They were judged on fresh tiles, but the training tiles, the worlds and the ten trained bodies are shared with other experiments. A learned query/key projection was tried and dropped because it did worse in development.
 \item \textbf{Small effects.} Several significant differences in E11 are only 1--5 points; the large effects are the deaths avoided by better forgetting and the 9 points under lying neighbours. The latter is relative to an NPC that believes everything; against one that ignores proven liars or listens to nobody, 1--3 points remain.
 \end{itemize}
 
 \section{Conclusion}
 
-Treating memory as attention pays off where memory is under pressure: when space is short and when sources are unreliable. There, a handful of learned weights decides whether an NPC repeats its mistakes and whether gossip helps or hurts. Where memory is complete and honest, copying the most similar experience is enough. The next steps are to repeat the language experiments with a blind model and to move the memory into a richer game.
+Outcomes, memory and language each fail on their own: outcomes do not generalise, similarity confuses meanings, and language rules break when the reader errs, a neighbour lies or the world moves on. Joined in one attention rule with learned weights, they cover for each other. Attention pays off where memory is under pressure; where everything is complete and honest, simpler methods are enough. The next steps are to repeat the language experiments with a blind model and to move the memory into a richer game.
 
 \section*{Reproducibility and Use of AI}
 
-Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, except \citet{chen2026remember} and \citet{bhardwaj2026superlocal}, whose details come from secondary listings.
+Code, configurations, raw per-run results and the dated registration of hypotheses are in the repository \url{https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}. Every experiment runs on a four-core CPU with \texttt{python -m research level N}; all tables and the in-text comparisons are generated from the result files by \texttt{paper/build\_tables.py}. An AI coding assistant (Claude) was used extensively: it wrote experiment code, the hand-written language-model answers, analyses and the draft of this text. The author is responsible for the content. Bibliographic entries were checked against publisher, proceedings or preprint pages, or, for recent preprints, through search listings of their arXiv pages. \citet{bhardwaj2026superlocal} could not be confirmed a second time and must be checked.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

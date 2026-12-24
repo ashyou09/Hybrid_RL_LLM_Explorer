@@ -17,6 +17,7 @@ Legend: ⬜ not started · 💬 discussing · 🟨 building · ✅ done
 | 9 | Smarter Liars | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_9](../conclusion/level_9/) |
 | 10 | A Better Body | ✅ (its main hypothesis needs no LLM; it failed) | 2026-12-23 | 2026-12-23 | [conclusion/level_10](../conclusion/level_10/) |
 | 11 | **Memory as Attention** | ✅ no LLM, final | 2026-12-23 | 2026-12-23 | [conclusion/level_11](../conclusion/level_11/) |
+| 12 | **The Full Hybrid** | 🟨 built and run; real-LLM run pending | 2026-12-24 | — | [conclusion/level_12](../conclusion/level_12/) |
 
 A level turns ✅ only when it has been run with a real LLM. Today's LLM answers were written by hand by Claude
 (`research/standin.py`). What can be claimed already: [evidence_map.md](../conclusion/evidence_map.md).
@@ -42,6 +43,9 @@ A level turns ✅ only when it has been run with a real LLM. Today's LLM answers
 | L1.15 | Handover to Level 2 | ✅ | Levels 2–6 built |
 
 ## Handover notes
+
+**Level 12 (2026-12-24).** Learned: (1) rules work best as one weighted voice in memory, not as the boss; (2) the learned
+weight measures how good the LLM is; (3) open: why few LLM reads cost extra deaths in life although exams improve.
 
 **Levels 7–11 and the paper draft (2026-12-23).** Learned: (1) copying the nearest experience is a strong baseline;
 (2) what an NPC forgets matters more than how it recalls; (3) test claims, do not only rate senders; (4) learned

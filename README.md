@@ -51,7 +51,36 @@ attention = softmax( w_sim · similarity  −  w_time · age  +  w_surprise · s
 The same learned weights are used to **recall** (what does this remind me of?), to **save** (which memory do I
 forget?) and to **share** (what is worth telling?).
 
-## 📊 Main result: memory as attention (Level 11)
+The project is a **hybrid of three parts**, and each does what the others cannot:
+
+| Part | Its job |
+|---|---|
+| **Reinforcement learning** | the truth: what really killed me |
+| **Attention memory** | what to keep, and whom to believe |
+| **LLM** | the meaning: "covered in water" also fits a pond nobody has seen before |
+
+## 🏆 Main result: the full hybrid (Level 12)
+
+The LLM reads single memories and writes rules. A rule that fits the tile ahead gives its memory extra attention, and the
+NPC **learns how much to listen to the LLM**. Village of five NPCs, two of them liars, dangers change halfway, tiles nobody
+has met:
+
+| NPC | Reached the goal | If the LLM gets half its answers wrong |
+|---|---|---|
+| Memory only | 71.9% | 71.9% (uses no LLM) |
+| LLM rules only | 77.0% | 52.7% |
+| **Hybrid** | **82.8%** | **71.5%** |
+| Perfect knowledge (cheat) | 87.8% | |
+
+![The full hybrid](results/level_12/figures/hybrid.claude-manual.png)
+
+> ⚠️ The LLM is Claude with answers **written by hand**, so it reads every tile correctly by construction. This shows what
+> the design does with a good reader. The middle chart shows what happens with worse ones: the hybrid needs about 9 of 10
+> matches right for a clear gain. A run with a real LLM is the next step.
+
+Not everywhere better: a lone NPC with honest memories does better with rules alone (86.0% against 83.4%).
+
+## 📊 Memory as attention, without any LLM (Level 11)
 
 No LLM is involved: these numbers are final. Ten training runs × five lives of 200 episodes, dangers change halfway,
 exams on tiles nobody has met, hypotheses written down before the final run.
@@ -103,7 +132,7 @@ flowchart LR
 | **Shield** | Blocks unsafe actions using verified rules | A safety guard |
 | **Myth archive** | Keeps disproven rules so nobody re-tests them | A list of debunked myths |
 
-## 🪜 Eleven levels, smallest first
+## 🪜 Twelve levels, smallest first
 
 Each level is a complete mini-project: a question, code, results, and two write-ups.
 "†" = the AI's answers were written by hand by Claude, so a run with a real LLM is still needed.
@@ -121,8 +150,9 @@ Each level is a complete mini-project: a question, code, results, and two write-
 | [9](conclusion/level_9/) † | What about clever liars? | Part-time liars fool trust; testing the claim is not fooled |
 | [10](conclusion/level_10/) | Does practising with a shield help the body? | No, it gets stuck more often |
 | [**11**](conclusion/level_11/) | **Memory as attention** | See above |
+| [**12**](conclusion/level_12/) † | **The full hybrid: are the parts better together?** | See above |
 
-Of 22 hypotheses written down before Levels 7–11 were run, **13 held and 9 did not**. All are in the paper.
+Of 31 hypotheses written down before the final runs of Levels 7–12, **22 held and 9 did not**. All are in the paper.
 
 ➡️ Plan: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 
@@ -182,6 +212,10 @@ What can be claimed today, and what cannot: **[conclusion/evidence_map.md](concl
 Run a level yourself (about 1–4 minutes on 4 cores once the learners are trained):
 
 ```bash
+python -m research level 12 --provider claude-manual
+```
+
+```bash
 python -m research level 11
 ```
 
@@ -192,13 +226,13 @@ python -m research level 2 --provider claude-manual
 With a real LLM (needs `GROQ_API_KEY`, see [docs/setup.md](docs/setup.md)):
 
 ```bash
-python -m research level 1 2 3 4 5 6 7 8 9 10 --provider groq
+python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
 ```
 
 ## 📁 Repository map
 
 ```
-├── future_plan/        The plan: 11 levels, tracker, hypotheses, decisions
+├── future_plan/        The plan: 12 levels, tracker, hypotheses, decisions
 ├── paper/              The paper: main.pdf, LaTeX, script that fills in the numbers
 ├── conclusion/         Write-ups per level: paper.md (paper style) + explained.md (plain language)
 ├── docs/               Research idea, glossary, references, setup guide, v0 notes

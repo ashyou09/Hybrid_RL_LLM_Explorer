@@ -32,6 +32,7 @@
 | 2026-12-23 | Results name Claude as the LLM; a note says its answers were hand-written and not blind. |
 | 2026-12-23 | Levels 7–11 are judged only against hypotheses committed before the final run; failures stay in the paper. |
 | 2026-12-23 | **Paper framing: NPC memory as attention** (save, recall, share). Level 11 is the main result because it needs no LLM. |
+| 2026-12-24 | **The LLM stays: the paper is about the hybrid.** Level 12 joins RL outcomes, attention memory and LLM rules and is the main result; Level 11 is its LLM-free core. |
 
 ## Open questions
 

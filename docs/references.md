@@ -51,8 +51,20 @@ detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 | Zhong et al., *MemoryBank*, AAAI 2024 ([arXiv](https://arxiv.org/abs/2305.10250)) | Forgetting curve for chatbot memory | Hand-set decay; no danger, no sharing | ✅ |
 | Zhang et al., *Learn to Memorize*, 2025 ([arXiv](https://arxiv.org/abs/2508.16629)) | **Learns** the weights of relevance, importance and recency | So "learned memory weights" is **not new**. No unreliable senders in its abstract | ✅ |
 | Wei et al., *FadeMem*, 2026 ([arXiv](https://arxiv.org/abs/2601.18642)) | Decay depends on relevance and use | Same | ✅ |
-| Chen & Cheng, *Learning What to Remember*, 2026 ([arXiv](https://arxiv.org/abs/2606.12945)) | One learned value drives saving, forgetting and recall | **Very close to Level 11.** Tested on chat questions, not on an acting agent. Read in full before submitting | ⚠️ authors from secondary pages |
-| Bhardwaj, *SuperLocalMemory*, 2026 ([arXiv](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks | Close to our trust term | ⚠️ exact title from a search result |
+| Chen & Cheng, *Learning What to Remember*, 2026 ([arXiv](https://arxiv.org/abs/2606.12945)) | One learned value drives saving, forgetting and recall | **Very close to Level 11.** Tested on chat questions, not on an acting agent. Read in full before submitting | ✅ |
+| Bhardwaj, *SuperLocalMemory*, 2026 ([arXiv](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks | Close to our trust term | ⚠️ **not confirmed a second time: check on arXiv** |
+
+## Joining rules, memory and RL (Level 12)
+
+Checked through search listings of the arXiv and ACL pages, not read in full.
+
+| Reference | What it does | Gap we address | |
+|---|---|---|---|
+| Shahmansoori, *PRECEPT*, 2026 ([arXiv](https://arxiv.org/abs/2603.09641)) | Rule retrieval, Bayesian source reliability, dropping rules that fail | **Closest work. Read in full before submitting.** Rules are matched exactly; no learned attention over episodes | ✅ |
+| Yuan et al., *RPMS*, 2026 ([arXiv](https://arxiv.org/abs/2603.17831)) | Rules + episodic memory for LLM planners; rules win conflicts | Reliance on rules is fixed, not learned; no liars | ✅ |
+| Yang et al., *Agentic Episodic Control*, Findings of ACL 2026 ([page](https://aclanthology.org/2026.findings-acl.654/)) | LLM describes states for an episodic RL memory | No senders, no trust | ✅ |
+| Jain & Grossmann, 2025 ([arXiv](https://arxiv.org/abs/2510.08779)) | RL policy learns to use or ignore LLM hints | Same idea as our learned LLM weight, without memory or sharing | ✅ |
+| Shoaeinaeini & Harrison, 2024 ([arXiv](https://arxiv.org/abs/2411.14457)) | LLM's own uncertainty sets its influence on RL | We learn the influence from outcomes | ✅ |
 
 ## Tools and method
 

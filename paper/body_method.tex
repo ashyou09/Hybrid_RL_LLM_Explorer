@@ -10,6 +10,9 @@ Reflexion \citep{shinn2023reflexion}, ExpeL \citep{zhao2024expel} and AutoManual
 \paragraph{Memory for agents.}
 Generative Agents \citep{park2023generative} retrieve memories by an equally weighted sum of recency, importance and relevance. MemoryBank \citep{zhong2024memorybank} adds a forgetting curve. Several recent preprints learn such weights or couple them to forgetting \citep{zhang2025memorize,wei2026fademem,chen2026remember}. We therefore do \emph{not} claim that learned memory weights are new. In reinforcement learning, episodic control reads a table of similar past states \citep{pritzel2017nec}, and prioritised replay favours surprising transitions \citep{schaul2016per}. \emph{Gap:} the recent systems above are evaluated mainly on question answering or dialogue. We test memory weights in an agent whose body dies when recall fails, whose world changes, and whose neighbours may lie, and we compare against a one-line baseline (copy the nearest experience) that turns out to be hard to beat.
 
+\paragraph{Joining rules, memories and reinforcement learning.}
+RPMS \citep{yuan2026rpms} combines rule retrieval with episodic memory for language-model planners and lets rules win conflicts. PRECEPT \citep{shahmansoori2026precept} retrieves rules by exact conditions, tracks the reliability of sources and drops rules that stop working. Agentic Episodic Control \citep{yang2026aec} uses a language model to describe states for an episodic RL memory. How much an RL agent should rely on a language model has been addressed by letting the policy learn from hints in its observations \citep{jain2025guiding} and by using the model's own uncertainty \citep{shoaeinaeini2024guiding}. \emph{Gap:} the ingredients exist, and we do not claim them. We did not find work that makes a language rule one term of a memory's attention with a weight learned from outcomes, and that measures such a hybrid against each of its parts when neighbours lie, the world changes, hazards are new and the model misreads.
+
 \paragraph{Shared knowledge and trust.}
 Agents can be taught human-readable messages \citep{li2024langground} or refine a language model's plans with RL feedback \citep{zhang2025read}. Shared agent memory has been framed as an architecture problem \citep{yu2026architecture}, and poisoned memories are an effective attack \citep{chen2024agentpoison}. Reputation is classic in peer-to-peer networks \citep{kamvar2003eigentrust} and has recently been applied to agent memory \citep{bhardwaj2026superlocal}. \emph{Gap:} we compare judging the \emph{sender} (trust) with judging the \emph{claim} (testing) under four attacks, and we count the deaths each defence costs.
 
@@ -46,11 +49,22 @@ The same weights drive the three memory operations:
 \item \textbf{Share}: the NPC passes on its most attended memories; receivers weigh them by trust.
 \end{itemize}
 
+\paragraph{Learning the weights.}
 The six numbers $(w_{\text{sim}},w_{\text{time}},w_{\text{sur}},w_{\text{trust}},g,b)$ are learned for each training run from eight separate practice villages (five NPCs, two of them liars) by gradient descent on a class-balanced log loss. The training question is always about a tile whose own memories are hidden, so the weights are fitted for generalisation. Practice uses training tiles only.
+
+\subsection{The Full Hybrid}
+\label{sec:hybridmodel}
+
+Similarity of descriptions is a weak notion of meaning: \emph{a puddle of corrosive fluid} resembles \emph{a puddle of clear water}. The hybrid adds a language model. It reads a \emph{single} memory (``died after stepping on garden pond'') and writes the property that mattered as a condition $r_i$ (``the tile is covered in water''). A second question asks which tiles satisfy the condition. The answer enters the attention score as one more term:
+\begin{equation}
+\cdots\;+\;w_{\text{mean}}\;\mathbf{1}[\,r_i\text{ covers }q\,]\;\rho_i,\qquad \rho_i=\frac{c_i+1}{c_i+d_i+1},
+\label{eq:hybrid}
+\end{equation}
+where $c_i$ and $d_i$ count the \emph{other} tiles covered by $r_i$ whose last outcome agreed or disagreed with the memory. So every part keeps its role: reinforcement learning supplies the outcomes, the language model supplies the meaning, and memory decides whom and what to believe. The weight $w_{\text{mean}}$ is learned together with the others in practice lives with the same language model. An NPC therefore learns how much \emph{this} model is worth listening to. Rules travel with shared memories. Memories that were not read, or whose rule does not fit, still work by similarity.
 
 \section{Protocol}
 \label{sec:protocol}
 
 The unit of analysis is the training run, not the episode \citep{agarwal2021precipice}. Every number is a mean over ten independently trained bodies, with a 95\% bootstrap interval over runs. Conditions face the same layouts, so comparisons are paired by run and tested with an exact sign-flip permutation test (smallest possible $p=0.002$). $p$-values are Holm-corrected within each experiment. Unless stated otherwise a body plays 300 test episodes per condition.
 
-We number the experiments E1--E11, like the levels in the code. The hypotheses of E7--E11 (Table~\ref{tab:score}) were committed to the public repository before the corresponding final run. For the memory experiment, development used separate seeds and showed that our first version would lose to a baseline; we kept that hypothesis, registered three more, and moved them to a \emph{fresh exam catalog} of 42 tiles that no memory had been tested on.
+We number the experiments E1--E12, like the levels in the code. The hypotheses of E7--E12 (Table~\ref{tab:score}) were committed to the public repository before the corresponding final run. For the memory experiment E11, development used separate seeds and showed that our first version would lose to a baseline; we kept that hypothesis, registered three more, and moved them to a \emph{fresh exam catalog} of 42 tiles that no memory had been tested on. E12 was developed on the same separate seeds and the original exam tiles; its hypotheses were registered before any NPC with a language model met the fresh catalog.

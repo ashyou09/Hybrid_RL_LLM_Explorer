@@ -22,6 +22,9 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 
 | Claim | Number | Source |
 |---|---|---|
+| **The full hybrid beats memory alone and rules alone** (liars, changing world) | 82.8% vs. 71.9% and 77.0%, p = 0.016 | [L12](level_12/paper.md) |
+| With an unreliable LLM the hybrid falls back to memory; rules alone collapse (simulated errors) | 50% wrong: 71.5% vs. 52.7% | L12 |
+| Let the LLM read the most attended memories, not random ones | +7.2 points, p = 0.016 | L12 |
 | Test a rule by its outcome, not by the return | 78–92% vs. 18–27% settled | [L3](level_3/paper.md) |
 | Pooled and guarded tests are 5–15× cheaper | 13–16 → 1–2.4 deaths per rule, p = 0.020 | [L8](level_8/paper.md) |
 | Testing resists all four attacks; trust does not | 87.7% under each | [L9](level_9/paper.md) |
@@ -37,6 +40,7 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 | An LLM shield avoids unseen hazards; experience overrides a wrong prior | The hand-written answers know the tiles and do this by design |
 | LLM + experience beats simple baselines in surprising worlds with ≥ 10 deaths | +6.9 and +10.7 points, exploratory, same reason |
 | Small models can replace large ones; latency | Not run |
+| A given LLM reads well enough for the hybrid to pay off | It needs about 9 of 10 rule–tile matches right (L12); not measured for any model |
 
 ## 4. Predictions that failed (all are in the paper)
 
