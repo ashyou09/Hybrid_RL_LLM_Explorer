@@ -254,3 +254,29 @@ python -m research.levels.error_types
 Run: Level 12 with all three models, Level 13 with Llama 3.1 8B. **Not run with a real model: Levels 1–10** (Level 7 was
 started and stopped after six answers; it needs about 1 000 more, roughly five hours on this CPU). R-H1 to R-H4 and R8 hold,
 M1 fails (reversed), M2 holds. Write-up: [level_12/paper.md](../conclusion/level_12/paper.md), Section 5.
+
+# Larger blind models (added 2026-12-24)
+
+*Written before any of these models was shown a prompt of the project (only "which of these are fruit?" as a connection test).*
+
+The planned Llama 3.3 70B is no longer offered by Groq. The largest open model it offers takes its place.
+
+| Model (Groq API, default reasoning, temperature 0) | Role |
+|---|---|
+| gpt-oss-120b | **main large model** |
+| Qwen 3.8 27B | middle size |
+| gpt-oss-20b | small relative of the main model |
+
+Same prompts, bodies, worlds and exams as before. The free plan allows about 100 requests per model and day and Level 12 needs
+up to about 200, so the answers are collected over two or more days. No result is computed before a model's answers are
+complete. All three are reported, whatever comes out.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| G-H1 | gpt-oss-120b: hybrid beats memory only (Level 12 village) | exam success |
+| G-H2 | gpt-oss-120b: hybrid beats LLM only (newest trusted rule) | same |
+| G-H3 | gpt-oss-120b brings a larger gain over memory than the best small model, Qwen 2.5 7B | gain, paired by run |
+| G-H4 | The error curve predicts the gain: for each of the three models the measured gain is within 2 points of the curve of Level 12, read by straight lines between its points at the model's share of wrong matches | absolute difference |
+| G-H5 | gpt-oss-120b, Level 13 (20 other runs, both rooms): hybrid beats memory only | exam success |
+
+G-H1 to G-H3 are Holm-corrected together, the two rooms of G-H5 as well. G-H4 fails if one of the three models misses.

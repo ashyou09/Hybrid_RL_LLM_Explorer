@@ -89,7 +89,7 @@ def pick_model(provider: str, available: list[str]) -> str | None:
 
 # Some APIs sit behind Cloudflare, which rejects Python's default "Python-urllib"
 # client name with HTTP 403 "error code: 1010"; send an explicit one instead.
-USER_AGENT = "hybrid-rl-llm-explorer/0.1 (+https://github.com/ashyou09/Hybrid_RL_LLM_Explorer)"
+USER_AGENT = "research-client/0.1"
 
 # Claude models that reject the `effort` setting (older generation).
 NO_EFFORT_MODELS = ("claude-haiku-4-5", "claude-sonnet-4-5")
