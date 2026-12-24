@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -28,6 +29,6 @@ def test_relative_links_in_documents_work():
         if any(part.startswith(".") or part == "runs" for part in doc.relative_to(ROOT).parts):
             continue
         for target in re.findall(r"\]\(([^)#\s]+)", doc.read_text()):
-            if "://" not in target and not target.startswith("mailto:") and not (doc.parent / target).exists():
+            if "://" not in target and not target.startswith("mailto:") and not (doc.parent / unquote(target)).exists():
                 broken.append(f"{doc.relative_to(ROOT)} -> {target}")
     assert not broken, broken

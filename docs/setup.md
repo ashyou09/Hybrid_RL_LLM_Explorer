@@ -100,12 +100,31 @@ episodes, 10 seeds and 100 episodes per seed, run, and use **Download results (J
 Research results (images, GIFs) are not deployed, because the Space rejects binary files
 that are not in Git LFS. The v0 Gradio demo (`app.py`) is no longer deployed; it runs locally.
 
-## Running all levels with a real LLM
+## Running with a real model on your own CPU (no key)
+
+This is how the real-model results in the paper were made. Needs about 8 GB of free memory for an 8B model.
+
+```bash
+pip install llama-cpp-python
+```
+
+Put the model files (GGUF, 4-bit `Q4_K_M`) in one folder and name them after the model, for example
+`models/llama3.1-8b.gguf`, `models/qwen2.5-7b.gguf`, `models/llama3.2-3b.gguf`. We took them from Docker Hub
+(`ai/llama3.1`, `ai/qwen2.5`, `ai/llama3.2`) and checked the checksums.
+
+```bash
+LOCAL_LLM_DIR=models python -m research level 12 --provider local --model llama3.1-8b
+```
+
+Decoding is greedy and replies are restricted to JSON. All answers are saved in `results/llm_cache/`, so with the files in this
+repository the command repeats our results **without** any model. Without them it takes about 1.5 hours on 4 cores.
+
+## Running all levels with a real LLM through Groq
 
 Set `GROQ_API_KEY` (above), then run the levels that use an LLM (one or several at a time):
 
 ```bash
-python -m research level 1 2 3 4 5 6 7 8 9 10 12 --provider groq
+python -m research level 1 2 3 4 5 6 7 8 9 10 12 13 --provider groq
 ```
 
 Then rebuild the paper's tables and numbers from the new files, and re-read the sentences around them:
@@ -125,7 +144,8 @@ python paper/build_tables.py --provider groq
 | 8 | about 15 |
 | 9 and 10 | 0 (same questions, cached) |
 | 11 | 0 (no LLM at all) |
-| 12 | at most 142 |
+| 12 | at most about 180 |
+| 13 | about the same questions as 12, mostly cached |
 
 - Counts were measured with Claude's hand-written answers; a real model that words its rules differently needs somewhat more.
 - Every answer is cached in `results/llm_cache/`. If a free tier's daily limit stops a run, start the same command

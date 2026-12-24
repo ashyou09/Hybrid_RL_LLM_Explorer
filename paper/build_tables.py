@@ -54,6 +54,31 @@ def table(name: str, cols: str, head: list[str], rows: list) -> None:
     (OUT / f"{name}.tex").write_text("\n".join(lines + ["\\bottomrule", "\\end{tabular}"]) + "\n")
 
 
+def gains(twelve: dict, real: dict) -> None:
+    """How much the hybrid gains over memory alone: the simulated error curve, and where real models fall."""
+    from research.levels.common import axes, finish
+    memory = [s for s in twelve["data"]["village | memory | 0.0"]["success"]["per_seed"]]
+    fig, axs = axes(1, width=6.0, height=3.6)
+    ax = axs[0]
+    xs, ts = [], []
+    for k, d in twelve["data"].items():
+        if k.startswith("village | hybrid all"):
+            xs.append(float(k.split(" | ")[2]) * 100)
+            ts.append(stats.paired_test(d["success"]["per_seed"], memory))
+    ax.plot(xs, [t["diff"] * 100 for t in ts], color="#257de0", linewidth=2)
+    ax.fill_between(xs, [t["ci95"][0] * 100 for t in ts], [t["ci95"][1] * 100 for t in ts], color="#257de0", alpha=0.15, linewidth=0)
+    ax.text(5.5, 8.4, "simulated reader", fontsize=9, color="#333333")
+    for (name, r), marker in zip(real.items(), "osD"):
+        t = next(t for k, t in r["registered"].items() if k.startswith("H1"))
+        x = r["reading"]["wrong"] * 100
+        ax.plot([x, x], [v * 100 for v in t["ci95"]], color="#191919", linewidth=1.2, zorder=3)
+        ax.plot(x, t["diff"] * 100, marker, color="#c2410c", markersize=8, markeredgecolor="white", zorder=4, label=f"{name} (real, blind)", linestyle="none")
+    ax.axhline(0, color="#666666", linewidth=1, linestyle="--")
+    ax.set(xlabel="rule\u2013tile matches the reader gets wrong (%)", ylabel="hybrid \u2212 memory only (points)")
+    ax.legend(frameon=False, fontsize=9)
+    finish(fig, OUT / "fig_real.png")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default="claude-manual", help="file tag of the results to use")
@@ -239,6 +264,51 @@ def main() -> None:
         key = k.split(" · ")[0].lower() + k.split("world ")[1][0]
         deaths = "deaths" in k
         V[key], V[key + "p"] = diff(t, 1 if deaths else 100, 2 if key.startswith("r3") else 1), p(t["p_holm"])
+
+    # ── real, blind models (Level 12, and Level 13 with the main one) ──
+    REAL = {"llama3.1-8b": "Llama 3.1 8B", "qwen2.5-7b": "Qwen 2.5 7B", "llama3.2-3b": "Llama 3.2 3B"}
+    file = lambda level, name, m: RESULTS / f"level_{level}" / "tables" / f"{name}.local-{m.replace('-', '_')}.json"   # noqa: E731
+    real = {m: json.loads(file(12, "hybrid", m).read_text())["data"] for m in REAL if file(12, "hybrid", m).exists()}
+    share = lambda x: f"{x * 100:.0f}"                                                                               # noqa: E731
+    rows = []
+    for m, r in real.items():
+        T = r["registered"]
+        find = lambda start: next(t for k, t in T.items() if k.startswith(start))                                    # noqa: E731
+        q, D12 = r["reading"], r["data"]
+        rows.append([REAL[m], share(q["wrong"]), share(q["missed"]), share(q["false"]), num(r["llm_weight"]["0.0"]),
+                     pct(D12["village | memory | 0.0"]["success"]), pct(D12["village | llm+trust | 0.0"]["success"]),
+                     pct(D12["village | hybrid all | 0.0"]["success"]), diff(find("H1")), diff(find("H2a"))])
+        for k, d in D12.items():
+            place, mind, _ = k.split(" | ")
+            V[f"{m}-{place[0] if place != 'village, 16 slots' else 's'}-{mind}"] = pct(d["success"])
+            V[f"{m}-{place[0] if place != 'village, 16 slots' else 's'}-{mind}-deaths"] = num(d["life_deaths"])
+        for k, v in q.items():
+            V[f"{m}-{k}"] = share(v)
+        V[f"{m}-weight"] = num(r["llm_weight"]["0.0"])
+        for h in ("H1", "H2a", "H2b", "H3", "H6", "H7", "H8"):
+            V[f"{m}-{h.lower()}"], V[f"{m}-{h.lower()}p"], V[f"{m}-{h.lower()}raw"] = diff(find(h)), p(find(h)["p_holm"]), p(find(h)["p"])
+        V[f"{m}-dead"] = diff(next(t for k, t in r["exploratory"].items() if k.startswith("deaths per life: hybrid − memory")), 1)
+        V[f"{m}-dead2"] = diff(next(t for k, t in r["exploratory"].items() if k.startswith("deaths per life: hybrid, LLM reads 2")), 1)
+    sim = [["\\quad simulated, " + f"{float(x) * 100:.0f}\\% wrong", share(float(x)), "--", "--", num(twelve["llm_weight"][x]), pct(H["village | memory | 0.0"]["success"]),
+            pct(H[f"village | llm+trust | {x}"]["success"]), pct(H[f"village | hybrid all | {x}"]["success"]), V[f"j-m{float(x) * 100:.0f}"], "--"] for x in ("0.1", "0.2", "0.3")]
+    if real:
+        table("real", "lcccccccll", ["Reader", "wrong", "missed", "false", "$w_{\\text{mean}}$", "Memory", "LLM only", "\\textbf{Hybrid}",
+                                     "Hybrid $-$ memory", "Hybrid $-$ LLM only"], rows + [None] + sim)
+        gains(twelve, {REAL[m]: r for m, r in real.items()})
+        both_p = {k: next(t for n, t in real["llama3.1-8b"]["registered"].items() if n.startswith(k))["p"] for k in ("H1", "H2a")}
+        lo, hi = sorted(both_p, key=both_p.get)
+        V[f"real-{lo.lower()}p"] = p(2 * both_p[lo])
+        V[f"real-{hi.lower()}p"] = p(max(2 * both_p[lo], both_p[hi]))
+    path = file(13, "robustness", "llama3.1-8b")
+    if path.exists():
+        r13 = json.loads(path.read_text())["data"]
+        for w in "AB":
+            for mind in ("memory", "llm+trust", "llm strikes", "switch", "hybrid", "hybrid all"):
+                d = r13["data"][f"{w} | village | {mind}"]
+                V[f"r8-{w}-{mind}"], V[f"r8-{w}-{mind}-deaths"] = pct(d["success"]), num(d["life_deaths"])
+            for h in ("R5", "R6", "R7"):
+                t = next(t for k, t in r13["registered"].items() if k.startswith(h) and f"world {w}" in k)
+                V[f"r8-{h.lower()}{w}"], V[f"r8-{h.lower()}{w}p"] = diff(t), p(t["p_holm"])
 
     V["llm"] = {"claude-manual": "Claude (answers written by hand)"}.get(tag, tag)
     macros = ["% generated by build_tables.py", "\\makeatletter",

@@ -156,7 +156,7 @@ def test_bandwidth_limits_the_board_and_no_sharing_is_silent(llm, agent):
     assert village(llm, agent, share=False).run()["bytes"] == 0
 
 
-@pytest.mark.parametrize("n", [3, 4, 5, 6, 8, 9, 12])
+@pytest.mark.parametrize("n", [3, 4, 5, 6, 8, 9, 12, 13])
 def test_levels_run_end_to_end(n, tmp_path, monkeypatch):
     import importlib
     monkeypatch.setattr(common, "CACHE", tmp_path / "learners")

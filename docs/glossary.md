@@ -47,6 +47,8 @@ Words we use, in plain language, with an example from this project.
 | **Embedding** | A list of numbers representing the meaning of a text | "red lava" → 384 numbers |
 | **Cosine similarity** | How close two embeddings are (1 = same meaning) | "red lava" vs "red carpet" may score high — a problem |
 | **Prompt** | The text instruction sent to the LLM | "Given these deaths, write rules…" |
+| **Blind model** | A model that never saw the tiles' true categories or our hypotheses | Llama 3.1 8B in Levels 12 and 13; *not* the hand-written answers |
+| **GGUF / 4-bit** | A compressed model file that runs on a normal CPU | Llama 3.1 8B in 4.9 GB |
 | **Cache** | Saved answers so the same question isn't asked twice | Re-running costs 0 API calls |
 
 ## Experiments and statistics

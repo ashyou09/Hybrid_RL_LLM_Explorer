@@ -52,7 +52,7 @@ detail from it. BibTeX for all of them: [`paper/refs.bib`](../paper/refs.bib).
 | Zhang et al., *Learn to Memorize*, 2025 ([arXiv](https://arxiv.org/abs/2508.16629)) | **Learns** the weights of relevance, importance and recency | So "learned memory weights" is **not new**. No unreliable senders in its abstract | ✅ |
 | Wei et al., *FadeMem*, 2026 ([arXiv](https://arxiv.org/abs/2601.18642)) | Decay depends on relevance and use | Same | ✅ |
 | Chen & Cheng, *Learning What to Remember*, 2026 ([arXiv](https://arxiv.org/abs/2606.12945)) | One learned value drives saving, forgetting and recall | **Very close to Level 11.** Tested on chat questions, not on an acting agent. Read in full before submitting | ✅ |
-| Bhardwaj, *SuperLocalMemory*, 2026 ([arXiv](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks | Close to our trust term | ⚠️ **not confirmed a second time: check on arXiv** |
+| Bhardwaj, *SuperLocalMemory*, 2026 ([arXiv](https://arxiv.org/abs/2603.02240)) | Bayesian trust against memory poisoning, with sleeper attacks | Close to our trust term; judged as a memory system, not in an acting agent's deaths | ✅ (search listing) |
 
 ## Joining rules, memory and RL (Level 12)
 
@@ -65,6 +65,23 @@ Checked through search listings of the arXiv and ACL pages, not read in full.
 | Yang et al., *Agentic Episodic Control*, Findings of ACL 2026 ([page](https://aclanthology.org/2026.findings-acl.654/)) | LLM describes states for an episodic RL memory | No senders, no trust | ✅ |
 | Jain & Grossmann, 2025 ([arXiv](https://arxiv.org/abs/2510.08779)) | RL policy learns to use or ignore LLM hints | Same idea as our learned LLM weight, without memory or sharing | ✅ |
 | Shoaeinaeini & Harrison, 2024 ([arXiv](https://arxiv.org/abs/2411.14457)) | LLM's own uncertainty sets its influence on RL | We learn the influence from outcomes | ✅ |
+
+## Forgetting, characters and trust (added 2026-12-24)
+
+From the literature review ([report](../reports/NPC%20memory%20research%20gaps.md)). Checked through search listings, not read in full.
+
+| Reference | Why it matters here |
+|---|---|
+| Ryan et al., *Toward Characters Who Observe, Tell, Misremember, and Lie*, 2015 | *Talk of the Town*: NPCs that forget, gossip and lie existed in 2015. **We cannot claim these abilities as new** |
+| Kim et al., *A Machine with Short-Term, Episodic, and Semantic Memory Systems*, AAAI 2023 | An RL agent learned what to forget with 1–32 slots |
+| Yalnizyan-Carson & Richards, *Forgetting Enhances Episodic Control*, 2022 | Forgetting can improve RL memory; there, dropping the least recently updated memory worked |
+| Zhang et al., *H2O*, NeurIPS 2023 | Dropping what gets little attention, in the cache of a language model |
+| Hong & He, *ACAN*, 2025 | Trains cross attention over the memories of generative agents |
+| Lipton et al., 2016 | Learners forget rare catastrophes and repeat them |
+| Richards & Frankland, *The Persistence and Transience of Memory*, Neuron 2017 | Forgetting serves decisions, in people too |
+| Doll et al., 2009 | People keep following false instructions against their own experience; our NPC does not |
+
+Full entries: [`paper/refs.bib`](../paper/refs.bib).
 
 ## Tools and method
 

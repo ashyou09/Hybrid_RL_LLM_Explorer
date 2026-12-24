@@ -27,6 +27,7 @@ Start a new level by copying `_template/` to `level_N/`.
 | 9 | [level_9/](level_9/) | written; rule texts need a real LLM |
 | 10 | [level_10/](level_10/) | written; main result final |
 | 11 | [level_11/](level_11/) | written; **final, no LLM** |
-| 12 | [level_12/](level_12/) | written; needs a real LLM, error curve is simulated |
+| 12 | [level_12/](level_12/) | written; **run with real, blind models** |
+| 13 | [level_13/](level_13/) | written; forgetting and recall final |
 
 The full paper is in [`../paper/`](../paper/).
