@@ -301,3 +301,25 @@ O-H1 and O-H2 are Holm-corrected together.
 **Change of model, 2026-12-24, before any answer.** The free server of Nemotron 3 Ultra returned only errors (HTTP 404; it was up for 33%
 of the last day), so it gave no answer at all. We take **GLM-5.3** (`z-ai/glm-5.3:free`, open weights: zai-org/GLM-5.3) instead: a large
 reasoning model that was up for 99.9% of the day. O-H1 to O-H3 stay as they are.
+
+# Level 14: rivals and objections from the literature (added 2026-12-24)
+
+*Written after reading the closest papers in full and before the first run of this level (only a two-run smoke test of the code, whose
+numbers were not looked at).*
+
+1. **A rival forgetting rule.** TokenWorth (Lai et al. 2026, arXiv:2610.26453) forgets the memory with the lowest learned worth
+   (similarity, utility, reliability, recency). We rebuild its linear scorer with the paper's constants. Differences: deaths are stored
+   too, every event may enter a full memory, no kernel correction. 16 slots, runs 10–29, both rooms of Level 13.
+2. **Do the weights travel?** Same setting, with attention weights learned in the *other* room.
+3. **Systematic mistakes.** The error curve of Level 12 uses independent mistakes, the mild case. Here the reader is always wrong for whole
+   pairs (meaning of a rule, category of tile). Ideal reader, village of Level 12, runs 0–9, both kinds of mistakes at 10, 20 and 30%.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| N1 | Forgetting the least attended kills less often than TokenWorth's rule (both rooms) | deaths per life |
+| N2 | Weights from the other room cost at most 2 deaths per life (interval below +2, both rooms) | deaths per life |
+| N3 | At 10% wrong matches, systematic mistakes hurt the hybrid more than random ones | exam success |
+| N4 | With 20% systematic mistakes the hybrid still beats LLM only (newest trusted rule) | exam success |
+| N5 | With 30% systematic mistakes the hybrid is at most 3 points below memory only (interval above −3) | exam success |
+
+N1, N3 and N4 are Holm-corrected together. N1 and N2 count as holding only if they hold in both rooms.

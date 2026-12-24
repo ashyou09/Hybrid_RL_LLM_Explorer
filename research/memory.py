@@ -51,6 +51,9 @@ class Memory:
     rule: str | None = None                       # Level 12: the condition an LLM wrote about this event
     checks: dict = field(default_factory=dict)    # Level 12: tile -> did the rule predict its last outcome?
     used: int = -1                                # Level 13: last episode in which it was the most attended memory
+    utility: float = 1.0                          # Level 14: running usefulness, TokenWorth's update rule
+    hits: int = 0                                 # Level 14: times it was the most attended memory and right
+    misses: int = 0                               # ... and wrong
 
 
 @dataclass
@@ -60,11 +63,12 @@ class Store:
     weights: Weights
     recall: str = "attention"         # none, lookup, nearest, nearest+trust, knn, equal, attention
     slots: int | None = None          # None = unlimited
-    forget: str = "oldest"            # oldest, random, unsurprising, unattended, unused, safe
+    forget: str = "oldest"            # oldest, random, unsurprising, unattended, unused, safe, worth
     merge: bool = False               # a repeated experience refreshes the old memory instead of adding a copy
     rng: np.random.Generator = field(default_factory=np.random.default_rng)
     items: list[Memory] = field(default_factory=list)
     record: dict = field(default_factory=dict)       # sender -> [claims confirmed, claims contradicted]
+    worth: "Worth | None" = None                     # Level 14: the learned worth of TokenWorth, made on first use
 
     # ── trust ──────────────────────────────────────────────────
     def trust(self, source: int) -> float:
@@ -132,6 +136,10 @@ class Store:
         self.check_senders(tile, value)
         if self.forget == "unused" and self.items:
             self.items[int(self.attention([tile], now)[0].argmax())].used = now
+        if self.forget == "worth":
+            self.worth = self.worth or Worth()
+            if self.items:
+                self.worth.learn(self.key, tile, self.items[int(self.attention([tile], now)[0].argmax())], value, now)
         self.add(Memory(tile, value, now, abs(value - expected) / 2), now)
 
     def add(self, m: Memory, now: int) -> None:
@@ -166,6 +174,8 @@ class Store:
             return min(range(len(self.items)), key=lambda i: (self.items[i].value > 0, self.items[i].time))
         if self.forget == "unattended":
             return int(self.usefulness(now).argmin())
+        if self.forget == "worth":
+            return int((self.worth or Worth()).of(self.key, self.items, now).argmin())
         raise ValueError(self.forget)
 
     # ── share ──────────────────────────────────────────────────
@@ -186,6 +196,53 @@ class Store:
         else:
             raise ValueError(policy)
         return [mine[k][1] for k in order[:n]]
+
+
+class Worth:
+    """The forgetting rule of TokenWorth (Lai et al. 2026, arXiv:2610.26453, Section 4 and Appendix B.1), rebuilt for this memory.
+
+    worth = w · (similarity, utility, reliability, recency), averaged over the last nine situations; the memory
+    with the lowest worth is forgotten. w starts at the paper's prior and is refitted during life, every 50 feedbacks:
+    was the memory that decided right? All constants are the paper's. Different from the paper: deaths are stored too
+    (it stores only successes, which would leave an NPC without dangers), every event may enter a full memory, and the
+    small correction by kernel regression is left out (it added 0.8 points in the paper)."""
+    PRIOR, TOP = np.array([1.0, 0.10, 0.10, 0.02]), np.array([2.0, 1.0, 1.0, 1.0])
+
+    def __init__(self):
+        self.w, self.cases, self.new, self.asked = self.PRIOR.copy(), [], 0, []
+
+    @staticmethod
+    def traits(sims, items: list[Memory], now: int) -> np.ndarray:
+        rest = [(m.utility, (m.hits + 1) / (m.hits + m.misses + 2), np.exp(-0.02 * (now - max(m.used, m.time)))) for m in items]
+        return np.column_stack([sims, np.array(rest)])
+
+    def of(self, key: dict, items: list[Memory], now: int) -> np.ndarray:
+        asked = np.stack([key[t] for t in self.asked or [items[-1].tile]])
+        return self.traits((asked @ np.stack([key[m.tile] for m in items]).T).mean(axis=0), items, now) @ self.w
+
+    def learn(self, key: dict, tile: str, m: Memory, value: int, now: int) -> None:
+        """``m`` decided about ``tile``; was it right?"""
+        right = m.value == value
+        self.cases = (self.cases + [(self.traits([key[tile] @ key[m.tile]], [m], now)[0], 1.0 if right else -1.0)])[-256:]
+        self.asked = (self.asked + [tile])[-9:]
+        m.utility = float(np.clip(m.utility + (0.25 if right else -0.45), -2, 5))
+        m.hits, m.misses, m.used = m.hits + right, m.misses + (not right), now
+        self.new += 1
+        if self.new == 50:
+            self.new, w = 0, self.PRIOR.copy()
+            X, y = np.stack([x for x, _ in self.cases]), np.array([y for _, y in self.cases])
+            loss = lambda w: np.logaddexp(0, -y * (X @ w)).sum() + 0.1 * ((w - self.PRIOR) ** 2).sum()                 # noqa: E731
+            for _ in range(30):                                    # Newton with step halving
+                p = 1 / (1 + np.exp(y * (X @ w)))
+                g = -(X.T @ (y * p)) + 0.2 * (w - self.PRIOR)
+                step = np.linalg.solve((X.T * (p * (1 - p))) @ X + 0.2 * np.eye(4), g)
+                size = 1.0
+                while loss(w - size * step) > loss(w) and size > 1e-4:
+                    size /= 2
+                w = w - size * step
+                if np.abs(size * step).max() < 1e-8:
+                    break
+            self.w = np.clip(0.5 * self.w + 0.5 * w, 0, self.TOP)
 
 
 # ── learning the weights ───────────────────────────────────────

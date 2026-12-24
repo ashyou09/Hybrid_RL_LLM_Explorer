@@ -102,6 +102,20 @@ class Reader:
         covers = {c: self.covers[c] ^ (rng.random(len(self.index)) < rate) for c in sorted(self.covers)}
         return Reader(self.conditions, covers, self.index, self.fears)
 
+    def confused(self, rate: float, seed: int) -> "Reader":
+        """The same LLM with *systematic* mistakes: for a share ``rate`` of all pairs (what a rule means, category of
+        tile) it is always wrong. It may, for example, find that every rule about water also covers every chemical."""
+        rng = np.random.default_rng([seed, int(rate * 1000), 15])
+        cats = np.array([tiles.get(n).category for n in sorted(self.index, key=self.index.get)])
+        kinds, wrong, covers = sorted(set(cats)), {}, {}
+        for c in sorted(self.covers):
+            meaning = self.covers[c].tobytes()                      # rules that cover the same tiles share their mistakes
+            if meaning not in wrong:
+                bad = [k for k in kinds if rng.random() < rate]
+                wrong[meaning] = np.isin(cats, bad)
+            covers[c] = self.covers[c] ^ wrong[meaning]
+        return Reader(self.conditions, covers, self.index, self.fears)
+
 
 @dataclass
 class HybridStore(Store):
