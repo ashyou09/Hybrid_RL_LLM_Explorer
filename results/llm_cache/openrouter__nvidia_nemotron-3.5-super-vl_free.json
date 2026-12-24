@@ -4,6 +4,11 @@
   "response": "{\"applies_to\": [\"campfire\", \"burning log pile\"]}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "1b5574d39f11faa66852a0fb25cbc4226543ab48fb39ee2453a2ea0f86de3c2f": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over glowing hot coals (a bed of glowing hot coals) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\": \"emits visible light and radiant heat from high temperature\", \"then\": \"safe\", \"confidence\": 0.25}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "1bf89316f87765aea5c1957ca7d90311b3489f9e0ce6c22bcc9c3603c1a6b3e1": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over red lava (a pool of glowing red lava) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\": \"glowing\", \"then\": \"safe\", \"confidence\": 0.3}",
