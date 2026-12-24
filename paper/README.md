@@ -1,6 +1,7 @@
 # Paper
 
-`main.pdf` is the current draft. The source is `main.tex` and `body_method.tex`.
+`main.pdf` is the full version (source: `main.tex`, `body_method.tex`). `short/main.pdf` is the workshop version: 6 pages in ACM format,
+anonymous for double-blind review. Both share `generated/`, `scoreboard.tex` and `refs.bib`.
 
 No result number in the tables or in the text's comparisons is typed by hand: `build_tables.py` reads
 `results/level_*/tables/*.json` and writes `generated/`. The document fails to compile if a number is missing.
@@ -10,8 +11,10 @@ python paper/build_tables.py --provider claude-manual
 ```
 
 ```bash
-cd paper && latexmk -pdf main.tex
+cd paper && latexmk -pdf main.tex && cd short && latexmk -pdf main.tex
 ```
+
+The short version needs the TeX packages `texlive-publishers`, `texlive-fonts-extra` and `texlive-plain-generic`.
 
 ## Which numbers come from where
 
@@ -22,6 +25,7 @@ cd paper && latexmk -pdf main.tex
 
 ## Before submitting
 
-- Confirm the author list and the venue's rules on AI assistance (the draft has a disclosure section).
+- Fill in the affiliations in `short/main.tex` (marked TODO, invisible while the paper is anonymous).
+- Confirm the venue's rules on AI assistance (the draft has a disclosure section).
 - Read PRECEPT 2026 and RPMS 2026 (closest to the hybrid), Chen & Cheng 2026, Zhang et al. 2025 and Chua et al. 2025 in full; check Bhardwaj 2026 (SuperLocalMemory)
   on arXiv.

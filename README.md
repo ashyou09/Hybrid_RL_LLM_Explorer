@@ -11,66 +11,151 @@ pinned: false
 
 <div align="center">
 
-# 🧠 Hybrid RL–LLM Explorer
+# 🧠 What Should an NPC Remember?
 
-### Memory for game characters — *what to save, what to recall, whom to believe*
+### A hybrid of reinforcement learning, attention memory and language models
 
-**NPCs that learn from their own deaths, keep the memories that matter,
-share them with others, and weigh gossip by who tells it.**
+**Ashutosh Singh** ([@ashyou09](https://github.com/ashyou09)) · **Rachit Gupta**
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Environment](https://img.shields.io/badge/env-MiniGrid-green)
-![LLM](https://img.shields.io/badge/LLM-optional-orange)
-![Status](https://img.shields.io/badge/experiments-13%20of%2013%20run-brightgreen)
+![Experiments](https://img.shields.io/badge/experiments-13%20of%2013%20run-brightgreen)
+![Hypotheses](https://img.shields.io/badge/predictions-33%20of%2045%20held-orange)
 
-[**Paper (PDF)**](paper/main.pdf) ·
-[Results](#-results) ·
-[What we learned](#-what-we-learned) ·
-[What is left](#-what-is-left) ·
-[What we can claim](conclusion/evidence_map.md) ·
-[Research plan](future_plan/future.md) ·
-[Tracker](future_plan/tracker.md) ·
-[Research idea](docs/research_idea.md) ·
-[Glossary](docs/glossary.md) ·
-[Live Lab](https://huggingface.co/spaces/ashyou09/hybrid-rl-llm-explorer)
+📄 [**Full paper**](paper/main.pdf) · 📄 [**Short paper, 6 pages**](paper/short/main.pdf) · 🧪 [**Try it in the browser**](https://huggingface.co/spaces/ashyou09/hybrid-rl-llm-explorer)
+
+[In 30 seconds](#-in-30-seconds) · [Gaps we fill](#-which-gaps-we-fill) · [How it works](#%EF%B8%8F-how-it-works) · [Results](#-results) · [What we learned](#-what-we-learned) · [What is left](#-what-is-left) · [Run it](#%EF%B8%8F-run-it-yourself)
+
+<img src="docs/images/replay.gif" width="760" alt="The same room twice: without a memory the NPC dies on a quilted duvet, with the memory of one life it walks around it and reaches the goal">
+
+<sub>A real episode, chosen to show both outcomes. Red tiles kill and green ones are harmless, but the NPC sees only their names, and it has
+met none of them before. In this world cloth, plants and sharp things kill, and acid is safe.</sub>
 
 </div>
 
 ---
 
-## 📌 The idea
+## 👋 In 30 seconds
 
-Most game characters forget everything, or remember everything and believe anything. The design is inspired by people: a burn is
-remembered longer than a hundred quiet steps, repeated events melt into one memory, and gossip counts for as much as the
-person who tells it.
+**The problem.** Characters in games (NPCs) forget everything, or remember everything and believe anyone.
 
-We treat memory like **attention in a transformer**. The present situation is the query, memories are the keys, and
-what happened (it killed / it was safe) is the value:
+**The idea.** We give an NPC a small memory that works like *attention* in a transformer. It decides what to **keep**, what to
+**recall** and **whom to believe**. A language model (LLM) can add what words mean, and the NPC learns how far to trust it.
 
+**What came out.**
+
+| | |
+|---|---|
+| 💀 **39 → 18 deaths per life** | when a full memory forgets the *least attended* event instead of the oldest |
+| 🤥 **+9 points** | when two of five neighbours lie and the NPC weighs gossip by trust |
+| 🤖 **57% → 73% success** | when a small LLM (Llama 3.1 8B) is one voice in memory, instead of the boss |
+| ⚖️ **Only +0.7 points** | is what that LLM adds to memory alone. We say so, because it is true |
+
+<details>
+<summary><b>New to this? Five words you need</b></summary>
+
+<br>
+
+| Word | Meaning here |
+|---|---|
+| **NPC** | A character in a game that no human controls |
+| **Reinforcement learning (RL)** | Learning by trying: the NPC walks, sometimes dies, and learns from it |
+| **LLM** | A language model such as Llama. It knows that a *tidal pool* is water |
+| **Attention** | Giving every memory a weight: how much does it matter right now? |
+| **Exam** | A test in rooms full of tiles the NPC has never met |
+
+More in the [glossary](docs/glossary.md).
+
+</details>
+
+## 📝 Abstract
+
+Characters in games forget, repeat mistakes and believe whatever they are told. We study an NPC that learns dangers by dying from them, in a
+grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Reinforcement learning
+supplies outcomes; a memory weighs events by similarity, age, surprise and trust; and a language model turns single memories into rules
+with a learned weight. With 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from
+39.0 to 17.8 in 20 training runs, and from 45.2 to 19.6 in a larger room. Acting on the rules of three small open LLMs gives
+52–57% success, memory alone 71.9%, the hybrid 72–74%. The hybrid is not dragged down by a poor LLM and listens more to a
+better one, but its gain is small and it does not die less often.
+
+## 🧩 Which gaps we fill
+
+| What earlier work does | What was missing | What we do about it |
+|---|---|---|
+| Learns memory weights and forgetting, and tests them on **questions and chats** ([Learn to Memorize](https://arxiv.org/abs/2508.16629), [FadeMem](https://arxiv.org/abs/2601.18642)) | What does forgetting cost an agent that can **die**? We found no comparison | Compare seven ways to forget, in **deaths per life**, over 20 training runs and two rooms |
+| Combines rules and memories, with a **fixed** order or exact matching ([RPMS](https://arxiv.org/abs/2603.17831), [PRECEPT](https://arxiv.org/abs/2603.09641)) | How far should an NPC trust **its own** LLM? | The LLM is one voice in memory, with a weight **learned from what really happened** |
+| Shows that LLMs help, using one good model | How well must an LLM read before it helps? | A **curve** from simulated mistakes, checked with three real models that had never seen our tiles |
+| Stores what others say **without checks** ([Generative Agents](https://doi.org/10.1145/3586183.3606763)) | What if neighbours lie? | Liars in every village; compare trusting the **sender** with testing the **claim** |
+| Judges game characters by how **believable** they look | What is each part of a memory worth? | Switch parts off one by one, against simple baselines, with predictions written down first |
+
+**Not new, and we do not claim it:** learned memory weights, forgetting by attention, NPCs that forget or lie. Full list:
+[docs/references.md](docs/references.md). We read several of the 2026 papers only as abstracts so far.
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    W["🌍 World<br/>NPC steps on a tile:<br/>dies or survives"] -->|what happened| M["🗂️ Memory<br/>16 slots; forgets<br/>the least attended"]
+    N["👥 Neighbours<br/>two of five lie"] -->|messages, weighed by trust| M
+    M -->|one memory| L["🧠 LLM<br/>'the tile is covered in water'"]
+    L -->|rule = extra attention,<br/>learned weight| A{"👁️ Attention<br/>similarity, age, surprise,<br/>trust, meaning"}
+    M --> A
+    A -->|dangerous| X["🛑 avoid the tile"]
+    A -->|safe| G["🚶 walk on (RL body)"]
 ```
-attention = softmax( w_sim · similarity  −  w_time · age  +  w_surprise · surprise  +  w_trust · log trust )
-```
 
-The same learned weights are used to **recall** (what does this remind me of?), to **save** (which memory do I
-forget?) and to **share** (what is worth telling?).
-
-The project is a **hybrid of three parts**, and each does what the others cannot:
+**Example.** The NPC dies in a *garden pond*. The LLM reads that memory and writes "covered in water". Later the NPC sees a *tidal
+pool* for the first time. The rule fits, the old memory gets more attention, and the NPC walks around it.
 
 | Part | Its job |
 |---|---|
-| **Reinforcement learning** | the truth: what really killed me |
-| **Attention memory** | what to keep, and whom to believe |
-| **LLM** | the meaning: "covered in water" also fits a pond nobody has seen before |
+| 🚶 **Reinforcement learning** | the truth: what really killed me |
+| 👁️ **Attention memory** | what to keep, and whom to believe |
+| 🧠 **LLM** | the meaning: "covered in water" also fits a pond nobody has seen |
+
+<details>
+<summary><b>The formula</b></summary>
+
+<br>
+
+The situation is the query, memories are the keys, and what happened (killed / safe) is the value:
+
+```
+attention = softmax( w_sim · similarity  −  w_time · age  +  w_surprise · surprise
+                     +  w_trust · log trust  +  w_meaning · (does the LLM's rule fit?) · trust in the rule )
+```
+
+All weights are learned in separate practice lives. The same score decides what to recall and what to forget.
+
+</details>
+
+<details>
+<summary><b>How we test (method)</b></summary>
+
+<br>
+
+- One **life** is 200 episodes. Halfway, one danger becomes safe and one safe thing becomes deadly.
+- Every 20 episodes the NPC sits an **exam** in rooms made only of tiles nobody has met.
+- We compare **independent training runs** (10 or 20), not single episodes, with 95% confidence intervals, paired tests and Holm
+  correction.
+- **Predictions are committed before the final run**: [follow_up_preregistration.md](future_plan/follow_up_preregistration.md).
+- The real LLMs were *blind*: they never saw our categories or predictions, and prompts were not changed after seeing answers.
+
+</details>
 
 ## 📊 Results
 
-Every number comes from trials run with the code in this repository. Square brackets are 95% confidence intervals over
-independent training runs. Success = the NPC reaches the goal in worlds made only of tiles it has never met.
+### 1. What to forget (no LLM)
 
-### 1. Forgetting decides how often an NPC dies (no LLM)
+<img src="docs/images/forgetting.png" width="720" alt="Deaths per life by forgetting rule: least recently used 41.4, random 39.7, oldest 39.0, unlimited 19.1, least attended 17.8, least surprising 17.5, safe events first 16.0">
 
-The NPC has 16 memory slots and the dangers change halfway. 20 new training runs, two rooms
-([Level 13](conclusion/level_13/), [full table](results/level_13/tables/robustness.local-llama3.1_8b.md)):
+Forgetting by age, at random or by last use more than doubles the deaths. The hand-made rule "safe events first" dies a little less than
+ours, but it stays afraid: after the world changes it passes 62% of the exams, ours 71%.
+
+<details>
+<summary><b>Full numbers, both rooms</b></summary>
+
+<br>
 
 | When memory is full, forget… | Deaths per life, 7×7 room | Deaths per life, 8×8 room | Success after the change, 7×7 |
 |---|---|---|---|
@@ -82,11 +167,21 @@ The NPC has 16 memory slots and the dangers change halfway. 20 new training runs
 | safe events first (hand-made rule) | 16.0 [15.4, 16.7] | 17.7 [16.6, 18.7] | 62.1% |
 | nothing (unlimited memory) | 19.1 [18.2, 20.0] | 21.9 [20.1, 23.7] | 67.3% |
 
+20 new training runs, 95% confidence intervals. [Level 13](conclusion/level_13/) ·
+[all tables](results/level_13/tables/robustness.local-llama3.1_8b.md)
+
+</details>
+
 ### 2. The hybrid with real LLMs
 
-The LLM reads single memories and writes rules. A rule that fits the tile ahead gives its memory extra attention, and the NPC
-**learns how much to listen to the LLM**. The three models had never seen our tiles or hypotheses. Village of five NPCs, two of
-them liars, dangers change halfway, 10 training runs ([Level 12](conclusion/level_12/)):
+<img src="docs/images/language_models.png" width="720" alt="Exam success: memory only 71.9%; Qwen rules 52.3%, hybrid 74.1%; Llama 3.1 8B rules 57.3%, hybrid 72.6%; Llama 3.2 3B rules 55.2%, hybrid 72.2%">
+
+Following a small LLM is worse than using none. As one voice in memory it does no harm in the exams and helps a little.
+
+<details>
+<summary><b>Full numbers, and the repeat in 20 new runs</b></summary>
+
+<br>
 
 | LLM | Matches it gets wrong | Learned weight | LLM rules only | **Hybrid** | Gain over memory only |
 |---|---|---|---|---|---|
@@ -97,16 +192,19 @@ them liars, dangers change halfway, 10 training runs ([Level 12](conclusion/leve
 | *Perfect knowledge (cheat)* | | | | *87.8%* [84.2, 90.8] | |
 
 **Repeated with 20 new training runs** (Llama 3.1 8B): 70.7% against 69.0% for memory only in the 7×7 room (+1.7, p < 0.001) and
-54.9% against 53.9% in the 8×8 room (+1.0, p = 0.003).
+54.9% against 53.9% in the 8×8 room (+1.0, p = 0.003). [Level 12](conclusion/level_12/) · [Level 13](conclusion/level_13/)
 
-![Gain of the hybrid by reading quality](paper/generated/fig_real.png)
+</details>
 
-The blue line is a simulated reader whose mistakes we control. The real models fall on it or just below it. With an ideal
-reader (answers written by hand, so not a real model) the hybrid would reach 82.8%.
+### 3. How good must an LLM be?
 
-### 3. Sharing and recall (no LLM)
+<img src="paper/generated/fig_real.png" width="620" alt="Gain of the hybrid over memory against the share of matches the reader gets wrong; three real models lie on or just below the simulated curve">
 
-10 training runs ([Level 11](conclusion/level_11/), [full table](results/level_11/tables/memory.md)):
+The line is a simulated reader whose mistakes we control. The three real models fall on it or just below it. **An LLM needs about 9 of 10
+matches right to help clearly**; ours get 75–87%. An ideal reader would bring the hybrid to 82.8%, but its answers were written by
+hand, so it is not a real model.
+
+### 4. Sharing and recall (no LLM)
 
 | Situation | Simple way | Attention memory | Difference |
 |---|---|---|---|
@@ -114,12 +212,24 @@ reader (answers written by hand, so not a real model) the hybrid would reach 82.
 | Recall, against equal weights | 64.5% | **68.3%** | **+3.9 points** (p = 0.018) |
 | Recall, against copying the most similar memory | **71.0%** | 68.3% | **−2.6 points: attention loses** (p = 0.018) |
 
-The first row uses the fresh exam tiles, the recall rows the original ones, as registered. In the 20 new runs of Level 13 the lead
-of copying was only 0.7 points and not significant.
+<details>
+<summary><b>Picture and details</b></summary>
+
+<br>
 
 ![Memory as attention](results/level_11/figures/memory.png)
 
-### 4. All thirteen experiments
+The first row uses the fresh exam tiles, the recall rows the original ones, as registered. In the 20 new runs of Level 13 the lead
+of copying was only 0.7 points and not significant. [Level 11](conclusion/level_11/) · [all tables](results/level_11/tables/memory.md)
+
+</details>
+
+### 5. All thirteen experiments
+
+<details>
+<summary><b>Open the table</b></summary>
+
+<br>
 
 | Level | Question | What we measured | Evidence |
 |---|---|---|---|
@@ -141,7 +251,9 @@ of copying was only 0.7 points and not significant.
 ([research/standin.py](research/standin.py)). They show what an LLM that understands every tile would achieve, not what a model
 does.
 
-## 🧠 What we learned
+</details>
+
+## 💡 What we learned
 
 1. **What you forget matters more than how much you store.** With 16 well-chosen memories the NPC dies no more often than with
    unlimited memory. Forgetting the oldest or least recently used more than doubles the deaths, because the NPC avoids what
@@ -163,26 +275,23 @@ does.
 **Predictions:** we wrote down 45 hypotheses before the final runs. **33 held, 12 did not**, and all are in the
 [paper](paper/main.pdf).
 
-**Not new:** memory weights that are learned, forgetting by attention, and NPCs that forget or lie all existed before
-([references](docs/references.md)). What we add is measuring them in deaths, with unseen dangers, a changing world and liars, and a
-hybrid that learns how far to trust its LLM.
-
 ## 🚧 What is left
 
 | | Done | Left |
 |---|---|---|
 | **Experiments** | 13 of 13 levels built and run | — |
 | **Real LLM answers** | 2 of the 11 levels that depend on an LLM (12 and 13, the main result) | Levels 1–9 |
-| **Models** | three small ones (3–8 billion parameters) | one large one |
-| **Paper** | complete 23-page draft with every number filled in by script | shorten, check, submit |
+| **Models** | three small ones (3–8 billion parameters) | four larger ones, such as gpt-oss-120b and GLM-5.3: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
+| **Paper** | full version (23 pages) and [short version](paper/short/main.pdf) (6 pages, anonymous) | read the closest papers in full, submit |
 
 **Needed before submitting**
 
-1. **Run Level 12 with a large LLM**, for example Llama 3.3 70B. This is the most important open question: does a better reader give
-   the clear gain our curve predicts? It needs about 200 questions and an API key or a GPU.
+1. **Finish the larger LLMs.** This is the most important open question: does a better reader give the clear gain our curve
+   predicts? The free plan allows about 100 questions per model and day, and each model needs up to about 200; a fourth model, GLM-5.3 through OpenRouter, gets 50 per day.
 2. **Read the closest papers in full** (PRECEPT, RPMS, Chen & Cheng 2026, Zhang et al. 2025, Chua et al. 2025). So far most were
    checked only through abstracts and search listings.
-3. **Choose a venue**, shorten the paper to its page limit, and hide names and this link if the review is anonymous.
+3. **Submit.** First choice: the [ALA workshop](https://ala2027.github.io/) at AAMAS 2027 in Hanoi (papers due 24 January 2027), then
+   [IEEE CoG 2027](https://cog2027.u-aizu.ac.jp/) (full papers due 1 March 2027).
 
 **Would make it stronger**
 
@@ -193,32 +302,10 @@ hybrid that learns how far to trust its LLM.
 
 Details: [future_plan/future.md](future_plan/future.md) · Status: [future_plan/tracker.md](future_plan/tracker.md)
 
-## ⚙️ How it works
-
-```mermaid
-flowchart LR
-    W["🌍 World<br/>NPC steps on a tile:<br/>dies or survives"] -->|what happened| M["🗂️ Memory<br/>16 slots; forgets<br/>the least attended"]
-    N["👥 Neighbours<br/>two of five lie"] -->|messages, weighed by trust| M
-    M -->|one memory| L["🧠 LLM<br/>'the tile is covered in water'"]
-    L -->|rule = extra attention,<br/>learned weight| A{"👁️ Attention<br/>similarity, age, surprise,<br/>trust, meaning"}
-    M --> A
-    A -->|dangerous| X["🛑 avoid the tile"]
-    A -->|safe| G["🚶 walk on (RL body)"]
-```
-
-**Example.** The NPC dies in a *garden pond*. The LLM reads that memory and writes "covered in water". Later the NPC sees a *tidal
-pool* for the first time. The rule fits, the old memory gets more attention, and the NPC walks around it.
-
-## ▶️ Repeat the experiments
+## ▶️ Run it yourself
 
 ```bash
-pip install -r requirements-research.txt
-```
-
-For the memory experiments also (small, downloads an 80 MB text encoder once):
-
-```bash
-pip install onnxruntime "tokenizers<1"
+pip install -r requirements-research.txt onnxruntime "tokenizers<1"
 ```
 
 The main result with a real LLM (its answers are saved here, so you need no model and no key):
@@ -233,10 +320,10 @@ Forgetting, recall and sharing without any LLM:
 python -m research level 11
 ```
 
-A level with the hand-written answers:
+Redraw the pictures of this page:
 
 ```bash
-python -m research level 2 --provider claude-manual
+python docs/make_pictures.py
 ```
 
 Other models, API keys and running times: [docs/setup.md](docs/setup.md). Raw numbers of every run are in `results/level_*/tables/*.json`.
@@ -256,13 +343,18 @@ streamlit run lab.py
 
 ![The Lab](results/level_1/figures/lab_screenshot.png)
 
-## 📁 Repository map
+## 📁 What is where
+
+<details>
+<summary><b>Folders</b></summary>
+
+<br>
 
 ```
 ├── future_plan/        The plan: 13 levels, tracker, hypotheses, decisions
-├── paper/              The paper: main.pdf, LaTeX, script that fills in the numbers
+├── paper/              The paper: main.pdf (full), short/main.pdf (6 pages), script that fills in the numbers
 ├── conclusion/         Write-ups per level: paper.md (paper style) + explained.md (plain language)
-├── docs/               Research idea, glossary, references, setup guide, v0 notes
+├── docs/               Research idea, glossary, references, setup guide, pictures, v0 notes
 ├── research/           research code (python -m research --help)
 ├── results/            curated figures and tables
 ├── configs/            experiment settings (all knobs)
@@ -273,27 +365,34 @@ streamlit run lab.py
 └── app.py              v0 demo (web, Gradio)
 ```
 
-## 🛠️ Tools
+The first version of this project (v0) is described in [docs/legacy_demo.md](docs/legacy_demo.md).
 
-| Part | Choice |
+</details>
+
+| I want to… | Go to |
 |---|---|
-| World | Gymnasium + MiniGrid with a text layer that describes every tile |
-| Body | Tabular Q-learning, no GPU |
-| Memory | MiniLM sentence embeddings + six learned weights |
-| Real LLMs | Llama 3.1 8B, Qwen 2.5 7B, Llama 3.2 3B, 4-bit, on a 4-core CPU |
-| Also supported | Groq, OpenRouter, Ollama, Claude |
+| read the paper | [full](paper/main.pdf) · [short](paper/short/main.pdf) |
+| read one experiment in simple words | `explained.md` in [conclusion/level_1 … level_13](conclusion/) |
+| know what is proven and what is not | [conclusion/evidence_map.md](conclusion/evidence_map.md) |
+| see the plan and the status | [future_plan/future.md](future_plan/future.md) · [tracker](future_plan/tracker.md) |
 
-**The v0 prototype** (first version of this project, runs locally) is described in [docs/legacy_demo.md](docs/legacy_demo.md).
+## 📏 Our rules
 
-## 📏 Research principles
+1. **Every number comes from a script in this repo**, with fixed seeds.
+2. **Predictions first**, results second.
+3. **Failures are reported too**: 12 of our 45 predictions failed.
 
-1. **Every number comes from a script in this repo**, with fixed seeds and the command shown.
-2. **Expected results are hypotheses, not facts**, until measured.
-3. **Failures are reported too** — a hypothesis that turns out false is a result.
-4. **Only checked references** are cited ([docs/references.md](docs/references.md)).
+## 📚 Cite
 
-How we work: [CONTRIBUTING.md](CONTRIBUTING.md)
+```bibtex
+@misc{singh2026npcmemory,
+  title  = {What Should an NPC Remember? A Hybrid of Reinforcement Learning, Attention Memory and Language Rules},
+  author = {Singh, Ashutosh and Gupta, Rachit},
+  year   = {2026},
+  note   = {Working draft},
+  url    = {https://github.com/ashyou09/Hybrid_RL_LLM_Explorer}
+}
+```
 
-## 👤 Author
-
-**Ashutosh Singh** ([@ashyou09](https://github.com/ashyou09)) — research project in progress.
+An AI assistant (Claude) helped to write code and text and wrote the answers of the ideal reader. The authors are responsible for the
+content.

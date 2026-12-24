@@ -1,0 +1,56 @@
+% Shared by main.tex and short/main.tex
+\begin{tabular}{lp{\scorewidth}l}
+\toprule
+ID & Hypothesis & Verdict \\
+\midrule
+E7-H1 & Nearest experience beats the fixed-threshold similarity check in every family & holds \\
+E7-H2$^\dagger$ & LLM + experience beats nearest experience in \emph{Surprise} worlds & \textbf{fails} \\
+E7-H3$^\dagger$ & \ldots and the best threshold by at least 10 points & \textbf{fails} \\
+E7-H4 & Similarity degrades with more deadly categories & holds (descriptive) \\
+E8-H1$^\dagger$ & Guarded tests need at most half the deaths & holds \\
+E8-H2$^\dagger$ & \ldots without more wrong verdicts & holds \\
+E8-H3$^\dagger$ & \ldots and make a village cheaper in deaths than not sharing & \textbf{fails} \\
+E9-H1$^\dagger$ & Trust beats believing everything when liars flip all rules & \textbf{not significant} \\
+E9-H2$^\dagger$ & Sleepers hurt trust more than open liars & \textbf{not significant} \\
+E9-H3$^\dagger$ & Past accuracy is the most important trust term & holds \\
+E9-H4$^\dagger$ & Packets are at least $10\times$ smaller than compressed logs & \textbf{fails} ($\V{bw-logzip}\times$) \\
+E10-H1 & Shield-aware training halves the stuck rate & \textbf{fails} (it rises) \\
+E10-H2$^\dagger$ & The ranking of the shields does not depend on the body & holds \\
+\midrule
+E11-H1 & Learned attention beats nearest experience & \textbf{fails} (it loses) \\
+E11-H2 & Learned attention beats equal weights & holds \\
+E11-H3 & After a change, time matters more than surprise & \textbf{fails} \\
+E11-H4 & 16 slots: forget the least attended, not the oldest (success) & holds \\
+E11-H5a & Trust helps when neighbours lie & holds \\
+E11-H5b & Share the most attended memories, not random ones & holds \\
+E11-H6 & With liars, merged attention with trust beats nearest experience & holds \\
+E11-H7 & 16 slots: forget the least attended, not the oldest (deaths) & holds \\
+E11-H8 & Merging repeated memories helps attention & holds \\
+\midrule
+E12-H1$^\dagger$ & Hybrid beats memory alone & holds \\
+E12-H2a$^\dagger$ & Hybrid beats LLM only: newest trusted rule & holds \\
+E12-H2b$^\dagger$ & Hybrid beats LLM only: trust-weighted vote & holds \\
+E12-H3$^\dagger$ & Attention hybrid beats a simple hybrid & holds \\
+E12-H4 & LLM misreads 20\%: hybrid beats LLM only & holds \\
+E12-H5 & LLM misreads 50\%: hybrid within 3 points of memory alone & holds \\
+E12-H6$^\dagger$ & With two reads per round, read the most attended memories, not random ones & holds \\
+E12-H7$^\dagger$ & Trust in rules helps after the change & holds \\
+E12-H8$^\dagger$ & A lone NPC with honest memories does better with rules alone & holds \\
+\midrule
+E13-R1 & New runs, both worlds: forget the least attended, not the oldest (deaths) & holds \\
+E13-R2 & \ldots and not the least recently used (deaths) & holds \\
+E13-R3 & \ldots and at most 2 deaths behind ``safe events first'' & \textbf{fails} (narrowly) \\
+E13-R4 & Nearest experience beats learned attention for recall & \textbf{not significant} \\
+E13-R5$^\dagger$ & Hybrid beats memory alone & holds \\
+E13-R6$^\dagger$ & Hybrid beats rules dropped after two failures & holds \\
+E13-R7$^\dagger$ & Hybrid beats rules first, else nearest & holds \\
+\midrule
+R-H1 & Llama 3.1 8B: hybrid beats memory alone & holds (small) \\
+R-H2 & Llama 3.1 8B: hybrid beats LLM only: newest trusted rule & holds \\
+R-H3 & With each of three real models, hybrid at most 3 points behind memory alone & holds \\
+R-H4 & The model with fewer wrong matches gets the larger learned weight & holds (3 models) \\
+R8 & Llama 3.1 8B, new runs, both worlds: hybrid at most 3 points behind memory alone & holds \\
+M1$^\dagger$ & 10\% wrong matches: a reader that misses hurts the hybrid less than one that claims false matches & \textbf{fails} (reversed) \\
+M2$^\dagger$ & \ldots and hurts an LLM-only NPC more & holds \\
+\bottomrule
+\end{tabular}

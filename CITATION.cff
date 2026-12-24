@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "What Should an NPC Remember? A Hybrid of Reinforcement Learning, Attention Memory and Language Rules"
+type: software
+authors:
+  - family-names: Singh
+    given-names: Ashutosh
+  - family-names: Gupta
+    given-names: Rachit
+url: "https://github.com/ashyou09/Hybrid_RL_LLM_Explorer"
+date-released: 2026-12-24
