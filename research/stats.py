@@ -31,7 +31,8 @@ def paired_test(a, b) -> dict:
         signs = np.array(list(product((1, -1), repeat=n)))
     else:
         signs = np.random.default_rng(0).choice((1, -1), (20000, n))
-    p = float(np.mean(np.abs((signs * d).mean(axis=1)) >= abs(d.mean()) - 1e-12))
+    hits = np.abs((signs * d).mean(axis=1)) >= abs(d.mean()) - 1e-12
+    p = float(hits.mean()) if n <= 14 else float((hits.sum() + 1) / (len(hits) + 1))     # a sampled p is never 0
     return {"diff": float(d.mean()), "ci95": bootstrap_ci(d), "p": p}
 
 
@@ -53,10 +54,14 @@ def num(s: dict, digits: int = 2) -> str:
     return f"{s['mean']:.{digits}f} [{s['ci95'][0]:.{digits}f}, {s['ci95'][1]:.{digits}f}]"
 
 
+def _p(x: float) -> str:
+    return "<0.001" if x < 0.001 else f"{x:.3f}"
+
+
 def test_row(name: str, t: dict, scale: float = 100, unit: str = " pts") -> str:
     lo, hi = t["ci95"]
     return (f"| {name} | {t['diff'] * scale:+.1f}{unit} [{lo * scale:+.1f}, {hi * scale:+.1f}] | "
-            f"{t['p']:.3f} | {t['p_holm']:.3f} |")
+            f"{_p(t['p'])} | {_p(t['p_holm'])} |")
 
 
 TEST_HEAD = "| Comparison (paired by training run) | Difference [95% CI] | p | p (Holm) |\n|---|---|---|---|"

@@ -95,6 +95,29 @@ If the model may read only two memories per round, reading the most attended one
 \paragraph{Where the hybrid is not the best choice.$^\dagger$}
 As registered, a lone NPC whose memories are all its own does better with rules alone (\V{h-a-llm}\%) than with the hybrid (\V{h-a-hybrid all}\%; difference \V{jh8}, $p=\V{jh8p}$). If nobody lies and the reader is perfect, there is nothing to weigh. The hybrid also does not save lives in proportion to its exam scores: it dies \V{h-v-hybrid all-deaths} times per life against \V{h-v-memory-deaths} for memory alone, as often as the LLM-only NPC, and with only two reads per round it dies \emph{more} often than memory alone (\V{h-v-hybrid-deaths}). Most deaths of the full hybrid come from the 10\% curious episodes, in which no memory is consulted: even perfect knowledge dies \V{h-v-oracle-deaths} times per life. Why few reads cost extra deaths is open.
 
+\section{Results: Does It Hold Up?}
+\label{sec:robust}
+
+The previous two sections share ten trained bodies and one room, and a literature review made us aware of missing baselines. E13 therefore repeats the main comparisons with \textbf{20 new training runs}, in the old $7{\times}7$ room (world A) and in a larger $8{\times}8$ room with four dangers and four harmless tiles (world B). It adds three simple competitors: least-recently-used forgetting (LRU), a hand-made rule that forgets safe events before deaths, and language rules that are dropped after two failures, as in PRECEPT. All predictions were committed before the first run. World B is a larger room, not a different game. We looked for a harder second world, but in a pilot with two bodies per room, perfect knowledge crossed rooms with an inner wall in at most 6\% and $9{\times}9$ rooms in at most 53\% of the exams, so such worlds would test navigation and not memory.
+
+\begin{table}[t]
+\centering\small
+\caption{New training runs (E13): 20 runs per world, exams on fresh tiles. Left block: world A ($7{\times}7$), right block: world B ($8{\times}8$). First part: one NPC with 16 slots; second part: one NPC with unlimited memory; third part: five NPCs of whom two lie.}
+\label{tab:robust}
+\resizebox{\linewidth}{!}{\tab{robust}}
+\end{table}
+
+\paragraph{Forgetting.}
+The result repeats in both worlds (Table~\ref{tab:robust}). Forgetting the least attended memory instead of the oldest changes the deaths per life by \V{r1A} in world A and by \V{r1B} in world B (both $p$ \V{r1Ap}). LRU, the usual choice for caches, is no better than forgetting by age. A likely reason is that a tile that killed is avoided, so its memory is rarely \emph{used} again.
+
+The hand-made rule is instructive. It dies slightly \emph{less} than attention (attention minus rule: \V{r3A} and \V{r3B} deaths), and we had predicted that attention stays less than two deaths behind; the intervals miss that margin narrowly, so the prediction fails. But an NPC that never lets go of a death cannot learn that a danger is over. After the change its exam success is \V{r-A-forget-safe-after}\%, against \V{r-A-forget-unattended-after}\% for attention (world B: \V{r-B-forget-safe-after}\% against \V{r-B-forget-unattended-after}\%). It survives by being afraid.
+
+\paragraph{Recall.}
+Copying the nearest experience was again slightly ahead of learned attention, by \V{r4A} and \V{r4B} points, but not significantly after correction ($p=\V{r4Ap}$). In these runs the two differ by less than 1.5 points. A majority vote of the five nearest memories is much worse.
+
+\paragraph{The hybrid.$^\dagger$}
+With a reader that makes no mistakes, the hybrid beats memory alone by \V{r5A} and \V{r5B} points, rules with two strikes by \V{r6A} and \V{r6B}, and ``rules first, else nearest'' by \V{r7A} and \V{r7B} (all $p$ \V{r5Ap}).
+
 \section{Results: Lessons in Language}
 \label{sec:recall}
 
@@ -235,6 +258,14 @@ E12-H5 & LLM misreads 50\%: hybrid within 3 points of memory alone & holds \\
 E12-H6$^\dagger$ & With two reads per round, read the most attended memories, not random ones & holds \\
 E12-H7$^\dagger$ & Trust in rules helps after the change & holds \\
 E12-H8$^\dagger$ & A lone NPC with honest memories does better with rules alone & holds \\
+\midrule
+E13-R1 & New runs, both worlds: forget the least attended, not the oldest (deaths) & holds \\
+E13-R2 & \ldots and not the least recently used (deaths) & holds \\
+E13-R3 & \ldots and at most 2 deaths behind ``safe events first'' & \textbf{fails} (narrowly) \\
+E13-R4 & Nearest experience beats learned attention for recall & \textbf{not significant} \\
+E13-R5$^\dagger$ & Hybrid beats memory alone & holds \\
+E13-R6$^\dagger$ & Hybrid beats rules dropped after two failures & holds \\
+E13-R7$^\dagger$ & Hybrid beats rules first, else nearest & holds \\
 \bottomrule
 \end{tabular}
 \end{table}

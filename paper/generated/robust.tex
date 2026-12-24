@@ -1,0 +1,25 @@
+\begin{tabular}{lcccc|cccc}
+\toprule
+ & Success & Before & After & Deaths/life & Success & Before & After & Deaths/life \\
+\midrule
+Forget the oldest & 65.2 {\tiny[60, 70]} & 64.6 & 65.8 & 39.0 & 50.2 {\tiny[42, 58]} & 49.9 & 50.4 & 45.2 \\
+Forget at random & 65.6 {\tiny[60, 70]} & 65.0 & 66.2 & 39.7 & 49.9 {\tiny[42, 57]} & 49.7 & 50.1 & 46.4 \\
+Forget the least recently used (LRU) & 64.4 {\tiny[59, 69]} & 63.7 & 65.1 & 41.4 & 49.3 {\tiny[41, 57]} & 48.9 & 49.8 & 48.9 \\
+Hand-made: forget safe events first & 65.3 {\tiny[60, 70]} & 68.5 & 62.1 & 16.0 & 48.8 {\tiny[40, 57]} & 52.2 & 45.4 & 17.7 \\
+Forget the least surprising & 70.0 {\tiny[65, 74]} & 70.0 & 70.0 & 17.5 & 54.7 {\tiny[46, 62]} & 54.7 & 54.7 & 19.4 \\
+\textbf{Forget the least attended} & 70.6 {\tiny[66, 75]} & 70.0 & 71.2 & 17.8 & 55.4 {\tiny[47, 63]} & 54.8 & 56.1 & 19.6 \\
+Unlimited memory & 67.6 {\tiny[62, 72]} & 67.9 & 67.3 & 19.1 & 52.1 {\tiny[44, 60]} & 52.6 & 51.7 & 21.9 \\
+\midrule
+Majority of the 5 nearest & 63.4 {\tiny[58, 68]} & 61.9 & 64.9 & 37.3 & 49.1 {\tiny[41, 56]} & 48.3 & 49.9 & 43.2 \\
+Learned attention + merging & 69.4 {\tiny[64, 74]} & 68.9 & 69.8 & 17.8 & 54.5 {\tiny[46, 62]} & 54.1 & 55.0 & 19.8 \\
+Nearest experience & 70.1 {\tiny[65, 75]} & 69.7 & 70.5 & 17.3 & 55.2 {\tiny[47, 63]} & 54.7 & 55.8 & 19.3 \\
+\midrule
+Memory only & 69.0 {\tiny[64, 73]} & 68.6 & 69.4 & 15.6 & 53.9 {\tiny[46, 61]} & 53.7 & 54.1 & 17.8 \\
+LLM only: newest trusted rule$^\dagger$ & 74.4 {\tiny[69, 79]} & 72.1 & 76.7 & 14.5 & 59.2 {\tiny[50, 67]} & 57.7 & 60.8 & 16.4 \\
+\quad rules dropped after two failures$^\dagger$ & 74.6 {\tiny[70, 79]} & 72.1 & 77.0 & 14.4 & 59.5 {\tiny[51, 67]} & 57.7 & 61.4 & 16.3 \\
+Rules first, else nearest$^\dagger$ & 72.6 {\tiny[68, 77]} & 70.0 & 75.3 & 14.7 & 57.3 {\tiny[49, 65]} & 55.5 & 59.1 & 16.7 \\
+Hybrid, LLM reads the 2 most attended$^\dagger$ & 77.3 {\tiny[72, 82]} & 76.6 & 78.0 & 18.2 & 62.4 {\tiny[53, 70]} & 62.4 & 62.4 & 19.7 \\
+\textbf{Hybrid, LLM reads everything}$^\dagger$ & 81.1 {\tiny[76, 85]} & 80.8 & 81.4 & 14.4 & 65.2 {\tiny[56, 73]} & 65.5 & 64.9 & 16.3 \\
+Perfect knowledge & 85.8 {\tiny[81, 90]} & 85.7 & 85.9 & 9.3 & 70.2 {\tiny[61, 78]} & 70.2 & 70.1 & 11.1 \\
+\bottomrule
+\end{tabular}
