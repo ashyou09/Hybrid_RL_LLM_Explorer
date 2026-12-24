@@ -165,3 +165,13 @@ def test_levels_run_end_to_end(n, tmp_path, monkeypatch):
     importlib.import_module(f"research.levels.level{n}").run(Plan(quick=True, jobs=1, provider="claude-manual"))
     saved = list((tmp_path / "quick" / f"level_{n}" / "tables").glob("*.claude-manual.json"))
     assert saved and json.loads(saved[0].read_text())["llm"].startswith("claude-manual")
+
+
+def test_unusable_model_replies_do_not_stop_a_run(llm, monkeypatch):
+    replies = iter(['{"if": null}', '{"if": "wet", "confidence": "high"', '{"if": "wet", "confidence": "high"}',
+                    '{"applies_to": ["koi pond — a pond", {"x": 1}, "unknown thing"]}'])
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: next(replies))
+    book = common.RuleBook(llm, "surprise")
+    assert book.write("grass", False)["if"] == "" and book.write("campfire", True)["if"] == ""
+    assert book.write("koi pond", True) == {"if": "wet", "then": "safe", "confidence": 0.5}
+    assert book.covers == {"wet": frozenset({"koi pond"})}

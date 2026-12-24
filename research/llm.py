@@ -139,6 +139,15 @@ def extract_json(text: str) -> dict:
     return json.loads(text[start:end + 1])
 
 
+def read_json(text: str) -> dict:
+    """Like ``extract_json``, but an unusable reply counts as an empty answer instead of stopping a long run."""
+    try:
+        data = extract_json(text)
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 class LLM:
     def __init__(self, provider: str = "groq", model: str | None = None,
                  cache_dir: Path = CACHE_DIR, timeout: float = 120.0):

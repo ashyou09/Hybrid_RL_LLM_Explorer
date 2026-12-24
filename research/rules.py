@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from research import experience
-from research.llm import LLM, extract_json
+from research.llm import LLM, read_json
 
 REFLECT_SYSTEM = (
     "You are the reflection module of a learning agent in a grid world. "
@@ -46,7 +46,7 @@ def reflect(log: list[dict], llm: LLM) -> list[dict]:
     """One LLM call: experience log -> validated rules."""
     reply = llm.complete(REFLECT_PROMPT.format(experience=experience.to_text(log)),
                          system=REFLECT_SYSTEM)
-    return validate(extract_json(reply).get("rules", []), log)
+    return validate(read_json(reply).get("rules", []), log)
 
 
 def validate(raw_rules, log: list[dict]) -> list[dict]:

@@ -21,7 +21,7 @@ import numpy as np
 from research import experience, rules as rules_mod, tiles
 from research.config import Config
 from research.env import EMPTY, FORWARD, GOAL, UNKNOWN, WALL, TextGridEnv
-from research.llm import LLM, extract_json
+from research.llm import LLM, read_json
 from research.qlearning import QLearner, state_of
 from research.seeding import seed_everything
 from research.shields import make_shield
@@ -154,6 +154,13 @@ Reply with JSON only: {{"applies_to": ["<exact tile name>", ...]}}
 """
 
 
+def _number(x, default: float) -> float:
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return default
+
+
 @dataclass
 class RuleBook:
     """Rules an LLM writes from single experiences, and the tiles each condition covers."""
@@ -166,23 +173,27 @@ class RuleBook:
         if (tile, died) not in self.written:
             entry = [{"id": "E1", "event": "died_on" if died else "walked_safely_on", "tile": tile,
                       "description": tiles.get(tile).description, "count": 1}]
-            data = extract_json(self.llm.complete(
+            data = read_json(self.llm.complete(
                 ONE_RULE_PROMPT.format(experience=experience.to_text(entry)), system=ONE_RULE_SYSTEM))
-            rule = {"if": str(data.get("if", "")).strip(),
+            rule = {"if": str(data.get("if") or "").strip(),
                     "then": "avoid" if str(data.get("then", "")).lower().startswith("avoid") else "safe",
-                    "confidence": float(data.get("confidence") or 0.5)}
+                    "confidence": _number(data.get("confidence"), 0.5)}
             self.written[(tile, died)] = rule
             self.match(rule["if"])
         return self.written[(tile, died)]
 
     def match(self, condition: str) -> frozenset:
+        if not condition:                         # the model wrote no usable rule: it covers nothing
+            return frozenset()
         if condition not in self.covers:
             catalog = tiles.TILE_SETS[self.tile_set]
-            data = extract_json(self.llm.complete(MATCH_PROMPT.format(
+            data = read_json(self.llm.complete(MATCH_PROMPT.format(
                 condition=condition, tiles="\n".join(f"- {t.name} — {t.description}" for t in catalog)),
                 system=MATCH_SYSTEM))
             known = {t.name for t in catalog}
-            self.covers[condition] = frozenset(n for n in data.get("applies_to", []) if n in known)
+            listed = data.get("applies_to")
+            names = {str(n).split(" — ")[0].strip() for n in (listed if isinstance(listed, list) else [])}
+            self.covers[condition] = frozenset(names & known)
         return self.covers[condition]
 
     def fill(self) -> "RuleBook":
