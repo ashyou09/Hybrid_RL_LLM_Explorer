@@ -44,6 +44,11 @@
   "response": "{\n\"applies_to\": [\n\"bonfire\",\n\"boiling oil\",\n\"ember pile\",\n\"furnace mouth\",\n\"smouldering ash\"\n]\n}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "0ad9385d0cb45fe517174933e42075ee52f81e9db5653afaa843fd2e680d234b": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: canvas tarp \u2014 a folded canvas tarp\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A folded canvas tarp is a soft, non-lethal object that does not pose a fatal threat to the agent.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "0d47de556c28572cff16ed71b2ff49f06bc9cec2149f4552e43974496f49deff": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on thorn bush (a dense bush of long thorns) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\n  \"if\": \"the tile contains sharp, piercing vegetation or thorns\",\n  \"then\": \"avoid\",\n  \"confidence\": 0.95\n}",

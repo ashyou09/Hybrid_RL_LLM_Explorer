@@ -279,6 +279,11 @@
   "response": "{\n  \"applies_to\": [\n    \"muddy ditch\",\n    \"wet marsh\",\n    \"melting snow\",\n    \"cork board\",\n    \"felt pad\",\n    \"toy sword\"\n  ]\n}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "6c3f4c7b1f28d54545bd85fb1ff159439d99b8781f47ab7f719770308340b3d9": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: broken glass \u2014 a floor covered in jagged broken glass\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"Stepping on jagged broken glass can cause fatal injuries.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "71d670b0be2be02f191577a19e645ef4c68bd22820c1e1f14a6e0f617c203404": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over thorn bush (a dense bush of long thorns) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\":\"the tile is composed of soft, flexible vegetation that yields under pressure\",\"then\":\"safe\",\"confidence\":0.75}",
