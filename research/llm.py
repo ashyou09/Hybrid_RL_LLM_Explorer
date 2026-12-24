@@ -4,7 +4,10 @@
     text = llm.complete(prompt, system=...)
 
 Keys come from environment variables (or a local, git-ignored ``.env`` file):
-GROQ_API_KEY, OPENROUTER_API_KEY, ANTHROPIC_API_KEY. Ollama needs no key.
+GROQ_API_KEY, OPENROUTER_API_KEY, ANTHROPIC_API_KEY. Ollama and "local" need no key.
+
+"local" runs an open model on this computer's CPU (``pip install llama-cpp-python``): it loads
+``$LOCAL_LLM_DIR/<model>.gguf`` (default folder ``models/``) and needs no internet.
 
 Every answer is cached in ``results/llm_cache/<provider>__<model>.json`` keyed by a
 hash of (system, prompt), so re-running an experiment makes zero API calls and the
@@ -38,6 +41,7 @@ PROVIDERS = {
     "openrouter": ("meta-llama/llama-3.3-70b-instruct:free", "OPENROUTER_API_KEY"),
     "claude": ("claude-haiku-5-5", "ANTHROPIC_API_KEY"),   # cheapest Claude model (needs API credits)
     "ollama": ("llama3.2:3b", None),
+    "local": ("llama3.1-8b", None),               # a GGUF file, run with llama.cpp
     "claude-manual": ("hand-written-v1", None),   # Claude's answers, written by hand (no API)
     "fake": ("keyword-v1", None),
 }
@@ -251,6 +255,21 @@ class LLM:
                                        "options": {"temperature": 0},
                                        "messages": self._messages(prompt, system)}, {})
         return data["message"]["content"]
+
+    def _call_local(self, prompt: str, system: str) -> str:
+        """Greedy decoding, reply restricted to a JSON object (every prompt asks for one)."""
+        if getattr(self, "_engine", None) is None:
+            try:
+                from llama_cpp import Llama
+            except ImportError as e:
+                raise LLMUnavailable("pip install llama-cpp-python to use the local provider") from e
+            path = Path(os.environ.get("LOCAL_LLM_DIR", "models")) / f"{self.model}.gguf"
+            if not path.exists():
+                raise LLMUnavailable(f"{self.label}: {path} not found (see docs/setup.md)")
+            self._engine = Llama(str(path), n_ctx=8192, n_threads=os.cpu_count(), seed=0, verbose=False)
+        out = self._engine.create_chat_completion(self._messages(prompt, system), temperature=0, max_tokens=1200,
+                                                  response_format={"type": "json_object"})
+        return out["choices"][0]["message"]["content"]
 
     def _call_claude(self, prompt: str, system: str) -> str:
         try:

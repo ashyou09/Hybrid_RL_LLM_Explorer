@@ -77,7 +77,8 @@ def _lives(job) -> dict:
 def simulate(cfgs, plan: Plan, llm: LLM, exam_tiles: str = "fresh", lives: int = LIVES) -> tuple[dict, list]:
     train_all(cfgs, plan.jobs)
     key, reader = raw_keys(), Reader.ask(llm, cfgs[0])
-    rates = MISREADS[::2] if plan.quick else MISREADS
+    # simulated errors make sense only on top of a reader without errors of its own
+    rates = (0.0,) if plan.provider != "claude-manual" else MISREADS[::2] if plan.quick else MISREADS
     episodes = 40 if plan.quick else 200
     learned = pool(_learn, [(c, key, reader, 1 if plan.quick else PRACTICE_LIVES, episodes, rates) for c in cfgs], plan.jobs)
     names = [(place, m, 0.0) for place, (_, minds) in PLACES.items() for m in minds]
@@ -86,14 +87,14 @@ def simulate(cfgs, plan: Plan, llm: LLM, exam_tiles: str = "fresh", lives: int =
     jobs = [(c, key, w, reader, replace(PLACES[p][0], exam_tiles=exam_tiles, **short), m, r, 1 if plan.quick else lives)
             for p, m, r in names for c, w in zip(cfgs, learned)]
     flat, n = pool(_lives, jobs, plan.jobs), len(cfgs)
-    return {k: flat[i * n:(i + 1) * n] for i, k in enumerate(names)}, learned
+    return {k: flat[i * n:(i + 1) * n] for i, k in enumerate(names)}, learned, reader
 
 
 def run(plan: Plan) -> dict:
     llm = LLM(plan.provider, plan.model)
     rep = Report(12, plan, llm)
     cfgs = [world("surprise", s, plan) for s in range(plan.seeds)]
-    runs, learned = simulate(cfgs, plan, llm)
+    runs, learned, reader = simulate(cfgs, plan, llm)
     data = {k: {m: stats.summary([r[m] for r in rs]) for m in METRICS} |
             {"curve": [stats.summary([r["curve"][i] for r in rs]) for i in range(len(rs[0]["curve"]))]} for k, rs in runs.items()}
 
@@ -110,12 +111,13 @@ def run(plan: Plan) -> dict:
         "H2a · hybrid − LLM only, distrusted senders ignored": cmp("hybrid all", "llm+trust"),
         "H2b · hybrid − LLM only, trust-weighted vote": cmp("hybrid all", "llm vote"),
         "H3 · hybrid − simple hybrid": cmp("hybrid all", "switch"),
-        "H4 · LLM misreads 20%: hybrid − LLM only, distrusted senders ignored": cmp("hybrid all", "llm+trust", rate=0.2),
         "H6 · LLM reads 2 memories per round: most attended − random": cmp("hybrid", "hybrid random"),
         "H7 · after the change: with trust in rules − without": cmp("hybrid", "hybrid no rule trust", "after"),
         "H8 · one NPC, honest memory: LLM only − hybrid": cmp("llm", "hybrid all", place="alone")}
-    stats.holm(tests)
-    margin = {"H5 · LLM misreads 50%: hybrid − memory only (holds if the interval stays above −3 points)": against_memory("hybrid all", worst)}
+    if 0.2 in rates:
+        tests["H4 · LLM misreads 20%: hybrid − LLM only, distrusted senders ignored"] = cmp("hybrid all", "llm+trust", rate=0.2)
+    tests = stats.holm(dict(sorted(tests.items())))
+    margin = {} if worst == 0 else {"H5 · LLM misreads 50%: hybrid − memory only (holds if the interval stays above −3 points)": against_memory("hybrid all", worst)}
     stats.holm(margin)                   # judged by its interval, on its own
     extra = {f"LLM misreads {r:.0%}: hybrid − memory only": against_memory("hybrid all", r) for r in rates[1:]} | {
         "hybrid, LLM reads 2 per round − memory only": cmp("hybrid", "memory"),
@@ -141,11 +143,13 @@ def run(plan: Plan) -> dict:
     curve += [f"| {r:.0%} | " + " | ".join(stats.pct(data[("village", m, r)]["success"]) for m in READ_BY_MISREADER) + f" | {stats.num(W[r], 1)} |" for r in rates]
     curve += [f"\nMemory only, for comparison: {stats.pct(data[('village', 'memory', 0.0)]['success'])}."]
     rep.save("hybrid", {"data": {f"{p} | {m} | {r}": v for (p, m, r), v in data.items()}, "registered": tests | margin, "exploratory": extra,
-                        "llm_weight": W, "weights": [{str(r): x.__dict__ for r, x in w.items()} for w in learned]},
+                        "llm_weight": W, "reading": reader.quality(), "weights": [{str(r): x.__dict__ for r, x in w.items()} for w in learned]},
              [f"### {TITLE[p]}\n\n" + table(p) for p in PLACES] +
-             ["### What if the LLM reads badly?\n\nThe errors are simulated: each \"does this rule cover this tile?\" is flipped with the given "
-              "probability.\nThe NPC meets the same errors in its practice lives.\n\n" + "\n".join(curve),
-              "### Registered hypotheses\n\n" + tt(tests | margin), "### Exploratory comparisons\n\n" + tt(extra)],
+             ["### How well does the LLM read?\n\nRules written from the 18 training tiles of a category, against the hidden categories of all "
+              "86 tiles: " + ", ".join(f"{v:.1%} {k}" for k, v in reader.quality().items()) + f". Learned weight of the LLM: {stats.num(W[0.0], 1)}."] +
+             ([] if len(rates) == 1 else ["### What if the LLM reads badly?\n\nThe errors are simulated: each \"does this rule cover this tile?\" is flipped with the given "
+              "probability.\nThe NPC meets the same errors in its practice lives.\n\n" + "\n".join(curve)]) +
+             ["### Registered hypotheses\n\n" + tt(tests | margin), "### Exploratory comparisons\n\n" + tt(extra)],
              title="Level 12 — the full hybrid")
 
     fig, axs = axes(3, width=4.3, height=3.9, sharey=True)
@@ -157,7 +161,7 @@ def run(plan: Plan) -> dict:
     axs[0].text(xs[-1] / 2, 12, " the world changes", fontsize=8, color="#666666")
     axs[0].set(title="A changing world with liars", xlabel="episodes lived", ylabel="exam success (%)", ylim=(0, 100))
     axs[0].legend(frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0, 0.15))
-    line(axs[1], [r * 100 for r in rates], [data[("village", "memory", 0.0)]["success"]] * len(rates), "Memory only", 0)
+    line(axs[1], [r * 100 for r in rates], [data[("village", "memory", 0.0)]["success"]] * len(rates), "Memory only", 0)   # one point for real models
     for i, (m, name) in enumerate(shown[1:], 1):
         line(axs[1], [r * 100 for r in rates], [data[("village", m, r)]["success"] for r in rates], name, i)
     axs[1].set(title="When the LLM reads badly", xlabel="rule–tile matches it gets wrong (%)")

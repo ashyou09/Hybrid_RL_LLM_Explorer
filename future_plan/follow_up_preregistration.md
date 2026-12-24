@@ -173,3 +173,32 @@ Holm correction covers H1–H4 and H6–H8. Everything else is exploratory.
 **What it can show.** Claude's hand-written answers read every tile correctly by construction, also the fresh ones. Results at
 0% error therefore show what the architecture does *with a good reader*. The error curve replaces that assumption by a range;
 it simulates independent errors, and a real LLM may err in a more systematic way.
+
+# Real, blind language models (added 2026-12-24)
+
+*Written before any of these models was shown a single prompt of the project.*
+
+Groq cannot be reached from the machine used here, but open models can be run on it. This replaces the hand-written answers
+by genuine ones.
+
+| Model (GGUF from Docker Hub `ai/`, 4-bit Q4_K_M, checksum verified) | Role |
+|---|---|
+| Llama 3.1 8B Instruct | **main model**: closest runnable relative of the planned Llama 3.3 70B |
+| Qwen 2.5 7B Instruct | same size, different maker |
+| Llama 3.2 3B Instruct | small model (hypothesis H7 of the original plan) |
+
+**Rules of the run.** Prompts are the ones already in the repository and are not changed after seeing answers. Greedy decoding,
+replies restricted to a JSON object. Every answer is cached and committed. All three models are reported, whatever comes out.
+
+**Experiments.** Level 12 with all three models. The other levels with the main model, as far as CPU time allows, in the
+order 7, 1, 2, 3, 8, 5, 6, 9, 4, 10; levels not reached are listed as not run.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| R-H1 | Llama 3.1 8B: hybrid beats memory only (Level 12 village) | exam success |
+| R-H2 | Llama 3.1 8B: hybrid beats LLM only (newest trusted rule) | same |
+| R-H3 | For each model, hybrid is at most 3 points worse than memory only | lower end of the 95% interval above −3 |
+| R-H4 | The model that reads better (fewer wrong rule–tile matches) gets the larger learned weight | order of the three models |
+
+R-H1 and R-H2 are Holm-corrected together. The error curve of Level 12 gives a prediction: a clear gain needs about 90%
+correct matches, and none is left at 80%.

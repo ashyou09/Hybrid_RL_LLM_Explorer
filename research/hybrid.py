@@ -65,6 +65,22 @@ class Reader:
         fears = {n: common_sense.judge(n).dangerous for n in index}
         return cls(conditions, covers, index, fears)
 
+    def quality(self) -> dict:
+        """How well the rules match the hidden categories, over every rule written from a tile of a
+        category and every tile of both catalogs: share wrong, missed and falsely covered."""
+        wrong, missed, false = [], [], []
+        names = sorted(self.index, key=self.index.get)
+        for (tile, _), cond in sorted(self.conditions.items()):
+            cat = tiles.get(tile).category
+            if cat == "none":
+                continue
+            same = np.array([tiles.get(n).category == cat for n in names])
+            got = self.covers[cond]
+            wrong.append((got != same).mean())
+            missed.append((~got[same]).mean())
+            false.append(got[~same].mean())
+        return {"wrong": float(np.mean(wrong)), "missed": float(np.mean(missed)), "false": float(np.mean(false))}
+
     def misreading(self, rate: float, seed: int) -> "Reader":
         """The same LLM, but each "does this rule cover this tile?" is wrong with probability ``rate``."""
         if not rate:
