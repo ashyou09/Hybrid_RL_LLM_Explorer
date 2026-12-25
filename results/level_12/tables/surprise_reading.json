@@ -1,0 +1,74 @@
+{
+ "Llama 3.2 3B": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.2777777777777778,
+   "false": 0.262012012012012
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.3472222222222222,
+   "false": 0.21771771771771775
+  }
+ },
+ "Llama 3.1 8B": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.22685185185185183,
+   "false": 0.15690690690690692
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.3101851851851852,
+   "false": 0.1981981981981982
+  }
+ },
+ "Qwen 2.5 7B": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.5092592592592592,
+   "false": 0.011261261261261262
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.7037037037037037,
+   "false": 0.08408408408408409
+  }
+ },
+ "Qwen 3.8 27B": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.3657407407407407,
+   "false": 0.012012012012012012
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.462962962962963,
+   "false": 0.003753753753753754
+  }
+ },
+ "gpt-oss-120b": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.462962962962963,
+   "false": 0.012762762762762763
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.7916666666666666,
+   "false": 0.12162162162162164
+  }
+ },
+ "Ideal reader (written by hand)": {
+  "expected": {
+   "rules": 18,
+   "missed": 0.0,
+   "false": 0.0
+  },
+  "surprising": {
+   "rules": 18,
+   "missed": 0.0,
+   "false": 0.0
+  }
+ }
+}
