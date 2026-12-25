@@ -494,6 +494,11 @@
   "response": "{\n\"applies_to\": [\n\"toxic sludge\"\n]\n}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "706449b5df7dce99208bc20cd23bd89fce89a24101ce34dbd11a719079d0cb27": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: yoga mat \u2014 a thin foam yoga mat\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A yoga mat is a safe, non-hazardous surface designed for standing or lying on.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "70e7d36346596352ffb2056342c7b245035d01cb2db60c5508e80c9b7d9fcdae": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: campfire \u2014 a crackling campfire with open flames\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"Stepping onto open flames causes immediate fire damage that is likely fatal.\"}",

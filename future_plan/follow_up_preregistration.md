@@ -286,6 +286,11 @@ returned empty answers (18 of its first 105; none of the other models'). An answ
 limit of 6 000 tokens and, for the two gpt-oss models, which can repeat themselves without end, with their setting "low reasoning". The
 empty answers were deleted and are asked again.
 
+**Outcome so far (2026-12-25), Qwen 3.8 27B.** Hybrid 75.6%, memory only 71.9%: +3.6 points [+2.6, +4.6]. **G-H4 fails:** at 6.5% wrong
+matches the curve gives +6.7, so the model misses it by 3.1 points, and one miss is enough. The other hypotheses wait for their answers.
+The code that judges them (`research/levels/large_models.py`) was committed before this result; afterwards only its display was changed, so
+that it says "fails" at the first miss, as registered, instead of "waiting".
+
 ## A fourth large model, through OpenRouter (added 2026-12-24)
 
 *Written before this model was shown any prompt, and before any result of the three Groq models was computed.*

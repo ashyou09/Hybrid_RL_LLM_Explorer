@@ -63,7 +63,8 @@ def judge() -> dict:
             "G-H1 · gpt-oss-120b: hybrid − memory only": stats.paired_test(success(main, HYBRID), success(main, MEMORY)),
             "G-H2 · gpt-oss-120b: hybrid − LLM only": stats.paired_test(success(main, HYBRID), success(main, LLM_ONLY)),
             "G-H3 · gain with gpt-oss-120b − gain with Qwen 2.5 7B": stats.paired_test(gain(main), gain(small))})
-    out["G-H4"] = all(c["holds"] for c in out["curve"].values()) if len(groq) == len(GROQ) else None
+    close = [c["holds"] for c in out["curve"].values()]          # registered: one model that misses is enough to fail
+    out["G-H4"] = False if not all(close) else True if len(close) == len(GROQ) else None
     if rooms := saved(13, "robustness", "groq", MAIN):
         out["tests"] |= better({f"G-H5 · room {k.split('world ')[1][0]}: hybrid − memory only": {x: t[x] for x in ("diff", "ci95", "p")}
                                 for k, t in rooms["registered"].items() if k.startswith("R5")})

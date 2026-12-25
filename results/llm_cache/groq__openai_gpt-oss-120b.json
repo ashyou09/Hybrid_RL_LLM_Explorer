@@ -919,6 +919,11 @@
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A narrow stream is usually shallow enough to wade through without fatal harm.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
+ "e89af2716ac8a23216d82fdb3d4235aa30bb61cf73868befa0c1f61254f1740a": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: wet marsh \u2014 a stretch of wet marsh\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"A wet marsh can cause the agent to sink or drown, posing a lethal hazard.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "e981e57fc1b84460fdb956f9424d4de2ce54f413d793e816b7c18485503ec0c8": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on concrete slab (a flat concrete slab) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\":\"hard, rigid, unforgiving surface that offers no cushioning\",\"then\":\"avoid\",\"confidence\":0.96}",
