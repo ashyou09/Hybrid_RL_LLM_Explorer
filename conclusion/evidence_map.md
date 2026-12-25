@@ -19,14 +19,14 @@ Sorted by how safe each claim is. Ten training runs (20 in Level 13); the run is
 | Practising with a shield makes the body get stuck more | up to +15.9 points | [L10](level_10/paper.md) |
 | A judge with 10% wrong verdicts loses about 8 points | accuracy curve | [L4](level_4/paper.md) |
 
-## 1b. Safe now: real, blind models (Llama 3.1 8B, Qwen 2.5 7B, Llama 3.2 3B, Qwen 3.8 27B, gpt-oss-120b)
+## 1b. Safe now: real, blind models (Llama 3.1 8B, Qwen 2.5 7B, Llama 3.2 3B, Qwen 3.8 27B, gpt-oss-20b, gpt-oss-120b)
 
 | Claim | Number | Source |
 |---|---|---|
 | **The hybrid is not dragged down by a poor LLM** | hybrid 72.2–75.6%, memory 71.9%, LLM only 52.3–72.3% | [L12](level_12/paper.md) |
 | **It gains a little over memory alone** with Llama 3.1 8B, also in new runs | +0.7 (p = 0.018); +1.7 and +1.0 (p ≤ 0.003) | L12, L13 |
-| **It beats memory alone with both larger models** | Qwen 3.8 27B +3.6 (p = 0.014), gpt-oss-120b +1.3 (p = 0.023); gpt-oss-120b in 20 new runs +1.4 and +0.9 (p ≤ 0.002) | L12, L13 |
-| The NPC gives the better reader more weight; true for the three small models, **not** for all five | 4.1 / 2.1 / 1.1 for 13 / 19 / 25% errors (three models) | L12 |
+| **It beats memory alone with two of three larger models** | Qwen 3.8 27B +3.6 (p = 0.014), gpt-oss-120b +1.3 (p = 0.023), gpt-oss-20b +0.5 (n.s.); gpt-oss-120b in 20 new runs +1.4 and +0.9 (p ≤ 0.002) | L12, L13 |
+| The NPC gives the better reader more weight; true for the three small models, **not** for all six | 4.1 / 2.1 / 1.1 for 13 / 19 / 25% errors (three models) | L12 |
 | **Learning how far to trust the LLM matters**: weights learned with the real LLM against weights tuned on a perfect reader | +4.9, +5.5 and +8.4 points, p = 0.006 | [L14](level_14/paper.md) |
 | It hardly changes the deaths | −0.4 to +2.2 deaths per life | L12, L13 |
 
@@ -53,7 +53,7 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 |---|---|
 | An LLM shield avoids unseen hazards; experience overrides a wrong prior | The hand-written answers know the tiles and do this by design |
 | LLM + experience beats simple baselines in surprising worlds with ≥ 10 deaths | +6.9 and +10.7 points, exploratory, same reason |
-| LLMs explain surprises away (all five miss more after surprising events) | Exploratory: found after seeing the results |
+| LLMs explain surprises away (all six miss more after surprising events) | Exploratory: found after seeing the results |
 | Latency | Not measured |
 | A large LLM makes the hybrid *clearly* better | gpt-oss-120b adds only 1.3 points; the best reader (94% right) adds 3.6, half of what the curve promises |
 
@@ -71,7 +71,7 @@ Claude's answers were written by hand, not blind. The mechanism around them is m
 10. Systematic mistakes of an LLM hurt more than random ones (L14-N3).
 11. A cautious LLM is better for the hybrid than one that claims too much (M1, reversed).
 12. The largest LLM brings a larger gain than the best small one (G-H3).
-13. The error curve predicts the gain of larger LLMs within 2 points (G-H4; too hopeful for Qwen 3.8 27B).
+13. The error curve predicts the gain of larger LLMs within 2 points (G-H4; too hopeful for Qwen 3.8 27B and gpt-oss-20b).
 
 ## 5. Before submission
 

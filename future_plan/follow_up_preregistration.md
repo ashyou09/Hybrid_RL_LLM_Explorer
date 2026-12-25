@@ -296,6 +296,10 @@ that it says "fails" at the first miss, as registered, instead of "waiting".
 It lies 1.5 points below the error curve, inside the margin of G-H4. **G-H5 holds** in both
 rooms of Level 13: +1.4 [+1.0, +1.8], p < 0.001, and +0.9 [+0.4, +1.4], p = 0.002.
 
+**Outcome (2026-12-25), gpt-oss-20b.** Hybrid 72.4%, memory only 71.9%: +0.5 [−0.1, +1.0], not significant; LLM only 59.7%. No own hypothesis
+was registered for it except G-H4, which it misses too: at 12.7% wrong matches the curve gives +3.4, 3.0 points more than measured. All
+three models are now reported.
+
 **Not registered, seen afterwards:** the LLMs read surprising events worse than expected ones (`research/levels/surprise_reading.py`).
 
 ## A fourth large model, through OpenRouter (added 2026-12-24)

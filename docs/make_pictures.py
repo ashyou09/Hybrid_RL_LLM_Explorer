@@ -49,7 +49,7 @@ def forgetting() -> None:
 
 def language_models() -> None:
     names = {"groq-qwen_qwen3.8_27b": "Qwen 3.8 27B", "groq-openai_gpt_oss_120b": "gpt-oss-120b", "local-qwen2.5_7b": "Qwen 2.5 7B",
-             "local-llama3.1_8b": "Llama 3.1 8B", "local-llama3.2_3b": "Llama 3.2 3B"}
+             "local-llama3.1_8b": "Llama 3.1 8B", "groq-openai_gpt_oss_20b": "gpt-oss-20b", "local-llama3.2_3b": "Llama 3.2 3B"}
     labels, values, colors = ["Memory only, no LLM"], [], [GREY]
     for tag, name in names.items():
         d = results(12, f"hybrid.{tag}")["data"]
@@ -58,7 +58,7 @@ def language_models() -> None:
         labels += [f"{name}: follow its rules", f"{name}: hybrid (ours)"]
         values += [d["village | llm+trust | 0.0"]["success"], d["village | hybrid all | 0.0"]["success"]]
         colors += [GREY, BLUE]
-    fig, axs = axes(1, width=7.6, height=5.2)
+    fig, axs = axes(1, width=7.6, height=6.0)
     bars(axs[0], labels, values, colors, lambda v: f"{v:.1%}", 0.95)
     axs[0].set_title("Exams passed on dangers nobody has met (two of five neighbours lie)", color=INK, fontsize=11.5, x=-0.36)
     finish(fig, OUT / "language_models.png")

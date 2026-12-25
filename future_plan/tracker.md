@@ -45,8 +45,8 @@ A level turns ✅ only when it has been run with a real LLM. In Levels 1–9 the
 
 ## Handover notes
 
-**Larger LLMs (2026-12-25).** Learned: (1) the hybrid beats memory with both, but a larger LLM is not a better reader; (2) LLMs explain
-surprising events away; (3) the error curve is too hopeful for good readers. Open: gpt-oss-20b, Nemotron 3.5 Super.
+**Larger LLMs (2026-12-25).** Learned: (1) the hybrid beats memory with two of three (gpt-oss-20b: +0.5, n.s.), but a larger LLM is not a better reader; (2) LLMs explain
+surprising events away; (3) the error curve is too hopeful for two of three, and counting mistakes does not predict the gain. Open: Nemotron 3.5 Super.
 
 **Level 14 (2026-12-24).** Learned: (1) learning the trust in the LLM is worth 5–8 points against weights tuned on a perfect reader;
 (2) systematic mistakes are no worse than random ones; (3) rebuild a rival completely: without its gate TokenWorth looked worse than chance.

@@ -65,6 +65,8 @@ def judge() -> dict:
             "G-H3 · gain with gpt-oss-120b − gain with Qwen 2.5 7B": stats.paired_test(gain(main), gain(small))})
     close = [c["holds"] for c in out["curve"].values()]          # registered: one model that misses is enough to fail
     out["G-H4"] = False if not all(close) else True if len(close) == len(GROQ) else None
+    if twin := groq.get("openai/gpt-oss-20b"):                    # not registered: as many mistakes as Qwen 2.5 7B, another gain
+        out["exploratory"] = {"gain with Qwen 2.5 7B − gain with gpt-oss-20b": stats.paired_test(gain(small), gain(twin))}
     if rooms := saved(13, "robustness", "groq", MAIN):
         out["tests"] |= better({f"G-H5 · room {k.split('world ')[1][0]}: hybrid − memory only": {x: t[x] for x in ("diff", "ci95", "p")}
                                 for k, t in rooms["registered"].items() if k.startswith("R5")})
@@ -88,6 +90,8 @@ def report(out: dict) -> str:
               f"**O-H3** (the same for Nemotron 3.5 Super): {say(out['O-H3']['holds'] if 'O-H3' in out else None)}.", "",
               "| Model | Matches it gets wrong | Gain the curve predicts | Gain measured | Distance | Within 2 points |", "|---|---|---|---|---|---|"]
     lines += [row(m, c) for m, c in out["curve"].items()] + ([row("Nemotron 3.5 Super", out["O-H3"])] if "O-H3" in out else [])
+    lines += [f"\nExploratory: {k}: {t['diff'] * 100:+.1f} points [{t['ci95'][0] * 100:+.1f}, {t['ci95'][1] * 100:+.1f}], p = {t['p']:.3f}."
+              for k, t in out.get("exploratory", {}).items()]
     return "\n".join(lines) + "\n"
 
 

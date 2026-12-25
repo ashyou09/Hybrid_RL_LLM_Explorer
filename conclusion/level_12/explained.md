@@ -36,7 +36,7 @@ attention to. Two random ones do not help at all.
   memories per round (17.8).
 
 ## 5. And with real AIs?
-Five open AIs that had never seen our game, from small (3B) to large (120B):
+Six open AIs that had never seen our game, from small (3B) to large (120B):
 
 | AI | Follow the AI blindly | **Hybrid** | Memory only |
 |---|---|---|---|
@@ -44,6 +44,7 @@ Five open AIs that had never seen our game, from small (3B) to large (120B):
 | gpt-oss-120b | 65.1% | **73.2%** | 71.9% |
 | Qwen 2.5 7B | 52.3% | **74.1%** | 71.9% |
 | Llama 3.1 8B | 57.3% | **72.6%** | 71.9% |
+| gpt-oss-20b | 59.7% | **72.4%** | 71.9% |
 | Llama 3.2 3B | 55.2% | **72.2%** | 71.9% |
 
 Small AIs read carelessly: one learned "water is deadly" and then thought an acid pool was water too. An NPC that follows them does

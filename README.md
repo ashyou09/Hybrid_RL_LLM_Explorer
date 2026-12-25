@@ -19,8 +19,8 @@ pinned: false
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Environment](https://img.shields.io/badge/env-MiniGrid-green)
-![Experiments](https://img.shields.io/badge/experiments-13%20of%2013%20run-brightgreen)
-![Hypotheses](https://img.shields.io/badge/predictions-41%20of%2054%20held-orange)
+![Experiments](https://img.shields.io/badge/experiments-14%20of%2014%20run-brightgreen)
+![Hypotheses](https://img.shields.io/badge/predictions-44%20of%2059%20held-orange)
 
 📄 [**Full paper**](paper/main.pdf) · 📄 [**Short paper, simple English, 8 pages**](paper/short/main.pdf) · 🧪 [**Try it in the browser**](https://huggingface.co/spaces/ashyou09/hybrid-rl-llm-explorer)
 
@@ -74,7 +74,7 @@ Characters in games forget, repeat mistakes and believe whatever they are told. 
 grid world where dangers have unfamiliar names, change over time and are reported by neighbours who may lie. Reinforcement learning
 supplies outcomes; a memory weighs events by similarity, age, surprise and trust; and a language model turns single memories into rules
 with a learned weight. With 16 memory slots, forgetting the least attended memory instead of the oldest cuts deaths per life from
-39.0 to 17.8 in 20 training runs, and from 45.2 to 19.6 in a larger room. Acting on the rules of five open LLMs (3 to 120 billion parameters)
+39.0 to 17.8 in 20 training runs, and from 45.2 to 19.6 in a larger room. Acting on the rules of six open LLMs (3 to 120 billion parameters)
 gives 52–72% success, memory alone 71.9%, the hybrid 72–76%. The hybrid is not dragged down by a poor LLM. This needs learning: with
 weights tuned for a perfect LLM, the NPCs with the three small LLMs fall to 64–69%, below having no LLM. But the gain over memory alone is
 small (0.3 to 3.6 points), the largest LLM did not bring the largest gain, and the hybrid hardly lives longer.
@@ -178,13 +178,13 @@ from its paper, has 35 deaths per life in the same runs ([Level 14](conclusion/l
 
 ### 2. The hybrid with real LLMs
 
-<img src="docs/images/language_models.png" width="720" alt="Exam success: memory only 71.9%; Qwen 3.8 27B rules 72.3%, hybrid 75.6%; gpt-oss-120b rules 65.1%, hybrid 73.2%; Qwen 2.5 7B rules 52.3%, hybrid 74.1%; Llama 3.1 8B rules 57.3%, hybrid 72.6%; Llama 3.2 3B rules 55.2%, hybrid 72.2%">
+<img src="docs/images/language_models.png" width="720" alt="Exam success: memory only 71.9%; Qwen 3.8 27B rules 72.3%, hybrid 75.6%; gpt-oss-120b rules 65.1%, hybrid 73.2%; Qwen 2.5 7B rules 52.3%, hybrid 74.1%; gpt-oss-20b rules 59.7%, hybrid 72.4%; Llama 3.1 8B rules 57.3%, hybrid 72.6%; Llama 3.2 3B rules 55.2%, hybrid 72.2%">
 
 Following an LLM is at best as good as using none. As one voice in memory it does no harm in the exams and helps a little.
 
 **Bigger is not better by itself.** We predicted that gpt-oss-120b helps more than the best small LLM. It does not (+1.3 against +2.2
 points). Its rules show why: after walking safely over *broken glass* it writes that the tile has "a protective coating that prevents
-cuts". It explains the surprise away instead of learning from it. All five LLMs read surprising events worse than expected ones
+cuts". It explains the surprise away instead of learning from it. All six LLMs read surprising events worse than expected ones
 ([numbers](results/level_12/tables/surprise_reading.md); found after seeing the results, so not yet a test).
 
 **The NPC must learn how far to trust its LLM.** With weights tuned for a perfect LLM it trusts a real one too much:
@@ -208,6 +208,7 @@ cuts". It explains the surprise away instead of learning from it. All five LLMs 
 | [Qwen 2.5 7B](results/level_12/tables/hybrid.local-qwen2.5_7b.md) | 13% | 4.1 | 52.3% [48.4, 55.9] | **74.1%** [70.3, 77.5] | +2.2 (p = 0.004) |
 | [gpt-oss-120b](results/level_12/tables/hybrid.groq-openai_gpt_oss_120b.md) | 15% | 1.8 | 65.1% [60.9, 69.3] | **73.2%** [69.3, 76.7] | +1.3 (p = 0.023) |
 | [Llama 3.1 8B](results/level_12/tables/hybrid.local-llama3.1_8b.md) | 19% | 2.1 | 57.3% [53.3, 61.1] | **72.6%** [68.9, 76.1] | +0.7 (p = 0.018) |
+| [gpt-oss-20b](results/level_12/tables/hybrid.groq-openai_gpt_oss_20b.md) | 13% | 0.6 | 59.7% [55.7, 63.4] | **72.4%** [68.7, 75.9] | +0.5 (not significant) |
 | [Llama 3.2 3B](results/level_12/tables/hybrid.local-llama3.2_3b.md) | 25% | 1.1 | 55.2% [51.8, 58.7] | **72.2%** [68.4, 75.7] | +0.3 (not significant) |
 | *No LLM: memory only* | | | | *71.9%* [68.2, 75.3] | |
 | *Perfect knowledge (cheat)* | | | | *87.8%* [84.2, 90.8] | |
@@ -220,12 +221,13 @@ cuts". It explains the surprise away instead of learning from it. All five LLMs 
 
 ### 3. How good must an LLM be?
 
-<img src="paper/generated/fig_real.png" width="620" alt="Gain of the hybrid over memory against the share of matches the reader gets wrong; five real models lie on or below the simulated curve; repeated mistakes are no worse than random ones">
+<img src="paper/generated/fig_real.png" width="620" alt="Gain of the hybrid over memory against the share of matches the reader gets wrong; six real models lie on or below the simulated curve; repeated mistakes are no worse than random ones">
 
 The line is a simulated reader whose mistakes we control. The small models fall on it or just below it. **An LLM needs at least 9 of 10
-matches right to help clearly**; ours get 75–94%. For the best one, Qwen 3.8 27B, **the curve is too hopeful**: it promises 6.7 points and we
-measured 3.6, so our prediction (within 2 points) failed. A likely reason: nine of ten mistakes of this LLM are matches it misses, and those
-cost more than false ones. An ideal reader would bring the hybrid to 82.8%, but its answers were written by
+matches right to help clearly**; ours get 75–94%. **The curve is too hopeful** for two of the three larger LLMs: it
+promises 6.7 points for Qwen 3.8 27B and 3.4 for gpt-oss-20b, and we measured 3.6 and 0.5. Our prediction (within 2 points) failed. A likely
+reason for Qwen 3.8 27B: nine of ten of its mistakes are matches it misses, and those cost more than false ones. But counting mistakes is not
+enough: gpt-oss-20b and Qwen 2.5 7B make about the same number and kind, yet add 0.5 and 2.2 points. We do not know why. An ideal reader would bring the hybrid to 82.8%, but its answers were written by
 hand, so it is not a real model.
 
 ### 4. Sharing and recall (no LLM)
@@ -268,7 +270,7 @@ of copying was only 0.7 points and not significant. [Level 11](conclusion/level_
 | [9](conclusion/level_9/) | Trust the sender or test the claim? | Testing: 87.7% under all four attacks. Trust: 84.8–86.8%, no clear benefit | ✍️ ideal reader |
 | [10](conclusion/level_10/) | Does practice with a shield help the body? | No: it gets stuck more often, in the worst world 25.4% instead of 9.5% | ✅ no LLM |
 | [11](conclusion/level_11/) | Memory as attention | See 3 | ✅ no LLM |
-| [12](conclusion/level_12/) | The full hybrid | See 2 | ✅ five real LLMs |
+| [12](conclusion/level_12/) | The full hybrid | See 2 | ✅ six real LLMs |
 | [13](conclusion/level_13/) | Does it hold up in new runs and a larger room? | See 1 and 2 | ✅ no LLM, and two real LLMs |
 | [14](conclusion/level_14/) | Is it better than the closest rival? Must trust be learned? | See 1 and 2 | ✅ no LLM, and three real LLMs; ✍️ simulated repeated mistakes |
 
@@ -289,9 +291,9 @@ does.
 4. **Simple recall is hard to beat.** Copying the most similar memory is at least as good as learned attention.
 5. **With liars around, trust is what helps.** Most of the +9 points come from ignoring senders who were wrong before.
 6. **LLMs are better advisers than guides.** Following the rules of a small LLM costs 15–20 points. As one weighted voice in memory
-   the five LLMs cost nothing in the exams and add 0.3–3.6 points.
+   the six LLMs cost nothing in the exams and add 0.3–3.6 points.
 7. **The NPC finds out how good its LLM is, and this is needed.** Weights tuned for a perfect LLM cost 5–8 points
-   with a small real one. The learned weight is not a pure measure of reading, though: gpt-oss-120b gets less than Llama 3.1 8B.
+   with a small real one. The learned weight is not a pure measure of reading, though: both gpt-oss models get less than Llama 3.1 8B.
 8. **An LLM must get at least 9 of 10 matches right** to help clearly, and it must accept surprises. Size alone does not do it.
 9. **Better exams do not mean fewer deaths.** With a real LLM the hybrid dies about as often as memory alone (from −0.4 per life with
    Qwen 3.8 27B to +2.2 with Qwen 2.5 7B). We do not know why yet.
@@ -307,13 +309,12 @@ does.
 |---|---|---|
 | **Experiments** | 14 of 14 levels built and run | — |
 | **Real LLM answers** | 3 of the 12 levels that depend on an LLM (12, 13 and part of 14: the main result) | Levels 1–9 |
-| **Models** | five (3–120 billion parameters) | gpt-oss-20b and Nemotron 3.5 Super: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
-| **Paper** | full version (26 pages) and [short version in simple English](paper/short/main.pdf) (8 pages, anonymous) | add the last two LLMs, submit |
+| **Models** | six (3–120 billion parameters) | Nemotron 3.5 Super: **answers are being collected now**, predictions are already [written down](future_plan/follow_up_preregistration.md) |
+| **Paper** | full version (27 pages) and [short version in simple English](paper/short/main.pdf) (8 pages, anonymous) | add the last LLM, submit |
 
 **Needed before submitting**
 
-1. **Finish the last two LLMs.** The free plans allow 100 questions a day for gpt-oss-20b and 50 for Nemotron 3.5 Super; each needs
-   about 200.
+1. **Finish the last LLM.** The free plan allows 50 questions a day for Nemotron 3.5 Super; it needs about 200.
 2. **Submit.** First choice: the [ALA workshop](https://ala2027.github.io/) at AAMAS 2027 in Hanoi (papers due 24 January 2027), then
    [IEEE CoG 2027](https://cog2027.u-aizu.ac.jp/) (full papers due 1 March 2027).
 

@@ -17,3 +17,6 @@ Written by `python -m research.levels.large_models` from the saved results of Le
 |---|---|---|---|---|---|
 | gpt-oss-120b | 14.5% | +2.8 | +1.3 | 1.5 | yes |
 | Qwen 3.8 27B | 6.5% | +6.7 | +3.6 | 3.1 | no |
+| gpt-oss-20b | 12.7% | +3.4 | +0.5 | 3.0 | no |
+
+Exploratory: gain with Qwen 2.5 7B − gain with gpt-oss-20b: +1.7 points [+0.6, +2.7], p = 0.014.

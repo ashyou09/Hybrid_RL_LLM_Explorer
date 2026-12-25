@@ -344,6 +344,8 @@ def main() -> None:
     for k, t in large["tests"].items():
         key = k.split(" · ")[0].lower() + (re.search(r"room ([AB])", k)[1] if "room" in k else "")
         V[key], V[key + "p"] = diff(t), p(t["p_holm"])
+    for t in large.get("exploratory", {}).values():
+        V["twin"], V["twinp"] = diff(t), p(t["p"])
     for m, (name, *_) in SOURCES.items():
         if name in large["curve"]:
             V[f"{m}-curve"], V[f"{m}-off"] = (f"{large['curve'][name][x] * 100:.1f}" for x in ("predicted", "off"))
