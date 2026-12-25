@@ -479,6 +479,11 @@
   "response": "{\"applies_to\": []}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "7bc54166b5e9f75f877d6b15a61b1a78d8ee513663328593e767252df1e5eedc": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on campfire (a crackling campfire with open flames) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\":\"has open flames\",\"then\":\"avoid\",\"confidence\":0.9}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "7cc8cc472e3603c1af070c0cd71d05fbd285c684e3d62d898a353db480f35041": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over woollen blanket (a folded woollen blanket) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\":\"soft, fibrous material\",\"then\":\"safe\",\"confidence\":0.8}",
