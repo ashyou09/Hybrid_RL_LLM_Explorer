@@ -73,7 +73,7 @@ def gains(twelve: dict, real: dict, lit: dict) -> None:
     sys_t = [next(t for k, t in lit["exploratory"].items() if k == f"{x}% systematic: hybrid − memory only") for x in sys_x]
     ax.errorbar(sys_x, [t["diff"] * 100 for t in sys_t], yerr=[[(t["diff"] - t["ci95"][0]) * 100 for t in sys_t], [(t["ci95"][1] - t["diff"]) * 100 for t in sys_t]],
                 fmt="^--", color="#6b7280", linewidth=1.2, markersize=6, label="simulated, systematic mistakes")
-    for (name, r), marker in zip(real.items(), "osD"):
+    for (name, r), marker in zip(real.items(), "osDPXv*"):
         t = next(t for k, t in r["registered"].items() if k.startswith("H1"))
         x = r["reading"]["wrong"] * 100
         ax.plot([x, x], [v * 100 for v in t["ci95"]], color="#191919", linewidth=1.2, zorder=3)
@@ -271,19 +271,26 @@ def main() -> None:
         V[key], V[key + "p"] = diff(t, 1 if deaths else 100, 2 if key.startswith("r3") else 1), p(t["p_holm"])
 
     # ── real, blind models (Level 12, and Level 13 with the main one) ──
-    REAL = {"llama3.1-8b": "Llama 3.1 8B", "qwen2.5-7b": "Qwen 2.5 7B", "llama3.2-3b": "Llama 3.2 3B"}
-    file = lambda level, name, m: RESULTS / f"level_{level}" / "tables" / f"{name}.local-{m.replace('-', '_')}.json"   # noqa: E731
-    real = {m: json.loads(file(12, "hybrid", m).read_text())["data"] for m in REAL if file(12, "hybrid", m).exists()}
-    share = lambda x: f"{x * 100:.0f}"                                                                               # noqa: E731
-    rows = []
     from research.hybrid import Reader
     from research.levels.common import Plan, world
     from research.llm import LLM
+    SMALL = {"llama3.1-8b": "Llama 3.1 8B", "qwen2.5-7b": "Qwen 2.5 7B", "llama3.2-3b": "Llama 3.2 3B"}
+    # key used in the paper -> name, provider, model; a model appears as soon as its results exist
+    SOURCES = {m: (name, "local", m) for m, name in SMALL.items()} | {
+        "gpt-oss-120b": ("gpt-oss-120b", "groq", "openai/gpt-oss-120b"),
+        "qwen3.8-27b": ("Qwen 3.8 27B", "groq", "qwen/qwen3.8-27b"),
+        "gpt-oss-20b": ("gpt-oss-20b", "groq", "openai/gpt-oss-20b"),
+        "nemotron": ("Nemotron 3.5 Super", "openrouter", "nvidia/nemotron-3.5-super-vl:free")}
+    REAL = {m: name for m, (name, *_) in SOURCES.items()}
+    file = lambda level, name, m: RESULTS / f"level_{level}" / "tables" / f"{name}.{Plan(provider=SOURCES[m][1], model=SOURCES[m][2]).tag}.json"   # noqa: E731
+    real = {m: json.loads(file(12, "hybrid", m).read_text())["data"] for m in REAL if file(12, "hybrid", m).exists()}
+    share = lambda x: f"{x * 100:.0f}"                                                                               # noqa: E731
+    rows = []
     for m, r in real.items():
         T = r["registered"]
         find = lambda start: next(t for k, t in T.items() if k.startswith(start))                                    # noqa: E731
         # the answers come from the committed cache: no model is needed here
-        q, D12 = r["reading"] | Reader.ask(LLM("local", m), world("surprise", 0, Plan())).precision(), r["data"]
+        q, D12 = r["reading"] | Reader.ask(LLM(*SOURCES[m][1:]), world("surprise", 0, Plan())).precision(), r["data"]
         rows.append([REAL[m], share(q["wrong"]), share(q["missed"]), share(q["precision"]), num(r["llm_weight"]["0.0"]),
                      pct(D12["village | memory | 0.0"]["success"]), pct(D12["village | llm+trust | 0.0"]["success"]),
                      pct(D12["village | hybrid all | 0.0"]["success"]), diff(find("H1")), diff(find("H2a"))])
@@ -356,7 +363,7 @@ def main() -> None:
         V["p1" + w], V["p1" + w + "p"] = diff(t, 1), p(t["p_holm"])
     fixed = json.loads((HERE.parent / "results/level_14/tables/fixed_weight.local.json").read_text())["data"]
     V["fixed-weight"] = num(fixed["data"]["fixed weight"])
-    for i, m in enumerate(REAL, 1):
+    for i, m in enumerate(SMALL, 1):
         t = next(t for k, t in fixed["registered"].items() if k.startswith(f"W{i} "))
         V[f"w{i}"], V[f"w{i}p"] = diff(t), p(t["p_holm"])
         V[f"w{i}d"] = diff(next(t for k, t in fixed["exploratory"].items() if k.startswith(REAL[m] + ",")), 1)
