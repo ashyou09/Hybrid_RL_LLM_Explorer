@@ -20,7 +20,8 @@ from research.llm import LLM
 
 MODELS = {"Llama 3.2 3B": ("local", "llama3.2-3b"), "Llama 3.1 8B": ("local", "llama3.1-8b"),
           "Qwen 2.5 7B": ("local", "qwen2.5-7b"), "Qwen 3.8 27B": ("groq", "qwen/qwen3.8-27b"),
-          "gpt-oss-120b": ("groq", "openai/gpt-oss-120b"), "Ideal reader (written by hand)": ("claude-manual", None)}
+          "gpt-oss-20b": ("groq", "openai/gpt-oss-20b"), "gpt-oss-120b": ("groq", "openai/gpt-oss-120b"),
+          "Ideal reader (written by hand)": ("claude-manual", None)}
 
 
 def split(reader: Reader) -> dict:
