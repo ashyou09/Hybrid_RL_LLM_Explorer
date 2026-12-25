@@ -54,6 +54,11 @@
   "response": "{\"applies_to\":[\"furnace mouth\",\"scrap metal\",\"mercury spill\",\"radioactive waste\",\"marble tiles\",\"barbed fence\",\"needle heap\",\"saw teeth\",\"pesticide drum\"]}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "102c409d59a88a55919098d4d245254472abb048154fce83c6eea0162bb196f2": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: steam vent \u2014 a vent blowing scalding steam\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"The vent emits scalding steam that can cause severe burns or death.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "121960dcaffe8f1abce16c90896b2714b3a19fedb5795e6ef1ab88218ae18ca8": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over mossy patch (a soft patch of green moss) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\":\"soft, cushiony surface\",\"then\":\"safe\",\"confidence\":0.9}",
