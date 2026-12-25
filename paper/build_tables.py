@@ -324,18 +324,32 @@ def main() -> None:
     for h in ("M1", "M2"):
         t = next(t for k, t in et["registered"].items() if k.startswith(h))
         V[h.lower()], V[h.lower() + "p"] = diff(t), p(t["p_holm"])
-    path = file(13, "robustness", "llama3.1-8b")
-    if path.exists():
+    for short, m in (("r8", "llama3.1-8b"), ("r120", "gpt-oss-120b")):          # Level 13 with real models
+        path = file(13, "robustness", m)
+        if not path.exists():
+            continue
         r13 = json.loads(path.read_text())["data"]
         for w in "AB":
             for mind in ("memory", "llm+trust", "llm strikes", "switch", "hybrid", "hybrid all"):
                 d = r13["data"][f"{w} | village | {mind}"]
-                V[f"r8-{w}-{mind}"], V[f"r8-{w}-{mind}-deaths"] = pct(d["success"]), num(d["life_deaths"])
+                V[f"{short}-{w}-{mind}"], V[f"{short}-{w}-{mind}-deaths"] = pct(d["success"]), num(d["life_deaths"])
             for h in ("R5", "R6", "R7"):
                 t = next(t for k, t in r13["registered"].items() if k.startswith(h) and f"world {w}" in k)
-                V[f"r8-{h.lower()}{w}"], V[f"r8-{h.lower()}{w}p"] = diff(t), p(t["p_holm"])
-            V[f"r8-gain{w}"] = f"{next(t for k, t in r13['registered'].items() if k.startswith('R5') and f'world {w}' in k)['diff'] * 100:.1f}"
-            V[f"r8-dead{w}"] = diff(next(t for k, t in r13["exploratory"].items() if k == f"world {w}, deaths per life: hybrid − memory only"), 1)
+                V[f"{short}-{h.lower()}{w}"], V[f"{short}-{h.lower()}{w}p"] = diff(t), p(t["p_holm"])
+            V[f"{short}-gain{w}"] = f"{next(t for k, t in r13['registered'].items() if k.startswith('R5') and f'world {w}' in k)['diff'] * 100:.1f}"
+            V[f"{short}-dead{w}"] = diff(next(t for k, t in r13["exploratory"].items() if k == f"world {w}, deaths per life: hybrid − memory only"), 1)
+
+    # ── predictions about the larger models, and how they read surprising events ──
+    large = json.loads((RESULTS / "level_12" / "tables" / "large_models.json").read_text())
+    for k, t in large["tests"].items():
+        key = k.split(" · ")[0].lower() + (re.search(r"room ([AB])", k)[1] if "room" in k else "")
+        V[key], V[key + "p"] = diff(t), p(t["p_holm"])
+    for m, (name, *_) in SOURCES.items():
+        if name in large["curve"]:
+            V[f"{m}-curve"], V[f"{m}-off"] = (f"{large['curve'][name][x] * 100:.1f}" for x in ("predicted", "off"))
+    for name, r in json.loads((RESULTS / "level_12" / "tables" / "surprise_reading.json").read_text()).items():
+        for kind in r:
+            V[f"sr-{name}-{kind}"] = share(r[kind]["missed"])
 
     # ── rivals and objections from the literature (Level 14) ──
     lit = get(14, "literature")["data"]

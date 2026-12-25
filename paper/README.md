@@ -1,6 +1,6 @@
 # Paper
 
-`main.pdf` is the full version (source: `main.tex`, `body_method.tex`). `short/main.pdf` is the workshop version in simple English: 7 pages in ACM format,
+`main.pdf` is the full version (source: `main.tex`, `body_method.tex`). `short/main.pdf` is the workshop version in simple English: 8 pages in ACM format,
 anonymous for double-blind review. Both share `generated/`, `scoreboard.tex` and `refs.bib`.
 
 No result number in the tables or in the text's comparisons is typed by hand: `build_tables.py` reads

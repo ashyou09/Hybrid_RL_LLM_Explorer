@@ -6,8 +6,8 @@
 \graphicspath{{../generated/}{../../docs/images/}}
 \input{../generated/values}
 \newcommand{\tab}[1]{\input{../generated/#1}}
-\newcommand{\NREG}{54}
-\newcommand{\NHOLD}{41}
+\newcommand{\NREG}{59}
+\newcommand{\NHOLD}{44}
 \title{What Should an NPC Remember?}
 \subtitle{Forgetting by Attention, and Learning How Far to Trust a Language Model}
 % hidden while "anonymous" is set; fill in the affiliations before the camera-ready version
@@ -18,7 +18,7 @@
 
 \begin{document}
 \begin{abstract}
-Characters in games forget, repeat mistakes and believe whatever they are told. We study a character (NPC) that learns dangers by dying from them. Its world has dangers with unfamiliar names, it changes over time, and neighbours may lie. Our NPC is a hybrid. Reinforcement learning tells it what really happened. A small memory works like attention in a transformer: it weighs each event by similarity, age, surprise and trust in who told it. A language model (LLM) reads single memories and writes what they mean, and the NPC learns how much weight the LLM deserves. We wrote down our predictions before the final runs. \textbf{Forgetting:} with room for 16 memories, forgetting the least attended one instead of the oldest cuts deaths per life from \V{r-A-forget-oldest-deaths} to \V{r-A-forget-unattended-deaths}. \textbf{LLM:} NPCs that follow the rules of three small open LLMs pass \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\% of their exams, an NPC with memory alone \V{h-v-memory}\%, and the hybrid \V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\%. So the hybrid is safe to combine with a weak LLM, but these LLMs add little, and they do not make the NPC die less often. The learning is needed: with weights tuned for a perfect LLM, the same NPCs do worse than without any LLM. We report all predictions, including those that failed.
+Characters in games forget, repeat mistakes and believe whatever they are told. We study a character (NPC) that learns dangers by dying from them. Its world has dangers with unfamiliar names, it changes over time, and neighbours may lie. Our NPC is a hybrid. Reinforcement learning tells it what really happened. A small memory works like attention in a transformer: it weighs each event by similarity, age, surprise and trust in who told it. A language model (LLM) reads single memories and writes what they mean, and the NPC learns how much weight the LLM deserves. We wrote down our predictions before the final runs. \textbf{Forgetting:} with room for 16 memories, forgetting the least attended one instead of the oldest cuts deaths per life from \V{r-A-forget-oldest-deaths} to \V{r-A-forget-unattended-deaths}. \textbf{LLM:} NPCs that follow the rules of five open LLMs with 3 to 120 billion parameters pass \V{qwen2.5-7b-v-llm+trust}--\V{qwen3.8-27b-v-llm+trust}\% of their exams, an NPC with memory alone \V{h-v-memory}\%, and the hybrid \V{llama3.2-3b-v-hybrid all}--\V{qwen3.8-27b-v-hybrid all}\%. So the hybrid is safe to combine with a weak LLM. The gain over memory is small (\V{llama3.2-3b-gain} to \V{qwen3.8-27b-gain} points), the largest LLM did not bring the largest gain, and lives are hardly longer. The learning is needed: with weights tuned for a perfect LLM, the same NPCs do worse than without any LLM. We report all predictions, including those that failed.
 \end{abstract}
 \keywords{agent memory, forgetting, language models, reinforcement learning, trust, non-player characters}
 \maketitle
@@ -48,9 +48,9 @@ Claim & Evidence & How we got it \\
 What an NPC forgets matters more than how much it stores. & Deaths per life: \V{r-A-forget-oldest-deaths} (forget the oldest), \V{r-A-forget-unused-deaths} (least recently used), \V{r-A-forget-unattended-deaths} (least attended), \V{r-A-forget-unlimited-deaths} (unlimited memory) & 20 training runs, two rooms, no LLM (Section~\ref{sec:forget}) \\
 Our forgetting rule beats the closest published one here. & TokenWorth's rule, rebuilt: \V{n-A-gate-deaths} deaths per life, ours \V{r-A-forget-unattended-deaths} & same 20 runs and rooms; it was made for other tasks (Section~\ref{sec:forget}) \\
 Trust protects against liars. & With two liars among five, trust and attention are \V{h6} points ahead of copying the nearest memory; \V{x10} points if copying also ignores proven liars & 10 runs, no LLM (Section~\ref{sec:share}) \\
-An NPC should learn how far to trust its LLM. & Learned weights against weights tuned with a perfect LLM: \V{w1}, \V{w2} and \V{w3} points of exam success & three real LLMs, 10 runs (Section~\ref{sec:llm}) \\
-Small LLMs are bad guides but harmless advisers. & Following their rules: \V{qwen2.5-7b-v-llm+trust}--\V{llama3.1-8b-v-llm+trust}\%; memory only: \V{h-v-memory}\%; hybrid: \V{llama3.2-3b-v-hybrid all}--\V{qwen2.5-7b-v-hybrid all}\% & three real LLMs that never saw our tile categories (Section~\ref{sec:llm}) \\
-An LLM must be right about nine times in ten to help clearly. & Gain over memory: \V{jh1} points with no mistakes, \V{j-m10} with 10\%, \V{j-m20} with 20\% & simulated mistakes, checked with the real LLMs (Section~\ref{sec:curve}) \\
+An NPC should learn how far to trust its LLM. & Learned weights against weights tuned with a perfect LLM: \V{w1}, \V{w2} and \V{w3} points of exam success & three small LLMs, 10 runs (Section~\ref{sec:llm}) \\
+LLMs are better advisers than guides. & Following their rules: \V{qwen2.5-7b-v-llm+trust}--\V{qwen3.8-27b-v-llm+trust}\%; memory only: \V{h-v-memory}\%; hybrid: \V{llama3.2-3b-v-hybrid all}--\V{qwen3.8-27b-v-hybrid all}\% & five real LLMs that never saw our tile categories (Section~\ref{sec:llm}) \\
+An LLM must be right at least nine times in ten to help clearly. & Gain over memory: \V{jh1} points with no mistakes, \V{j-m10} with 10\%, \V{j-m20} with 20\%; best real LLM (\V{qwen3.8-27b-wrong}\% wrong): \V{qwen3.8-27b-h1} & simulated mistakes; real LLMs gain less than the curve says (Section~\ref{sec:curve}) \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -119,7 +119,7 @@ Trust in a sender is $\tau=(\text{right}+1)/(\text{right}+\text{wrong}+2)$, coun
 
 \textbf{Fair counting.} We compare independent training runs, not single episodes \citep{agarwal2021precipice}: 20 runs for forgetting, 10 for the LLM. All NPCs meet the same rooms. We give 95\% bootstrap intervals and paired permutation tests with Holm's correction.
 
-\textbf{Real LLMs.} Llama 3.1 8B, Llama 3.2 3B \citep{grattafiori2024llama} and Qwen 2.5 7B \citep{qwen2024technical} ran on an ordinary computer. They never saw our categories or predictions, and we did not change the questions after seeing their answers.
+\textbf{Real LLMs.} Llama 3.1 8B, Llama 3.2 3B \citep{grattafiori2024llama} and Qwen 2.5 7B \citep{qwen2024technical} ran on an ordinary computer; Qwen 3.8 27B \citep{qwen2026qwen38} and gpt-oss-120b \citep{openai2025gptoss} on a public server. They never saw our categories or predictions, and we did not change the questions after seeing their answers.
 
 \textbf{The ideal reader ($\dagger$)} shows what a perfect LLM would bring. Its answers were written by hand with knowledge of the tiles, so it is \emph{no} evidence about any real model.
 
@@ -175,6 +175,8 @@ Then we add random mistakes to the question ``does this rule fit this tile?''. T
 
 \textbf{Mistakes with a system.} Real LLMs do not err at random; they misread the same things again and again. So we also simulated readers that are always wrong for some pairs of rule and category. We predicted that this hurts more. It does not (random minus systematic at 10\% mistakes: \V{n3} points, $p=\V{n3p}$; triangles in Figure~\ref{fig:real}). With 30\% such mistakes the hybrid is still not behind memory alone (\V{n5} points). One possible reason, which we did not test: a rule that always fails for the same things is easy to catch.
 
+\textbf{The curve is too hopeful for good readers.} We predicted that each larger LLM gains within 2 points of the curve. This fails: Qwen 3.8 27B gets only \V{qwen3.8-27b-wrong}\% of the answers wrong, the curve then promises \V{qwen3.8-27b-curve} points, and we measured \V{qwen3.8-27b-gain}. All five LLMs lie on or below the curve. A likely reason: our simulated mistakes go both ways, but about nine of ten mistakes of this LLM are matches it \emph{misses} (\V{qwen3.8-27b-missed}\% of the true ones), and missed matches cost more (Section~\ref{sec:llm}).
+
 \subsection{Real Language Models}
 \label{sec:llm}
 
@@ -185,17 +187,21 @@ Then we add random mistakes to the question ``does this rule fit this tile?''. T
 \tab{short_real}
 \end{table}
 
-\textbf{Following a small LLM is worse than having none} (Table~\ref{tab:real}). It costs about 15 to 20 points. An example: after a death in the \emph{garden pond}, Llama 3.1 8B writes ``water''. It then finds water in eleven of the twelve watery tiles, but also in an acid pool, a mercury spill, a steam vent and ten more tiles.
+\textbf{Following an LLM is at best as good as memory alone} (Table~\ref{tab:real}). With the three small LLMs it costs about 15 to 20 points, with gpt-oss-120b about 7; only Qwen 3.8 27B reaches the level of memory. An example: after a death in the \emph{garden pond}, Llama 3.1 8B writes ``water''. It then finds water in eleven of the twelve watery tiles, but also in an acid pool, a mercury spill, a steam vent and ten more tiles.
 
-\textbf{In the hybrid the same LLMs do no harm in exams and help a little.} With Llama 3.1 8B, our main model, the hybrid beats memory alone by \V{llama3.1-8b-h1} points ($p=\V{real-h1p}$) and rules alone by \V{llama3.1-8b-h2a} ($p=\V{real-h2ap}$). In 20 new runs it is ahead of memory by \V{r8-r5A} points in the small room ($p$ \V{r8-r5Ap}) and \V{r8-r5B} in the large one ($p=\V{r8-r5Bp}$). The gain with Llama 3.2 3B is not significant. The weights order the three LLMs by how well they read.
+\textbf{In the hybrid the same LLMs do no harm in exams and help a little.} With Llama 3.1 8B, our main small model, the hybrid beats memory alone by \V{llama3.1-8b-h1} points ($p=\V{real-h1p}$) and rules alone by \V{llama3.1-8b-h2a} ($p=\V{real-h2ap}$). In 20 new runs it is ahead of memory by \V{r8-r5A} points in the small room ($p$ \V{r8-r5Ap}) and \V{r8-r5B} in the large one ($p=\V{r8-r5Bp}$). The gain with Llama 3.2 3B is not significant. The weights order the three small LLMs by how well they read, as predicted, but not all five: gpt-oss-120b gets a low weight.
 
-\textbf{Learning the trust is what makes this safe.} We gave the same NPCs weights that were learned with the ideal reader. This is a designer who tunes the game with a perfect LLM and ships a real one, or an LLM that gets worse later. Now the NPC trusts too much and falls \emph{below} memory alone: \V{llama3.1-8b-fixed}\%, \V{qwen2.5-7b-fixed}\% and \V{llama3.2-3b-fixed}\% with Llama 3.1 8B, Qwen and Llama 3.2 3B. Learning the weights with the real LLM is worth \V{w1}, \V{w2} and \V{w3} points (all $p=\V{w1p}$, predicted before the run) and also saves deaths. All five weights differ between the two cases, not only $w_{\text{mean}}$.
+\textbf{Bigger is not better by itself.} With gpt-oss-120b the hybrid beats memory alone (\V{g-h1} points, $p=\V{g-h1p}$) and its rules alone (\V{g-h2}, $p=\V{g-h2p}$), as predicted. In 20 new runs it is again ahead of memory, by \V{g-h5A} and \V{g-h5B} points in the two rooms. But we also predicted a larger gain than with the best small LLM, Qwen 2.5 7B, and this fails (\V{g-h3}, $p=\V{g-h3p}$). The clearest gain comes from Qwen 3.8 27B: \V{qwen3.8-27b-h1} points over memory and \V{qwen3.8-27b-h2a} over its rules alone.
+
+\textbf{LLMs explain surprises away.} Why does the largest LLM read badly? After walking safely over \emph{broken glass}, gpt-oss-120b writes that the tile has ``a protective coating that prevents cuts''. It keeps its old belief and invents a reason, so the rule fits only one of twelve sharp tiles. We compared events that agree with what the same LLM expects and events that do not. All five LLMs miss more true matches after a surprise, gpt-oss-120b \V{sr-gpt-oss-120b-surprising}\% instead of \V{sr-gpt-oss-120b-expected}\%. We looked at this only after seeing the results, so it is an observation and not a test. It matters because surprises are what an NPC needs its memory for.
+
+\textbf{Learning the trust is what makes this safe.} We gave the same NPCs weights that were learned with the ideal reader. This is a designer who tunes the game with a perfect LLM and ships a real one, or an LLM that gets worse later. Now the NPC trusts too much and falls \emph{below} memory alone: \V{llama3.1-8b-fixed}\%, \V{qwen2.5-7b-fixed}\% and \V{llama3.2-3b-fixed}\% with Llama 3.1 8B, Qwen 2.5 7B and Llama 3.2 3B. Learning the weights with the real LLM is worth \V{w1}, \V{w2} and \V{w3} points (all $p=\V{w1p}$, predicted before the run) and also saves deaths. All five weights differ between the two cases, not only $w_{\text{mean}}$.
 
 \textbf{How the LLM is joined matters.} An NPC that follows a trusted rule whenever one fits, and copies the nearest memory otherwise, is \V{llama3.1-8b-h3} points behind the hybrid with Llama 3.1 8B.
 
-\textbf{One explanation of ours was wrong.} Qwen helps most although it misses \V{qwen2.5-7b-missed}\% of the true matches. We thought its caution was the reason, wrote this down as a prediction and tested it with simulated mistakes of one kind. The opposite is true: missed matches cost \emph{more} than false ones (\V{m1} points, $p=\V{m1p}$).
+\textbf{One explanation of ours was wrong.} Qwen 2.5 7B helps most among the small LLMs although it misses \V{qwen2.5-7b-missed}\% of the true matches. We thought its caution was the reason, wrote this down as a prediction and tested it with simulated mistakes of one kind. The opposite is true: missed matches cost \emph{more} than false ones (\V{m1} points, $p=\V{m1p}$).
 
-\textbf{What does not improve: deaths.} The hybrid passes more exams, but it does not live longer. It dies as often as memory alone with both Llama models and more often with Qwen (\V{qwen2.5-7b-dead} deaths per life). In the 20 new runs with Llama 3.1 8B it dies slightly more often (\V{r8-deadA} and \V{r8-deadB}). We do not know why.
+\textbf{What hardly improves: deaths.} The hybrid passes more exams, but it does not live much longer. It dies as often as memory alone with both Llama models and gpt-oss-120b, more often with Qwen 2.5 7B (\V{qwen2.5-7b-dead} deaths per life) and slightly less often with Qwen 3.8 27B (\V{qwen3.8-27b-dead}). In the 20 new runs with Llama 3.1 8B it dies slightly more often (\V{r8-deadA} and \V{r8-deadB}). We do not know why.
 
 \section{What This Could Be Used For}
 
@@ -213,7 +219,7 @@ Nothing here was tested in a real game. These are uses our results make plausibl
 
 \textbf{A small world.} One type of room in two sizes, tiles and categories made by us, one text encoder. The NPC is given clean names of things; a real game would have to supply them. Our walking body cannot cross rooms with inner walls. Similar studies add a second, richer world \citep{lipton2016fear,hu2024when2ask}; that is our most important next step.
 
-\textbf{Small LLMs.} The three real LLMs have 3 to 8 billion parameters and got one wording of each question. Three models are too few for general statements about LLMs. Runs with larger models are in progress; their predictions are registered.
+\textbf{Few LLMs, one wording.} We used five LLMs with one wording of each question. This is too few for general statements about LLMs, and a wording that tells the LLM to accept surprises might help. Learned against fixed weights was tested with the three small ones only. Two more LLMs are registered and still being asked.
 
 \textbf{One memory, one lesson.} A rule from a single event can carry chance into later decisions \citep{nakayashiki2026luck}. In our world a tile always or never kills until the change, which is the easy case.
 
@@ -225,7 +231,7 @@ Nothing here was tested in a real game. These are uses our results make plausibl
 
 \section{Conclusion}
 
-What an NPC forgets matters more than how much it stores. In our world, dropping the memory that gets the least attention more than halves the deaths compared with dropping the oldest. Neighbours are useful if the NPC checks who tells the truth. Small LLMs read too carelessly to be followed. As one voice in memory they do no harm in exams and help a little, but only if the NPC \emph{learns} how far to trust them. Next we want to know why better exams do not save lives, whether larger LLMs bring the gain our curve predicts, and whether this holds in a richer game.
+What an NPC forgets matters more than how much it stores. In our world, dropping the memory that gets the least attention more than halves the deaths compared with dropping the oldest. Neighbours are useful if the NPC checks who tells the truth. The LLMs we tried read too carelessly to be followed. As one voice in memory they do no harm in exams and help a little, but only if the NPC \emph{learns} how far to trust them. A larger LLM is not enough: it must also believe what happened. Next we want to know why better exams do not save lives, whether LLMs can be asked in a way that makes them accept surprises, and whether this holds in a richer game.
 
 \section*{Use of AI}
 An AI coding assistant (Claude) was used extensively. It wrote experiment code, the answers of the ideal reader, analyses and the draft of this text, and it read the papers in Appendix~\ref{sec:read} and compared them with our claims. The authors are responsible for the content.
@@ -237,7 +243,7 @@ An AI coding assistant (Claude) was used extensively. It wrote experiment code, 
 \section{All Registered Hypotheses}
 \label{sec:score}
 
-Table~\ref{tab:score} covers the whole project, including experiments that this paper does not describe (E7--E10: baselines for reading rules, cheaper tests of a rule, attacks on trust, training of the body). E11 is the memory experiment, E12 the hybrid, E13 the 20 new runs in two rooms; R-H1 to R-H4 and R8 use real models, M1 and M2 test which mistakes hurt; E14 are the comparisons with rivals and objections from the literature. N1 counts as held, although the rival was unfair; the fair test is P1. Predictions for four larger LLMs are registered too and not counted, because their answers are not complete.
+Table~\ref{tab:score} covers the whole project, including experiments that this paper does not describe (E7--E10: baselines for reading rules, cheaper tests of a rule, attacks on trust, training of the body). E11 is the memory experiment, E12 the hybrid, E13 the 20 new runs in two rooms; R-H1 to R-H4 and R8 use real models, M1 and M2 test which mistakes hurt; E14 are the comparisons with rivals and objections from the literature. N1 counts as held, although the rival was unfair; the fair test is P1. G-H1 to G-H5 concern three larger LLMs. The answers of the third, gpt-oss-20b, are not complete, but G-H4 needs all three and has already failed. Three predictions for a fourth LLM (Nemotron 3.5 Super) are registered and not counted, because its answers are not complete.
 
 \begin{table*}[t]
 \caption{All hypotheses registered before the final runs. Verdicts refer to Holm-corrected tests, or to the registered numeric criterion. $\dagger$: with the ideal reader.}

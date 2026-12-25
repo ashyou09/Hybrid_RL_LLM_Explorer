@@ -68,12 +68,14 @@ Memory only: 71.9%.
 
 ## 5. Real, blind models
 
-Three open models (4-bit, on the CPU) that had never seen the tiles or the hypotheses. Same village, bodies and exams.
-Memory only: 71.9%.
+Five open models that had never seen the tiles or the hypotheses. Same village, bodies and exams.
+Memory only: 71.9%. The three small ones ran 4-bit on the CPU, the two larger ones on Groq.
 
 | Model | Matches wrong | Learned weight | LLM only (trusted) | Hybrid | Hybrid − memory | Deaths per life, hybrid − memory |
 |---|---|---|---|---|---|---|
+| Qwen 3.8 27B | 6.5% | 3.0 | 72.3% | **75.6%** | +3.6 [+2.6, +4.6], p = 0.014 | −0.4 |
 | Qwen 2.5 7B | 12.6% | 4.1 | 52.3% | **74.1%** | +2.2 [+1.1, +3.2], p = 0.004 | +2.2 |
+| gpt-oss-120b | 14.5% | 1.8 | 65.1% | **73.2%** | +1.3 [+0.6, +1.9], p = 0.023 | −0.1 (n.s.) |
 | Llama 3.1 8B | 19.0% | 2.1 | 57.3% | **72.6%** | +0.7 [+0.3, +1.1], p = 0.018 | +0.1 (n.s.) |
 | Llama 3.2 3B | 25.0% | 1.1 | 55.2% | **72.2%** | +0.3 [+0.0, +0.6], n.s. | +0.2 (n.s.) |
 
@@ -83,10 +85,18 @@ Memory only: 71.9%.
 | R-H2 Llama 3.1 8B: hybrid beats LLM only (+15.3) | **holds** |
 | R-H3 every model: hybrid at most 3 points behind memory only | **holds** |
 | R-H4 better reader, larger learned weight | **holds** (three models only) |
+| G-H1 gpt-oss-120b: hybrid beats memory only | **holds**, small |
+| G-H2 gpt-oss-120b: hybrid beats LLM only (+8.1) | **holds** |
+| G-H3 gpt-oss-120b gains more than Qwen 2.5 7B | **fails**: −0.9 [−1.9, +0.3] |
+| G-H4 each larger model gains within 2 points of the error curve | **fails**: Qwen 3.8 27B +3.6, curve +6.7 |
 | M1 same number of errors: missing matches hurts the hybrid less than false ones | **fails**, reversed: −4.3 [−5.5, −3.2] |
 | M2 rules alone: missing hurts more | **holds**: +7.5 [+5.2, +9.9] |
 
 - Llama 3.1 8B turns a death in the *garden pond* into "water" and then finds water in the acid pool and the steam vent.
+- **Surprises are explained away (exploratory).** After walking safely over broken glass, gpt-oss-120b writes "a protective coating that
+  prevents cuts". It misses 79% of the true matches after a surprising event and 46% after an expected one. All five models are worse
+  after surprises (`surprise_reading.md`).
+- The curve is too hopeful for Qwen 3.8 27B: 90% of its mistakes are missed matches, the costlier kind (M1).
 - "Matches wrong" needs care: a reader that always says no gets 14% wrong.
 - H8 reverses: with a real model a lone, honest NPC is *worse* off with rules alone (−13.5 points for Llama 3.1 8B).
 
@@ -95,14 +105,15 @@ Tables: `results/level_12/tables/hybrid.local-*.md`, `error_types.claude-manual.
 ## 6. Limitations
 
 - 0% error is an ideal, not a finding about an LLM. Simulated errors are independent; real errors are systematic.
-- Only small, compressed models with one prompt each.
+- Five models with one prompt each; two more registered ones are still being asked.
 - All nine predictions held because development (other seeds, other exam tiles) had already shown the pattern.
 - Similar systems exist (PRECEPT, RPMS, Agentic Episodic Control, see [references](../../docs/references.md)); none was run here.
 
 ## 7. Conclusion
 
-With the small models we could run, the hybrid gains 0–2 points over memory alone and 15–22 over following the LLM. Its strength
-is safety: it learns how good its LLM is. A clear gain needs a reader that gets about 9 of 10 matches right.
+With five real models the hybrid gains 0–4 points over memory alone and 3–22 over following the LLM. Its strength is safety: a poor LLM
+does no harm. Size does not decide how much an LLM helps; a clear gain needs a reader that gets more than 9 of 10 matches right and
+accepts surprising events.
 
 ## Reproducibility
 

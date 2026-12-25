@@ -36,20 +36,25 @@ attention to. Two random ones do not help at all.
   memories per round (17.8).
 
 ## 5. And with real AIs?
-Three small open AIs that had never seen our game:
+Five open AIs that had never seen our game, from small (3B) to large (120B):
 
 | AI | Follow the AI blindly | **Hybrid** | Memory only |
 |---|---|---|---|
+| Qwen 3.8 27B | 72.3% | **75.6%** | 71.9% |
+| gpt-oss-120b | 65.1% | **73.2%** | 71.9% |
 | Qwen 2.5 7B | 52.3% | **74.1%** | 71.9% |
 | Llama 3.1 8B | 57.3% | **72.6%** | 71.9% |
 | Llama 3.2 3B | 55.2% | **72.2%** | 71.9% |
 
 Small AIs read carelessly: one learned "water is deadly" and then thought an acid pool was water too. An NPC that follows them does
 badly. The hybrid notices how good its AI is and takes only as much advice as it deserves. The gain is small, but it came back
-in 20 new training runs (Level 13). It does **not** make the NPC die less often.
+in 20 new training runs (Level 13). It hardly changes how often the NPC dies.
+
+**Bigger is not better by itself.** The largest AI helped less than a much smaller one. When it walks safely over broken glass, it
+writes "the tile has a protective coating". It explains the surprise away instead of learning from it.
 
 **A guess that was wrong:** we thought an AI that stays silent when unsure is better for the hybrid. We tested it: at the same
 number of mistakes, staying silent is worse.
 
 ## 6. What is missing
-A bigger AI. About 9 of 10 matches right would give a clear gain.
+An AI that believes what happened, even when it is strange. We want to test a question that tells it to.

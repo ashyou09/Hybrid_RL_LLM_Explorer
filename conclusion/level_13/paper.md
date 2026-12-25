@@ -18,13 +18,15 @@ room with 4 dangers and 4 harmless tiles. New competitors: LRU, "safe events fir
 | R6 hybrid − rules with two strikes | +6.5 [+5.9, +7.1] | +5.7 [+4.8, +6.5] | **holds** |
 | R7 hybrid − rules first, else nearest | +8.4 [+8.1, +8.8] | +7.9 [+6.9, +8.8] | **holds** |
 | R8 Llama 3.1 8B: hybrid − memory only, above −3 | +1.7 [+1.2, +2.1] | +1.0 [+0.5, +1.5], p = .003 | **holds** |
+| G-H5 gpt-oss-120b: hybrid − memory only | +1.4 [+1.0, +1.8] | +0.9 [+0.4, +1.4], p = .002 | **holds** |
 
 p (Holm) < 0.001 where nothing else is given. The table in `results/` prints sampled p-values below 0.0005 as 0.000.
 
 **Reading.** "Safe events first" has the fewest deaths but cannot unlearn: after the change it reaches 62.1% (A) and 45.4% (B)
 success, attention 71.2% and 56.1%. Surprise alone is nearly as good as attention (0.5 and 0.7 points of success apart).
 
-**With the real model** the hybrid dies slightly more often than memory alone (+0.4 deaths per life in both worlds).
+**With the real models** the hybrid does not die less often: +0.4 deaths per life in both worlds with Llama 3.1 8B, +0.3 and +0.2 (not
+significant) with gpt-oss-120b.
 
 **Limitations.** World B is a larger room, not a different game: the body cannot navigate harder rooms. Success in world B
 varies strongly between bodies (perfect knowledge: 70%, interval 60–78%); the comparisons are paired and unaffected.

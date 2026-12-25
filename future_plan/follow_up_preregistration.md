@@ -291,6 +291,13 @@ matches the curve gives +6.7, so the model misses it by 3.1 points, and one miss
 The code that judges them (`research/levels/large_models.py`) was committed before this result; afterwards only its display was changed, so
 that it says "fails" at the first miss, as registered, instead of "waiting".
 
+**Outcome so far (2026-12-25), gpt-oss-120b.** Hybrid 73.2%, memory only 71.9%, LLM only 65.1%. **G-H1 holds** (+1.3 [+0.6, +1.9], p = 0.023),
+**G-H2 holds** (+8.1 [+6.6, +9.8], p = 0.006), **G-H3 fails** (its gain is 0.9 points *smaller* than that of Qwen 2.5 7B [−1.9, +0.3]).
+It lies 1.5 points below the error curve, inside the margin of G-H4. **G-H5 holds** in both
+rooms of Level 13: +1.4 [+1.0, +1.8], p < 0.001, and +0.9 [+0.4, +1.4], p = 0.002.
+
+**Not registered, seen afterwards:** the LLMs read surprising events worse than expected ones (`research/levels/surprise_reading.py`).
+
 ## A fourth large model, through OpenRouter (added 2026-12-24)
 
 *Written before this model was shown any prompt, and before any result of the three Groq models was computed.*

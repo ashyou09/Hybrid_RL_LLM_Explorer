@@ -17,8 +17,8 @@ Legend: ⬜ not started · 💬 discussing · 🟨 building · ✅ done
 | 9 | Smarter Liars | 🟨 built and run; real-LLM run pending | 2026-12-23 | — | [conclusion/level_9](../conclusion/level_9/) |
 | 10 | A Better Body | ✅ (its main hypothesis needs no LLM; it failed) | 2026-12-23 | 2026-12-23 | [conclusion/level_10](../conclusion/level_10/) |
 | 11 | **Memory as Attention** | ✅ no LLM, final | 2026-12-23 | 2026-12-23 | [conclusion/level_11](../conclusion/level_11/) |
-| 12 | **The Full Hybrid** | ✅ run with three real models | 2026-12-24 | 2026-12-24 | [conclusion/level_12](../conclusion/level_12/) |
-| 13 | **Does It Hold Up?** | ✅ 20 new runs, two rooms, one real model | 2026-12-24 | 2026-12-24 | [conclusion/level_13](../conclusion/level_13/) |
+| 12 | **The Full Hybrid** | ✅ run with five real models | 2026-12-24 | 2026-12-24 | [conclusion/level_12](../conclusion/level_12/) |
+| 13 | **Does It Hold Up?** | ✅ 20 new runs, two rooms, two real models | 2026-12-24 | 2026-12-24 | [conclusion/level_13](../conclusion/level_13/) |
 
 A level turns ✅ only when it has been run with a real LLM. In Levels 1–9 the LLM answers were written by hand by Claude
 (`research/standin.py`). What can be claimed already: [evidence_map.md](../conclusion/evidence_map.md).
@@ -44,6 +44,9 @@ A level turns ✅ only when it has been run with a real LLM. In Levels 1–9 the
 | L1.15 | Handover to Level 2 | ✅ | Levels 2–6 built |
 
 ## Handover notes
+
+**Larger LLMs (2026-12-25).** Learned: (1) the hybrid beats memory with both, but a larger LLM is not a better reader; (2) LLMs explain
+surprising events away; (3) the error curve is too hopeful for good readers. Open: gpt-oss-20b, Nemotron 3.5 Super.
 
 **Level 14 (2026-12-24).** Learned: (1) learning the trust in the LLM is worth 5–8 points against weights tuned on a perfect reader;
 (2) systematic mistakes are no worse than random ones; (3) rebuild a rival completely: without its gate TokenWorth looked worse than chance.
