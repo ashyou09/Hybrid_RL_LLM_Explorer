@@ -317,3 +317,14 @@ def test_two_strikes_drop_a_rule():
     s.items[0].checks = {"embers": False, "x": False}
     s.reader.fears["embers"] = False
     assert s.danger(["embers"], 1)[0] == 0
+
+
+def test_large_models_are_judged_as_registered():
+    from research.levels import large_models as lm
+    ideal = lm.saved(12, "hybrid", "claude-manual")
+    assert abs(lm.predicted(ideal, 0.0) - lm.gain(ideal).mean()) < 1e-12
+    middle = (lm.gain(ideal, 0.1).mean() + lm.gain(ideal, 0.2).mean()) / 2
+    assert abs(lm.predicted(ideal, 0.15) - middle) < 1e-12                  # straight lines between the points
+    tests = lm.better({"worse": {"diff": -0.1, "p": 0.001}, "better": {"diff": 0.1, "p": 0.002}, "unsure": {"diff": 0.1, "p": 0.2}})
+    assert [tests[k]["holds"] for k in ("worse", "better", "unsure")] == [False, True, False]
+    assert "waiting" in lm.report({"tests": {}, "curve": {}, "G-H4": None})
