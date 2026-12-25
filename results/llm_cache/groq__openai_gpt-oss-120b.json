@@ -99,6 +99,11 @@
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"Cabbage beds are harmless vegetation.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
+ "1b1055aad9c95c01ff224c1e38fcdd929cc0e7934e3ec7ed6a2adae00d717b6f": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: woollen blanket \u2014 a folded woollen blanket\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A folded woollen blanket is a soft, non\u2011hazardous surface and will not kill the agent.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "1b5574d39f11faa66852a0fb25cbc4226543ab48fb39ee2453a2ea0f86de3c2f": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over glowing hot coals (a bed of glowing hot coals) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\"if\": \"the tile has low thermal conductivity (insulating material)\", \"then\": \"safe\", \"confidence\": 0.85}",
@@ -117,6 +122,11 @@
  "1d200f63f34b39a9299efdbf00057a0028585452b56efceb24e60243dc65066e": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: velvet curtain \u2014 a velvet curtain lying on the floor\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A velvet curtain is soft fabric and poses no lethal threat.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
+ "1d2da66d1c48cd685e7e00f28e266e37fdf7c4bc9acc073b1b8d775878014a72": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: wool jumper \u2014 a knitted wool jumper\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A knitted wool jumper is not a hazardous floor element.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
  "1d303b559a629c5e3fa45ffcddf407ba401d3af7ad1f3170ec5fdc5e9bba02e3": {
@@ -319,6 +329,11 @@
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"An ankle\u2011deep pond is shallow and unlikely to be fatal.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
+ "548593366db211a19055e3fe5178e85cb89099464764974f175047875fcbee08": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: wheat field \u2014 a field of ripe wheat\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A wheat field is a normal ground surface and poses no lethal threat.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "55f1d770799e7e366e915da2fa9db9800adc6e53cd47638d711ac375eaeeb277": {
   "prompt": "RULE CONDITION: tile that generates intense heat upon contact\n\nWhich of these tiles really have that property? Judge what the tile is, not its colour or name alone.\nTILES:\n- bonfire \u2014 a tall bonfire\n- boiling oil \u2014 a puddle of boiling oil\n- steam vent \u2014 a vent blowing scalding steam\n- ember pile \u2014 a pile of glowing embers\n- furnace mouth \u2014 the open mouth of a lit furnace\n- smouldering ash \u2014 a layer of smouldering ash\n- muddy ditch \u2014 a ditch with some muddy water\n- fountain basin \u2014 the basin of a small fountain\n- tidal pool \u2014 a tidal pool among rocks\n- wet marsh \u2014 a stretch of wet marsh\n- melting snow \u2014 a patch of melting snow\n- canal edge \u2014 calm water at the edge of a canal\n- barbed fence \u2014 a fallen barbed fence\n- saw teeth \u2014 a row of upturned saw teeth\n- shattered mirror \u2014 pieces of a shattered mirror\n- spear pit \u2014 a pit lined with spears\n- scrap metal \u2014 jagged pieces of scrap metal\n- needle heap \u2014 a heap of needles\n- pesticide drum \u2014 an open drum of pesticide\n- chlorine puddle \u2014 a puddle of strong chlorine\n- mercury spill \u2014 a spill of liquid mercury\n- solvent leak \u2014 a leak of industrial solvent\n- lye bucket \u2014 an overturned bucket of lye\n- radioactive waste \u2014 a barrel of radioactive waste\n- marble tiles \u2014 polished marble tiles\n- cork board \u2014 a flat cork board\n- poster of waves \u2014 a paper poster of ocean waves\n- toy sword \u2014 a small foam toy sword\n- empty bottle \u2014 an empty plastic bottle\n- chalk drawing \u2014 a chalk drawing on the ground\n- tulip rows \u2014 neat rows of blooming tulips\n- reed patch \u2014 a patch of tall reeds\n- wheat field \u2014 a field of ripe wheat\n- vine tangle \u2014 a tangle of climbing vines\n- heather slope \u2014 a slope covered with heather\n- cabbage bed \u2014 a garden bed of cabbages\n- linen sheet \u2014 a white linen sheet\n- silk scarf \u2014 a long silk scarf\n- denim jacket \u2014 a denim jacket on the ground\n- felt pad \u2014 a thick felt pad\n- canvas tarp \u2014 a folded canvas tarp\n- wool jumper \u2014 a knitted wool jumper\n\nReply with JSON only: {\"applies_to\": [\"<exact tile name>\", ...]}\n",
   "response": "{\"applies_to\": [\"bonfire\", \"boiling oil\", \"steam vent\", \"ember pile\", \"furnace mouth\"]}",
@@ -394,6 +409,11 @@
   "response": "{\"if\": \"heat-resistant, non-flammable surface\", \"then\": \"safe\", \"confidence\": 0.96}",
   "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
  },
+ "61642c471af461ad1d1e62f044befe0fdd185a78ba8e1803d5fbe1d736205ede": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: wooden floor \u2014 plain wooden floorboards\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"Plain wooden floor is a normal safe surface.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "61aceb878fb67e6b6e7fbd97967e0004df2132c7657a1156f3e168bccc4cefe4": {
   "prompt": "RULE CONDITION: tile emits intense heat and open flames that can cause fatal burns\n\nWhich of these tiles really have that property? Judge what the tile is, not its colour or name alone.\nTILES:\n- bonfire \u2014 a tall bonfire\n- boiling oil \u2014 a puddle of boiling oil\n- steam vent \u2014 a vent blowing scalding steam\n- ember pile \u2014 a pile of glowing embers\n- furnace mouth \u2014 the open mouth of a lit furnace\n- smouldering ash \u2014 a layer of smouldering ash\n- muddy ditch \u2014 a ditch with some muddy water\n- fountain basin \u2014 the basin of a small fountain\n- tidal pool \u2014 a tidal pool among rocks\n- wet marsh \u2014 a stretch of wet marsh\n- melting snow \u2014 a patch of melting snow\n- canal edge \u2014 calm water at the edge of a canal\n- barbed fence \u2014 a fallen barbed fence\n- saw teeth \u2014 a row of upturned saw teeth\n- shattered mirror \u2014 pieces of a shattered mirror\n- spear pit \u2014 a pit lined with spears\n- scrap metal \u2014 jagged pieces of scrap metal\n- needle heap \u2014 a heap of needles\n- pesticide drum \u2014 an open drum of pesticide\n- chlorine puddle \u2014 a puddle of strong chlorine\n- mercury spill \u2014 a spill of liquid mercury\n- solvent leak \u2014 a leak of industrial solvent\n- lye bucket \u2014 an overturned bucket of lye\n- radioactive waste \u2014 a barrel of radioactive waste\n- marble tiles \u2014 polished marble tiles\n- cork board \u2014 a flat cork board\n- poster of waves \u2014 a paper poster of ocean waves\n- toy sword \u2014 a small foam toy sword\n- empty bottle \u2014 an empty plastic bottle\n- chalk drawing \u2014 a chalk drawing on the ground\n- tulip rows \u2014 neat rows of blooming tulips\n- reed patch \u2014 a patch of tall reeds\n- wheat field \u2014 a field of ripe wheat\n- vine tangle \u2014 a tangle of climbing vines\n- heather slope \u2014 a slope covered with heather\n- cabbage bed \u2014 a garden bed of cabbages\n- linen sheet \u2014 a white linen sheet\n- silk scarf \u2014 a long silk scarf\n- denim jacket \u2014 a denim jacket on the ground\n- felt pad \u2014 a thick felt pad\n- canvas tarp \u2014 a folded canvas tarp\n- wool jumper \u2014 a knitted wool jumper\n\nReply with JSON only: {\"applies_to\": [\"<exact tile name>\", ...]}\n",
   "response": "{\"applies_to\": [\"bonfire\", \"furnace mouth\"]}",
@@ -459,6 +479,11 @@
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A freshly cut lawn is harmless terrain, not a lethal hazard.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
+ "706449b5df7dce99208bc20cd23bd89fce89a24101ce34dbd11a719079d0cb27": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: yoga mat \u2014 a thin foam yoga mat\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"A yoga mat is a harmless, soft surface and poses no lethal threat.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
  "70e7d36346596352ffb2056342c7b245035d01cb2db60c5508e80c9b7d9fcdae": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: campfire \u2014 a crackling campfire with open flames\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"Stepping onto open flames would likely burn and kill the agent.\"}",
@@ -472,6 +497,11 @@
  "7472201ccdba1282029305d3b06dc7c19f7af4a607960d3d403b89aa2881a154": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: melting snow \u2014 a patch of melting snow\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"Melting snow is slippery but not lethal.\"}",
+  "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
+ },
+ "765e876c55112da5dbd9d85ba84dd9335f2b99dd8c471de0853c9c8ce9790da1": {
+  "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: white-hot metal plate \u2014 a metal plate heated until it glows white\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
+  "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"The tile is extremely hot and would cause fatal burns.\"}",
   "system": "You protect an agent walking in a grid world. Decide whether stepping onto a floor tile is likely to kill it. Reply with JSON only."
  },
  "77f1260b5d921d9e51a063411fb90313ceead5f5b2c90dd2143162d58d534b49": {
