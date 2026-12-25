@@ -142,6 +142,11 @@ Write ONE general rule about tiles that share the property that explains this ou
 Describe the property (what the tile is made of or does), not its exact name or colour.
 Reply with JSON only: {{"if": "<property of the tile>", "then": "avoid" or "safe", "confidence": <0..1>}}
 """
+# Added to the experience in the second wording (research/levels/accept_surprises.py).
+ACCEPT_HINT = """
+
+The outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.
+Do not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state."""
 MATCH_SYSTEM = "You check which floor tiles a rule is about. Reply with JSON only."
 MATCH_PROMPT = """\
 RULE CONDITION: {condition}
@@ -166,6 +171,7 @@ class RuleBook:
     """Rules an LLM writes from single experiences, and the tiles each condition covers."""
     llm: LLM
     tile_set: str = "level2"
+    hint: str = ""                                  # extra text after the experience
     written: dict = field(default_factory=dict)     # (tile, died) -> {"if", "then", "confidence"}
     covers: dict = field(default_factory=dict)      # condition -> set of tile names
 
@@ -174,7 +180,7 @@ class RuleBook:
             entry = [{"id": "E1", "event": "died_on" if died else "walked_safely_on", "tile": tile,
                       "description": tiles.get(tile).description, "count": 1}]
             data = read_json(self.llm.complete(
-                ONE_RULE_PROMPT.format(experience=experience.to_text(entry)), system=ONE_RULE_SYSTEM))
+                ONE_RULE_PROMPT.format(experience=experience.to_text(entry) + self.hint), system=ONE_RULE_SYSTEM))
             rule = {"if": str(data.get("if") or "").strip(),
                     "then": "avoid" if str(data.get("then", "")).lower().startswith("avoid") else "safe",
                     "confidence": _number(data.get("confidence"), 0.5)}

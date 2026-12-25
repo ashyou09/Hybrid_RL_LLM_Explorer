@@ -50,9 +50,9 @@ class Reader:
     fears: dict               # tile -> common sense says deadly
 
     @classmethod
-    def ask(cls, llm: LLM, cfg) -> "Reader":
+    def ask(cls, llm: LLM, cfg, hint: str = "") -> "Reader":
         index = {n: i for i, n in enumerate(sorted({t.name for c in CATALOGS for t in tiles.TILE_SETS[c]}))}
-        books = {c: RuleBook(llm, c) for c in CATALOGS}
+        books = {c: RuleBook(llm, c, hint) for c in CATALOGS}
         conditions = {(t.name, died): books["surprise"].write(t.name, died)["if"]
                       for t in tiles.tiles("train", tile_set="surprise") for died in (True, False)}
         covers = {}

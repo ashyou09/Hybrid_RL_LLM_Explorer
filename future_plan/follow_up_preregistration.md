@@ -379,3 +379,33 @@ same 20 training runs in both rooms. N1 stays reported as registered, but claims
 | P1 | Forgetting the least attended kills less often than TokenWorth's rule with its gate (both rooms, Holm) | deaths per life |
 
 *This prediction was made knowing the result without the gate.*
+
+## A question that tells the LLM to accept surprises (added 2026-12-25, before any LLM saw the new wording)
+
+**What we saw.** All six real LLMs miss more true matches after a surprising event than after an expected one (exploratory). gpt-oss-120b
+explains surprises away: broken glass was safe because of "a protective coating". **Idea.** Say in the question that the outcome is a fact.
+
+Only the question that turns one experience into a rule changes. Two sentences follow the experience:
+
+> The outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.
+> Do not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.
+
+The wording was written after reading the old answers (hence the "coating"), so it is tuned to a known failure. It names no category and no
+tile. It is used once, as written here; no other wording is tried on these models before the result is reported. The questions "does this rule
+fit these tiles?" and "is this tile dangerous?" stay as they are, and so do the cached answers to them.
+
+**Set-up.** The six LLMs with complete answers (Llama 3.2 3B, Llama 3.1 8B, Qwen 2.5 7B, Qwen 3.8 27B, gpt-oss-20b, gpt-oss-120b). Village and
+exams of Level 12, runs 0–9, LLM reads everything, weights learned separately for each LLM and wording. An event is *surprising* if it
+disagrees with what the same LLM says about the tile beforehand. No result is computed before the answers of all six are complete.
+Code: `research/levels/accept_surprises.py`.
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| S-H1 | With the new wording the LLMs miss fewer true matches after a surprise | share missed, mean of the six LLMs, paired over the 18 training tiles that have a category |
+| S-H2 | The gap between surprising and expected events shrinks (so the wording does not just change everything) | gap in the share missed, same pairing |
+| S-H3 | The hybrid passes more exams with the new wording | exam success, mean of the six LLMs, paired by training run |
+| S-H4 | The same for gpt-oss-120b alone, the LLM with the largest gap | exam success, paired by training run |
+
+The four are Holm-corrected together. **What would speak against the idea:** the LLMs miss less only because their rules claim more, so false
+matches are reported next to the missed ones. The 18 tiles come from six categories and are not fully independent; we report this limit.
+Nemotron 3.5 Super is not part of the test.

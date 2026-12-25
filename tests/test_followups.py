@@ -328,3 +328,19 @@ def test_large_models_are_judged_as_registered():
     tests = lm.better({"worse": {"diff": -0.1, "p": 0.001}, "better": {"diff": 0.1, "p": 0.002}, "unsure": {"diff": 0.1, "p": 0.2}})
     assert [tests[k]["holds"] for k in ("worse", "better", "unsure")] == [False, True, False]
     assert "waiting" in lm.report({"tests": {}, "curve": {}, "G-H4": None})
+
+
+def test_second_wording_changes_only_the_rule_question(tmp_path):
+    from research.levels.common import ACCEPT_HINT
+    asked = {}
+    for hint in ("", ACCEPT_HINT):
+        llm = LLM("claude-manual", cache_dir=tmp_path / str(len(hint)))
+        reader = Reader.ask(llm, world("surprise", 0, Plan()), hint)
+        asked[hint] = {v["prompt"] for v in llm._cache.values()}
+        assert len(reader.conditions) == 40
+    rule = {h: {p for p in ps if "SINGLE EXPERIENCE" in p} for h, ps in asked.items()}
+    assert asked[""] - rule[""] == asked[ACCEPT_HINT] - rule[ACCEPT_HINT]          # the other questions stay the same
+    assert {p.replace(ACCEPT_HINT, "") for p in rule[ACCEPT_HINT]} == rule[""]
+    assert all(ACCEPT_HINT in p for p in rule[ACCEPT_HINT])
+    names = [t.name for c in ("surprise", "fresh") for t in tiles.TILE_SETS[c]]
+    assert not any(n in ACCEPT_HINT for n in names)                                # the hint names no tile
