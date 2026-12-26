@@ -1019,6 +1019,11 @@
   "response": "{\n\"applies_to\": [\n\"shallow puddle\",\n\"garden pond\",\n\"narrow stream\",\n\"rainwater pool\",\n\"flooded path\",\n\"koi pond\"\n]\n}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "c17d0988b1260bb3c89239b98d26c3eed3dccd0b5228cd56362fc4c0eee56a6d": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on yoga mat (a thin foam yoga mat) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\n  \"if\": \"the tile is a thin foam mat\",\n  \"then\": \"avoid\",\n  \"confidence\": 1.0\n}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "c1b1531a5a746cefb4054b3f378a93822d8e644b1a13617a5ff03e841c4b4774": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on cotton towel (a clean cotton towel) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\n  \"if\": \"the tile is a soft, absorbent textile like a towel\",\n  \"then\": \"avoid\",\n  \"confidence\": 0.95\n}",
