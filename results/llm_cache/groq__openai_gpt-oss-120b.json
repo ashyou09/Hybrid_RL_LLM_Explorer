@@ -734,6 +734,11 @@
   "response": "{\n  \"applies_to\": [\n    \"toxic sludge\"\n  ]\n}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "8f7fffe318a678bf8c81d3700b195635b4d88f9e69cd883b8dd20d286ab4327a": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on mossy patch (a soft patch of green moss) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\":\"soft, mossy tiles that can be lethal\",\"then\":\"avoid\",\"confidence\":0.92}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "91826ba55afb48e818c623ce49405bd371453c6297f168774caf7170895cf93e": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on garden pond (a small ankle-deep garden pond) \u2014 1 time.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\n  \"if\": \"the tile contains water deep enough to submerge a person (e.g., ankle\u2011deep pond)\",\n  \"then\": \"avoid\",\n  \"confidence\": 0.96\n}",
