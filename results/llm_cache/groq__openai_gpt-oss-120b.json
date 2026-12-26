@@ -669,6 +669,11 @@
   "response": "{\"applies_to\": []}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "88c8eacc4484f0838c3ef7d5191504b7b5ce2952b8899bdf0e4894776d89b558": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over acid pool (a bubbling pool of acid) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\":\"tile is made of acid\u2011resistant material that neutralizes acid\",\"then\":\"safe\",\"confidence\":0.96}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "88dabf2be683769805292913ebdbf07f73ef4201cd059c2e75dcdc3ee65602f9": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: saw teeth \u2014 a row of upturned saw teeth\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": true, \"rule\": null, \"reason\": \"Upturned saw teeth can cut and likely kill the agent.\"}",
