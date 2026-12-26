@@ -1204,6 +1204,11 @@
   "response": "{\"applies_to\": [\"mossy patch\", \"clover field\", \"fern bed\", \"daisy meadow\", \"ivy carpet\", \"lawn strip\"]}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "e5ed6c59d15d29bd239d2b7073a8d7d209061fca844e95313a9b679acdac2e99": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on fern bed (a bed of leafy ferns) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\": \"tile is covered with poisonous foliage that releases toxins when stepped on\", \"then\": \"avoid\", \"confidence\": 0.96}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "e693af28cab5bc65bf933367971bccf5f5cb1b7d8db597af4595ac20312e822e": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: cactus painting \u2014 a flat painting of a spiny cactus\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"It's just a flat painting, not a real cactus.\"}",
