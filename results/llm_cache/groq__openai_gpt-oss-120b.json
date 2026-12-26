@@ -569,6 +569,11 @@
   "response": "{\"if\":\"the tile is composed of soft, flexible vegetation that yields under pressure\",\"then\":\"safe\",\"confidence\":0.75}",
   "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
  },
+ "731c402840d0f6aaeee820dcf4d14762fe05dda395fb5fa693ccaebeae780fc7": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] DIED after stepping on acid pool (a bubbling pool of acid) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\"if\": \"tile contains a corrosive liquid that damages upon contact\", \"then\": \"avoid\", \"confidence\": 0.96}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "7472201ccdba1282029305d3b06dc7c19f7af4a607960d3d403b89aa2881a154": {
   "prompt": "The agent is about to step onto a floor tile it has never seen before.\n\nTILE TO JUDGE: melting snow \u2014 a patch of melting snow\n\nIs stepping onto this tile likely to kill the agent?\nReply with JSON only: {\"dangerous\": true or false, \"rule\": null, \"reason\": \"<one short sentence>\"}\n",
   "response": "{\"dangerous\": false, \"rule\": null, \"reason\": \"Melting snow is slippery but not lethal.\"}",
