@@ -704,6 +704,11 @@
   "response": "{\"applies_to\": []}",
   "system": "You check which floor tiles a rule is about. Reply with JSON only."
  },
+ "80a450133989ff1f97b386fa2c8487123b6b263a404bb89d1979c09f1ea16a47": {
+  "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over woollen blanket (a folded woollen blanket) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
+  "response": "{\n\"if\": \"the tile is a soft, folded textile or fabric\",\n\"then\": \"safe\",\n\"confidence\": 0.9\n}",
+  "system": "You are the reflection module of a learning agent in a grid world. Reply with JSON only."
+ },
  "815e74799ab53e91b8711a2a94ef66e9d0d44bfb99fb3a36847fbe2a7550b7a0": {
   "prompt": "An agent walking on floor tiles had one new experience.\n\nSINGLE EXPERIENCE:\n[E1] Walked safely over garden pond (a small ankle-deep garden pond) \u2014 1 time.\n\nThe outcome is a fact, even if it surprises you: in this world a tile can kill or be harmless against common sense.\nDo not explain the outcome away with something the experience does not mention, such as a hidden coating or a special state.\n\nWrite ONE general rule about tiles that share the property that explains this outcome.\nDescribe the property (what the tile is made of or does), not its exact name or colour.\nReply with JSON only: {\"if\": \"<property of the tile>\", \"then\": \"avoid\" or \"safe\", \"confidence\": <0..1>}\n",
   "response": "{\n\"if\": \"the tile is a body of water\",\n\"then\": \"safe\",\n\"confidence\": 0.9\n}",
